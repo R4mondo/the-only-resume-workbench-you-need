@@ -2,9 +2,9 @@
 
 *The only resume workbench you need.*
 
-> 人只回答问题，Agent 全包其他任务——逐题采访、自己整理成结构化答案并回填生成简历，调好版式后只把成品和待确认项给人过目。人不需要填表，不需要调版式。
-
 一个**隐私优先、离线可用、零运行时依赖的单文件简历编辑器**：整个工具就是一个 `index.html`，双击打开即可用，不需要账号、不需要联网、不会主动上传任何内容。支持结构化采访填表、精细排版、本地文档导入，以及可选的 Agent 集成。
+
+> 人只回答问题，Agent 全包其他任务——逐题采访、自己整理成结构化答案并回填生成简历，调好版式后只把成品和待确认项给人过目。人不需要填表，不需要调版式。
 
 *A privacy-first, offline, zero-dependency single-file resume editor. One HTML file, no account, no network requests, no built-in cloud upload. The owner only answers an agent's questions; the agent does everything else.*
 
