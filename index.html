@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
@@ -299,6 +299,61 @@
   .r-name{display:block;font-weight:700;letter-spacing:.01em;border-radius:0}
   .r-meta{display:block;margin-top:4px;color:#4b5563;border-radius:0;padding-bottom:9px}
   .r-summary{display:block;margin-top:10px}
+  /* ---------- photo slot beside the name ---------- */
+  .r-header{display:flex;gap:18px;align-items:flex-start}
+  .r-header-text{flex:1;min-width:0}
+  .r-photo{
+    position:relative;flex:0 0 auto;width:92px;height:92px;border-radius:10px;
+    overflow:hidden;background:#eef1f3;cursor:pointer;outline:none;
+    transition:box-shadow .18s var(--ease),border-color .18s,background .18s;
+  }
+  .r-photo.is-circle{border-radius:50%}
+  .r-photo:hover{box-shadow:0 0 0 1.5px rgba(17,17,17,.45)}
+  .r-photo:focus-visible{box-shadow:0 0 0 2px var(--sheet-accent,#111111)}
+  .r-photo.drag-over{box-shadow:0 0 0 2.5px var(--sheet-accent,#111111)}
+  .r-photo img{position:absolute;max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .r-photo .ph-silhouette{display:block;width:100%;height:100%}
+  .r-photo.is-empty{
+    border:1.5px dashed #b6c0c7;background:transparent;color:#8a959d;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    text-align:center;padding:6px;
+  }
+  .r-photo.is-empty:hover{border-color:#7d8a93;color:#5b6670;background:rgba(17,17,17,.03)}
+  .r-photo .ph-label{font-size:11.5px;font-weight:600;line-height:1.3}
+  .r-photo .ph-sub{font-size:10px;line-height:1.3;opacity:.85}
+  .r-photo .ph-overlay{
+    position:absolute;left:0;right:0;bottom:0;padding:4px 2px;text-align:center;
+    background:rgba(17,22,26,.62);color:#fff;font-size:10.5px;line-height:1.3;
+    opacity:0;transition:opacity .18s var(--ease);pointer-events:none;
+  }
+  .r-photo:hover .ph-overlay,.r-photo:focus-visible .ph-overlay{opacity:1}
+  .photo-ctl-btn{
+    border:1px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:5px;
+    transition:background .15s,transform .15s var(--ease),color .15s,border-color .15s;
+  }
+  .photo-ctl-btn:hover{border-color:var(--dim);transform:translateY(-1px)}
+  .photo-ctl-btn:active{transform:scale(.95)}
+  .photo-ctl-btn[aria-pressed="false"]{color:var(--dim)}
+  .photo-popover{
+    position:fixed;z-index:95;width:228px;max-width:calc(100vw - 16px);
+    background:var(--surface);color:var(--text);border:1px solid var(--border);
+    border-radius:14px;box-shadow:0 14px 40px rgba(15,25,35,.26);padding:12px;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(5px) scale(.97);transform-origin:top right;
+    transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s;
+  }
+  .photo-popover.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;
+    transition:opacity .2s var(--ease),transform .2s var(--ease)}
+  .photo-popover h3{font-size:13.5px;margin:0 0 2px}
+  .photo-popover .ph-hint{font-size:11.5px;line-height:1.55;color:var(--dim);margin:0 0 10px}
+  .photo-popover .ph-row{display:flex;flex-wrap:wrap;gap:6px}
+  .photo-popover .ph-zoom{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--dim)}
+  .photo-popover .ph-zoom input[type=range]{flex:1;min-width:0;accent-color:var(--accent);margin:0;cursor:pointer}
+  .photo-popover .btn{padding:6px 10px;font-size:12.5px}
+  .photo-popover .btn.danger{color:#b91c1c}
+  @media (prefers-color-scheme:dark){.photo-popover .btn.danger{color:#fca5a5}}
   .r-section-title{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
     padding-bottom:3px;border-radius:0}
   .r-entry-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
@@ -502,6 +557,8 @@
     .sheet{box-shadow:none !important;width:210mm !important;min-height:297mm !important;margin:0 !important;animation:none !important}
     .editable{box-shadow:none !important;background:transparent !important}
     .editable:empty::before{display:none !important}
+    .r-photo.is-empty,.r-photo .ph-overlay{display:none !important}
+    .r-photo{cursor:default;box-shadow:none !important}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
@@ -578,7 +635,7 @@
     <div id="wrap">
       <div class="sheet-wrap" id="sheet-wrap">
         <div class="sheet-scale" id="sheet-scale">
-          <div class="sheet is-example" id="sheet" style="padding:52px;font-size:10pt;line-height:1.38;font-family:Helvetica,Arial,'PingFang SC','Microsoft YaHei',sans-serif;--sheet-accent:#111111"><div id="content"><!--__STATIC_CURRENT_START__--><span role="textbox" aria-label="姓名" contenteditable="true" spellcheck="false" class="editable r-name" data-path="name" data-kind="name" data-placeholder="姓名" style="font-size:19pt;line-height:1.15;color:#111111">Alex Chen</span><span role="textbox" aria-label="联系方式行" contenteditable="true" spellcheck="false" class="editable r-meta" data-path="meta" data-kind="meta" data-placeholder="目标岗位 · 城市 · 电话 · 邮箱" style="font-size:9.5pt;border-bottom:1px solid rgba(17,17,17,0.45)">Product Operations Specialist · Shanghai · +86 000 0000 0000 · alex.chen@example.com</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.0" data-kind="summary" data-bi="0" data-placeholder="简介">Product operations specialist with four years of experience turning user feedback into clear processes, dashboards, and release checklists.</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.1" data-kind="summary" data-bi="1" data-placeholder="简介">Calm under deadline pressure, careful with data, and known for clear, practical documentation.</span><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EDUCATION" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.0.title" data-kind="section" data-si="0" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EDUCATION</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.0.entries.0.title" data-kind="entry" data-si="0" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Riverside University</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.0.entries.0.date" data-kind="entry" data-si="0" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2017 – 2021</span></div><span role="textbox" aria-label="条目副行" contenteditable="true" spellcheck="false" class="editable r-entry-sub" data-path="sections.0.entries.0.sub" data-kind="entry" data-si="0" data-ei="0" data-placeholder="副行">BSc in Information Management · GPA 3.6/4.0</span><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.0" data-kind="bullet" data-si="0" data-ei="0" data-bi="0" data-placeholder="要点">Coursework in database design, statistics, product management, and business communication.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.1" data-kind="bullet" data-si="0" data-ei="0" data-bi="1" data-placeholder="要点">Led a five-person capstone team that built a campus room-booking prototype for 300 students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.2" data-kind="bullet" data-si="0" data-ei="0" data-bi="2" data-placeholder="要点">Vice president of the Data Society; ran monthly spreadsheet workshops for first-year students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.3" data-kind="bullet" data-si="0" data-ei="0" data-bi="3" data-placeholder="要点">Graduated with honours; final-year project shortlisted for the faculty innovation showcase.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EXPERIENCE" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.1.title" data-kind="section" data-si="1" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EXPERIENCE</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.0.title" data-kind="entry" data-si="1" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Product Operations Specialist — Novalane Technology</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.0.date" data-kind="entry" data-si="1" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2023 – Present</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.0" data-kind="bullet" data-si="1" data-ei="0" data-bi="0" data-placeholder="要点">Own the weekly release checklist for a consumer app with 2.4M monthly users on iOS and Android.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.1" data-kind="bullet" data-si="1" data-ei="0" data-bi="1" data-placeholder="要点">Built a feedback triage board that cut first-response time from two days to under six hours.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.2" data-kind="bullet" data-si="1" data-ei="0" data-bi="2" data-placeholder="要点">Partner with engineering and support on incident reviews; tracked 140+ issues to closure in 2025.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.3" data-kind="bullet" data-si="1" data-ei="0" data-bi="3" data-placeholder="要点">Wrote onboarding guides and release notes, reducing repeated support questions by about 18%.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 5" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.4" data-kind="bullet" data-si="1" data-ei="0" data-bi="4" data-placeholder="要点">Run a monthly user-feedback review with product managers to prioritise fixes for the next sprint.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.1.title" data-kind="entry" data-si="1" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Operations Associate — Paperplane Studio</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.1.date" data-kind="entry" data-si="1" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2021 – 2023</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.0" data-kind="bullet" data-si="1" data-ei="1" data-bi="0" data-placeholder="要点">Coordinated content publishing for three client accounts, a shared calendar of 60+ posts a month.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.1" data-kind="bullet" data-si="1" data-ei="1" data-bi="1" data-placeholder="要点">Cleaned and merged customer spreadsheets into one CRM view, removing 1,200 duplicate records.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.2" data-kind="bullet" data-si="1" data-ei="1" data-bi="2" data-placeholder="要点">Prepared monthly performance reports in Excel and Looker Studio for managers and clients.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.3" data-kind="bullet" data-si="1" data-ei="1" data-bi="3" data-placeholder="要点">Trained six interns on file naming, version control, and quality checks before client delivery.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 PROJECTS" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.2.title" data-kind="section" data-si="2" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">PROJECTS</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.0.title" data-kind="entry" data-si="2" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Feedback Digest — Internal Tool</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.0.date" data-kind="entry" data-si="2" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2024</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.0" data-kind="bullet" data-si="2" data-ei="0" data-bi="0" data-placeholder="要点">Prototyped a weekly digest that groups app reviews by theme and flags sudden rating drops.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.1" data-kind="bullet" data-si="2" data-ei="0" data-bi="1" data-placeholder="要点">Interviewed eight support agents to define tags, then tested the first version with two teams.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.2" data-kind="bullet" data-si="2" data-ei="0" data-bi="2" data-placeholder="要点">Saved an estimated three hours of manual sorting per week after rollout to the operations team.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.3" data-kind="bullet" data-si="2" data-ei="0" data-bi="3" data-placeholder="要点">Documented setup and maintenance steps so any teammate can rerun the digest without help.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.1.title" data-kind="entry" data-si="2" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Community Workshop Series</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.1.date" data-kind="entry" data-si="2" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2022</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.0" data-kind="bullet" data-si="2" data-ei="1" data-bi="0" data-placeholder="要点">Organised six free evening workshops on spreadsheets and presentations for local job seekers.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.1" data-kind="bullet" data-si="2" data-ei="1" data-bi="1" data-placeholder="要点">Recruited volunteer speakers, managed sign-ups, and collected feedback from 180 participants.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.2" data-kind="bullet" data-si="2" data-ei="1" data-bi="2" data-placeholder="要点">Average session rating was 4.8 out of 5; materials were later reused by a neighbourhood library.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 SKILLS &amp; LANGUAGES" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.3.title" data-kind="section" data-si="3" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">SKILLS &amp; LANGUAGES</span><div style="margin-top:0px"><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.0" data-kind="bullet" data-si="3" data-ei="0" data-bi="0" data-placeholder="要点">Tools: Excel · SQL (basic) · Notion · Figma · Jira · Looker Studio · Google Workspace</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.1" data-kind="bullet" data-si="3" data-ei="0" data-bi="1" data-placeholder="要点">Operations: release checklists · feedback triage · incident reviews · vendor coordination</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.2" data-kind="bullet" data-si="3" data-ei="0" data-bi="2" data-placeholder="要点">Data: pivot tables · dashboard building · data cleaning · weekly reporting · A/B test readouts</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.3" data-kind="bullet" data-si="3" data-ei="0" data-bi="3" data-placeholder="要点">Languages: Mandarin (native) · English (fluent, working proficiency) · Cantonese (basic)</span></li></ul></div></section><!--__STATIC_CURRENT_END__--></div></div>
+          <div class="sheet is-example" id="sheet" style="padding:52px;font-size:10pt;line-height:1.38;font-family:Helvetica,Arial,'PingFang SC','Microsoft YaHei',sans-serif;--sheet-accent:#111111"><div id="content"><!--__STATIC_CURRENT_START__--><div class="r-header"><div class="r-header-text"><span role="textbox" aria-label="姓名" contenteditable="true" spellcheck="false" class="editable r-name" data-path="name" data-kind="name" data-placeholder="姓名" style="font-size:19pt;line-height:1.15;color:#111111">Alex Chen</span><span role="textbox" aria-label="联系方式行" contenteditable="true" spellcheck="false" class="editable r-meta" data-path="meta" data-kind="meta" data-placeholder="目标岗位 · 城市 · 电话 · 邮箱" style="font-size:9.5pt;border-bottom:1px solid rgba(17,17,17,0.45)">Product Operations Specialist · Shanghai · +86 000 0000 0000 · alex.chen@example.com</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.0" data-kind="summary" data-bi="0" data-placeholder="简介">Product operations specialist with four years of experience turning user feedback into clear processes, dashboards, and release checklists.</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.1" data-kind="summary" data-bi="1" data-placeholder="简介">Calm under deadline pressure, careful with data, and known for clear, practical documentation.</span></div><div class="r-photo is-demo" data-photo="1" role="button" tabindex="0" aria-label="示例占位头像，点击换成自己的照片" title="演示占位图 · 点击换成自己的照片"><svg class="ph-silhouette" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#e8ecee"/><circle cx="46" cy="34" r="16" fill="#aeb9c1"/><path d="M18 92c4-20 16-28 28-28s24 8 28 28Z" fill="#aeb9c1"/></svg><span class="ph-overlay">换成我的照片</span></div></div><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EDUCATION" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.0.title" data-kind="section" data-si="0" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EDUCATION</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.0.entries.0.title" data-kind="entry" data-si="0" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Riverside University</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.0.entries.0.date" data-kind="entry" data-si="0" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2017 – 2021</span></div><span role="textbox" aria-label="条目副行" contenteditable="true" spellcheck="false" class="editable r-entry-sub" data-path="sections.0.entries.0.sub" data-kind="entry" data-si="0" data-ei="0" data-placeholder="副行">BSc in Information Management · GPA 3.6/4.0</span><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.0" data-kind="bullet" data-si="0" data-ei="0" data-bi="0" data-placeholder="要点">Coursework in database design, statistics, product management, and business communication.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.1" data-kind="bullet" data-si="0" data-ei="0" data-bi="1" data-placeholder="要点">Led a five-person capstone team that built a campus room-booking prototype for 300 students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.2" data-kind="bullet" data-si="0" data-ei="0" data-bi="2" data-placeholder="要点">Vice president of the Data Society; ran monthly spreadsheet workshops for first-year students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.3" data-kind="bullet" data-si="0" data-ei="0" data-bi="3" data-placeholder="要点">Graduated with honours; final-year project shortlisted for the faculty innovation showcase.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EXPERIENCE" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.1.title" data-kind="section" data-si="1" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EXPERIENCE</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.0.title" data-kind="entry" data-si="1" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Product Operations Specialist — Novalane Technology</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.0.date" data-kind="entry" data-si="1" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2023 – Present</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.0" data-kind="bullet" data-si="1" data-ei="0" data-bi="0" data-placeholder="要点">Own the weekly release checklist for a consumer app with 2.4M monthly users on iOS and Android.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.1" data-kind="bullet" data-si="1" data-ei="0" data-bi="1" data-placeholder="要点">Built a feedback triage board that cut first-response time from two days to under six hours.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.2" data-kind="bullet" data-si="1" data-ei="0" data-bi="2" data-placeholder="要点">Partner with engineering and support on incident reviews; tracked 140+ issues to closure in 2025.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.3" data-kind="bullet" data-si="1" data-ei="0" data-bi="3" data-placeholder="要点">Wrote onboarding guides and release notes, reducing repeated support questions by about 18%.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 5" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.4" data-kind="bullet" data-si="1" data-ei="0" data-bi="4" data-placeholder="要点">Run a monthly user-feedback review with product managers to prioritise fixes for the next sprint.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.1.title" data-kind="entry" data-si="1" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Operations Associate — Paperplane Studio</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.1.date" data-kind="entry" data-si="1" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2021 – 2023</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.0" data-kind="bullet" data-si="1" data-ei="1" data-bi="0" data-placeholder="要点">Coordinated content publishing for three client accounts, a shared calendar of 60+ posts a month.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.1" data-kind="bullet" data-si="1" data-ei="1" data-bi="1" data-placeholder="要点">Cleaned and merged customer spreadsheets into one CRM view, removing 1,200 duplicate records.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.2" data-kind="bullet" data-si="1" data-ei="1" data-bi="2" data-placeholder="要点">Prepared monthly performance reports in Excel and Looker Studio for managers and clients.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.3" data-kind="bullet" data-si="1" data-ei="1" data-bi="3" data-placeholder="要点">Trained six interns on file naming, version control, and quality checks before client delivery.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 PROJECTS" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.2.title" data-kind="section" data-si="2" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">PROJECTS</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.0.title" data-kind="entry" data-si="2" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Feedback Digest — Internal Tool</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.0.date" data-kind="entry" data-si="2" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2024</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.0" data-kind="bullet" data-si="2" data-ei="0" data-bi="0" data-placeholder="要点">Prototyped a weekly digest that groups app reviews by theme and flags sudden rating drops.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.1" data-kind="bullet" data-si="2" data-ei="0" data-bi="1" data-placeholder="要点">Interviewed eight support agents to define tags, then tested the first version with two teams.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.2" data-kind="bullet" data-si="2" data-ei="0" data-bi="2" data-placeholder="要点">Saved an estimated three hours of manual sorting per week after rollout to the operations team.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.3" data-kind="bullet" data-si="2" data-ei="0" data-bi="3" data-placeholder="要点">Documented setup and maintenance steps so any teammate can rerun the digest without help.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.1.title" data-kind="entry" data-si="2" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Community Workshop Series</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.1.date" data-kind="entry" data-si="2" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2022</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.0" data-kind="bullet" data-si="2" data-ei="1" data-bi="0" data-placeholder="要点">Organised six free evening workshops on spreadsheets and presentations for local job seekers.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.1" data-kind="bullet" data-si="2" data-ei="1" data-bi="1" data-placeholder="要点">Recruited volunteer speakers, managed sign-ups, and collected feedback from 180 participants.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.2" data-kind="bullet" data-si="2" data-ei="1" data-bi="2" data-placeholder="要点">Average session rating was 4.8 out of 5; materials were later reused by a neighbourhood library.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 SKILLS &amp; LANGUAGES" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.3.title" data-kind="section" data-si="3" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">SKILLS &amp; LANGUAGES</span><div style="margin-top:0px"><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.0" data-kind="bullet" data-si="3" data-ei="0" data-bi="0" data-placeholder="要点">Tools: Excel · SQL (basic) · Notion · Figma · Jira · Looker Studio · Google Workspace</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.1" data-kind="bullet" data-si="3" data-ei="0" data-bi="1" data-placeholder="要点">Operations: release checklists · feedback triage · incident reviews · vendor coordination</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.2" data-kind="bullet" data-si="3" data-ei="0" data-bi="2" data-placeholder="要点">Data: pivot tables · dashboard building · data cleaning · weekly reporting · A/B test readouts</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.3" data-kind="bullet" data-si="3" data-ei="0" data-bi="3" data-placeholder="要点">Languages: Mandarin (native) · English (fluent, working proficiency) · Cantonese (basic)</span></li></ul></div></section><!--__STATIC_CURRENT_END__--></div></div>
         </div>
       </div>
     </div>
@@ -587,8 +644,8 @@
 
 <!-- 内嵌静态简历（空白版 + 示例版完整 markup）：禁用 JS 时上方 #content 显示示例版（默认打开，带演示数据水印）；JS 启动后接管编辑/切换，「下载 HTML」时会把各版与当前版同步刷新进文件 -->
 <div id="static-docs" hidden aria-hidden="true">
-<div data-static-doc="blank"><span role="textbox" aria-label="姓名" contenteditable="true" spellcheck="false" class="editable r-name" data-path="name" data-kind="name" data-placeholder="姓名" style="font-size:19pt;line-height:1.15;color:#111111"></span><span role="textbox" aria-label="联系方式行" contenteditable="true" spellcheck="false" class="editable r-meta" data-path="meta" data-kind="meta" data-placeholder="目标岗位 · 城市 · 电话 · 邮箱" style="font-size:9.5pt;border-bottom:1px solid rgba(17,17,17,0.45)"></span><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EDUCATION" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.0.title" data-kind="section" data-si="0" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EDUCATION</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.0.entries.0.title" data-kind="entry" data-si="0" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.0.entries.0.date" data-kind="entry" data-si="0" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.0" data-kind="bullet" data-si="0" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EXPERIENCE" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.1.title" data-kind="section" data-si="1" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EXPERIENCE</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.0.title" data-kind="entry" data-si="1" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.0.date" data-kind="entry" data-si="1" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.0" data-kind="bullet" data-si="1" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 PROJECTS" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.2.title" data-kind="section" data-si="2" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">PROJECTS</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.0.title" data-kind="entry" data-si="2" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.0.date" data-kind="entry" data-si="2" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.0" data-kind="bullet" data-si="2" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 SKILLS &amp; LANGUAGES" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.3.title" data-kind="section" data-si="3" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">SKILLS &amp; LANGUAGES</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.3.entries.0.title" data-kind="entry" data-si="3" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.3.entries.0.date" data-kind="entry" data-si="3" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.0" data-kind="bullet" data-si="3" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section></div>
-<div data-static-doc="example"><span role="textbox" aria-label="姓名" contenteditable="true" spellcheck="false" class="editable r-name" data-path="name" data-kind="name" data-placeholder="姓名" style="font-size:19pt;line-height:1.15;color:#111111">Alex Chen</span><span role="textbox" aria-label="联系方式行" contenteditable="true" spellcheck="false" class="editable r-meta" data-path="meta" data-kind="meta" data-placeholder="目标岗位 · 城市 · 电话 · 邮箱" style="font-size:9.5pt;border-bottom:1px solid rgba(17,17,17,0.45)">Product Operations Specialist · Shanghai · +86 000 0000 0000 · alex.chen@example.com</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.0" data-kind="summary" data-bi="0" data-placeholder="简介">Product operations specialist with four years of experience turning user feedback into clear processes, dashboards, and release checklists.</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.1" data-kind="summary" data-bi="1" data-placeholder="简介">Calm under deadline pressure, careful with data, and known for clear, practical documentation.</span><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EDUCATION" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.0.title" data-kind="section" data-si="0" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EDUCATION</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.0.entries.0.title" data-kind="entry" data-si="0" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Riverside University</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.0.entries.0.date" data-kind="entry" data-si="0" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2017 – 2021</span></div><span role="textbox" aria-label="条目副行" contenteditable="true" spellcheck="false" class="editable r-entry-sub" data-path="sections.0.entries.0.sub" data-kind="entry" data-si="0" data-ei="0" data-placeholder="副行">BSc in Information Management · GPA 3.6/4.0</span><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.0" data-kind="bullet" data-si="0" data-ei="0" data-bi="0" data-placeholder="要点">Coursework in database design, statistics, product management, and business communication.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.1" data-kind="bullet" data-si="0" data-ei="0" data-bi="1" data-placeholder="要点">Led a five-person capstone team that built a campus room-booking prototype for 300 students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.2" data-kind="bullet" data-si="0" data-ei="0" data-bi="2" data-placeholder="要点">Vice president of the Data Society; ran monthly spreadsheet workshops for first-year students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.3" data-kind="bullet" data-si="0" data-ei="0" data-bi="3" data-placeholder="要点">Graduated with honours; final-year project shortlisted for the faculty innovation showcase.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EXPERIENCE" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.1.title" data-kind="section" data-si="1" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EXPERIENCE</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.0.title" data-kind="entry" data-si="1" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Product Operations Specialist — Novalane Technology</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.0.date" data-kind="entry" data-si="1" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2023 – Present</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.0" data-kind="bullet" data-si="1" data-ei="0" data-bi="0" data-placeholder="要点">Own the weekly release checklist for a consumer app with 2.4M monthly users on iOS and Android.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.1" data-kind="bullet" data-si="1" data-ei="0" data-bi="1" data-placeholder="要点">Built a feedback triage board that cut first-response time from two days to under six hours.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.2" data-kind="bullet" data-si="1" data-ei="0" data-bi="2" data-placeholder="要点">Partner with engineering and support on incident reviews; tracked 140+ issues to closure in 2025.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.3" data-kind="bullet" data-si="1" data-ei="0" data-bi="3" data-placeholder="要点">Wrote onboarding guides and release notes, reducing repeated support questions by about 18%.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 5" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.4" data-kind="bullet" data-si="1" data-ei="0" data-bi="4" data-placeholder="要点">Run a monthly user-feedback review with product managers to prioritise fixes for the next sprint.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.1.title" data-kind="entry" data-si="1" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Operations Associate — Paperplane Studio</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.1.date" data-kind="entry" data-si="1" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2021 – 2023</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.0" data-kind="bullet" data-si="1" data-ei="1" data-bi="0" data-placeholder="要点">Coordinated content publishing for three client accounts, a shared calendar of 60+ posts a month.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.1" data-kind="bullet" data-si="1" data-ei="1" data-bi="1" data-placeholder="要点">Cleaned and merged customer spreadsheets into one CRM view, removing 1,200 duplicate records.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.2" data-kind="bullet" data-si="1" data-ei="1" data-bi="2" data-placeholder="要点">Prepared monthly performance reports in Excel and Looker Studio for managers and clients.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.3" data-kind="bullet" data-si="1" data-ei="1" data-bi="3" data-placeholder="要点">Trained six interns on file naming, version control, and quality checks before client delivery.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 PROJECTS" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.2.title" data-kind="section" data-si="2" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">PROJECTS</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.0.title" data-kind="entry" data-si="2" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Feedback Digest — Internal Tool</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.0.date" data-kind="entry" data-si="2" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2024</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.0" data-kind="bullet" data-si="2" data-ei="0" data-bi="0" data-placeholder="要点">Prototyped a weekly digest that groups app reviews by theme and flags sudden rating drops.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.1" data-kind="bullet" data-si="2" data-ei="0" data-bi="1" data-placeholder="要点">Interviewed eight support agents to define tags, then tested the first version with two teams.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.2" data-kind="bullet" data-si="2" data-ei="0" data-bi="2" data-placeholder="要点">Saved an estimated three hours of manual sorting per week after rollout to the operations team.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.3" data-kind="bullet" data-si="2" data-ei="0" data-bi="3" data-placeholder="要点">Documented setup and maintenance steps so any teammate can rerun the digest without help.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.1.title" data-kind="entry" data-si="2" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Community Workshop Series</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.1.date" data-kind="entry" data-si="2" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2022</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.0" data-kind="bullet" data-si="2" data-ei="1" data-bi="0" data-placeholder="要点">Organised six free evening workshops on spreadsheets and presentations for local job seekers.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.1" data-kind="bullet" data-si="2" data-ei="1" data-bi="1" data-placeholder="要点">Recruited volunteer speakers, managed sign-ups, and collected feedback from 180 participants.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.2" data-kind="bullet" data-si="2" data-ei="1" data-bi="2" data-placeholder="要点">Average session rating was 4.8 out of 5; materials were later reused by a neighbourhood library.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 SKILLS &amp; LANGUAGES" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.3.title" data-kind="section" data-si="3" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">SKILLS &amp; LANGUAGES</span><div style="margin-top:0px"><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.0" data-kind="bullet" data-si="3" data-ei="0" data-bi="0" data-placeholder="要点">Tools: Excel · SQL (basic) · Notion · Figma · Jira · Looker Studio · Google Workspace</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.1" data-kind="bullet" data-si="3" data-ei="0" data-bi="1" data-placeholder="要点">Operations: release checklists · feedback triage · incident reviews · vendor coordination</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.2" data-kind="bullet" data-si="3" data-ei="0" data-bi="2" data-placeholder="要点">Data: pivot tables · dashboard building · data cleaning · weekly reporting · A/B test readouts</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.3" data-kind="bullet" data-si="3" data-ei="0" data-bi="3" data-placeholder="要点">Languages: Mandarin (native) · English (fluent, working proficiency) · Cantonese (basic)</span></li></ul></div></section></div>
+<div data-static-doc="blank"><div class="r-header"><div class="r-header-text"><span role="textbox" aria-label="姓名" contenteditable="true" spellcheck="false" class="editable r-name" data-path="name" data-kind="name" data-placeholder="姓名" style="font-size:19pt;line-height:1.15;color:#111111"></span><span role="textbox" aria-label="联系方式行" contenteditable="true" spellcheck="false" class="editable r-meta" data-path="meta" data-kind="meta" data-placeholder="目标岗位 · 城市 · 电话 · 邮箱" style="font-size:9.5pt;border-bottom:1px solid rgba(17,17,17,0.45)"></span></div><div class="r-photo is-empty" data-photo="1" role="button" tabindex="0" aria-label="添加照片，点击上传或拖放图片" title="添加照片（只存本机浏览器）"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg><span class="ph-label">添加照片</span><span class="ph-sub">点击或拖放</span></div></div><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EDUCATION" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.0.title" data-kind="section" data-si="0" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EDUCATION</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.0.entries.0.title" data-kind="entry" data-si="0" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.0.entries.0.date" data-kind="entry" data-si="0" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.0" data-kind="bullet" data-si="0" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EXPERIENCE" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.1.title" data-kind="section" data-si="1" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EXPERIENCE</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.0.title" data-kind="entry" data-si="1" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.0.date" data-kind="entry" data-si="1" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.0" data-kind="bullet" data-si="1" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 PROJECTS" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.2.title" data-kind="section" data-si="2" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">PROJECTS</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.0.title" data-kind="entry" data-si="2" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.0.date" data-kind="entry" data-si="2" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.0" data-kind="bullet" data-si="2" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 SKILLS &amp; LANGUAGES" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.3.title" data-kind="section" data-si="3" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">SKILLS &amp; LANGUAGES</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.3.entries.0.title" data-kind="entry" data-si="3" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt"></span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.3.entries.0.date" data-kind="entry" data-si="3" data-ei="0" data-placeholder="日期" style="font-size:9.5pt"></span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.0" data-kind="bullet" data-si="3" data-ei="0" data-bi="0" data-placeholder="要点"></span></li></ul></div></section></div>
+<div data-static-doc="example"><div class="r-header"><div class="r-header-text"><span role="textbox" aria-label="姓名" contenteditable="true" spellcheck="false" class="editable r-name" data-path="name" data-kind="name" data-placeholder="姓名" style="font-size:19pt;line-height:1.15;color:#111111">Alex Chen</span><span role="textbox" aria-label="联系方式行" contenteditable="true" spellcheck="false" class="editable r-meta" data-path="meta" data-kind="meta" data-placeholder="目标岗位 · 城市 · 电话 · 邮箱" style="font-size:9.5pt;border-bottom:1px solid rgba(17,17,17,0.45)">Product Operations Specialist · Shanghai · +86 000 0000 0000 · alex.chen@example.com</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.0" data-kind="summary" data-bi="0" data-placeholder="简介">Product operations specialist with four years of experience turning user feedback into clear processes, dashboards, and release checklists.</span><span role="textbox" aria-label="简介" contenteditable="true" spellcheck="false" class="editable r-summary" data-path="summary.1" data-kind="summary" data-bi="1" data-placeholder="简介">Calm under deadline pressure, careful with data, and known for clear, practical documentation.</span></div><div class="r-photo is-demo" data-photo="1" role="button" tabindex="0" aria-label="示例占位头像，点击换成自己的照片" title="演示占位图 · 点击换成自己的照片"><svg class="ph-silhouette" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#e8ecee"/><circle cx="46" cy="34" r="16" fill="#aeb9c1"/><path d="M18 92c4-20 16-28 28-28s24 8 28 28Z" fill="#aeb9c1"/></svg><span class="ph-overlay">换成我的照片</span></div></div><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EDUCATION" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.0.title" data-kind="section" data-si="0" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EDUCATION</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.0.entries.0.title" data-kind="entry" data-si="0" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Riverside University</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.0.entries.0.date" data-kind="entry" data-si="0" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2017 – 2021</span></div><span role="textbox" aria-label="条目副行" contenteditable="true" spellcheck="false" class="editable r-entry-sub" data-path="sections.0.entries.0.sub" data-kind="entry" data-si="0" data-ei="0" data-placeholder="副行">BSc in Information Management · GPA 3.6/4.0</span><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.0" data-kind="bullet" data-si="0" data-ei="0" data-bi="0" data-placeholder="要点">Coursework in database design, statistics, product management, and business communication.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.1" data-kind="bullet" data-si="0" data-ei="0" data-bi="1" data-placeholder="要点">Led a five-person capstone team that built a campus room-booking prototype for 300 students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.2" data-kind="bullet" data-si="0" data-ei="0" data-bi="2" data-placeholder="要点">Vice president of the Data Society; ran monthly spreadsheet workshops for first-year students.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.0.entries.0.bullets.3" data-kind="bullet" data-si="0" data-ei="0" data-bi="3" data-placeholder="要点">Graduated with honours; final-year project shortlisted for the faculty innovation showcase.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 EXPERIENCE" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.1.title" data-kind="section" data-si="1" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">EXPERIENCE</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.0.title" data-kind="entry" data-si="1" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Product Operations Specialist — Novalane Technology</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.0.date" data-kind="entry" data-si="1" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2023 – Present</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.0" data-kind="bullet" data-si="1" data-ei="0" data-bi="0" data-placeholder="要点">Own the weekly release checklist for a consumer app with 2.4M monthly users on iOS and Android.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.1" data-kind="bullet" data-si="1" data-ei="0" data-bi="1" data-placeholder="要点">Built a feedback triage board that cut first-response time from two days to under six hours.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.2" data-kind="bullet" data-si="1" data-ei="0" data-bi="2" data-placeholder="要点">Partner with engineering and support on incident reviews; tracked 140+ issues to closure in 2025.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.3" data-kind="bullet" data-si="1" data-ei="0" data-bi="3" data-placeholder="要点">Wrote onboarding guides and release notes, reducing repeated support questions by about 18%.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 5" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.0.bullets.4" data-kind="bullet" data-si="1" data-ei="0" data-bi="4" data-placeholder="要点">Run a monthly user-feedback review with product managers to prioritise fixes for the next sprint.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.1.entries.1.title" data-kind="entry" data-si="1" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Operations Associate — Paperplane Studio</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.1.entries.1.date" data-kind="entry" data-si="1" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2021 – 2023</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.0" data-kind="bullet" data-si="1" data-ei="1" data-bi="0" data-placeholder="要点">Coordinated content publishing for three client accounts, a shared calendar of 60+ posts a month.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.1" data-kind="bullet" data-si="1" data-ei="1" data-bi="1" data-placeholder="要点">Cleaned and merged customer spreadsheets into one CRM view, removing 1,200 duplicate records.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.2" data-kind="bullet" data-si="1" data-ei="1" data-bi="2" data-placeholder="要点">Prepared monthly performance reports in Excel and Looker Studio for managers and clients.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.1.entries.1.bullets.3" data-kind="bullet" data-si="1" data-ei="1" data-bi="3" data-placeholder="要点">Trained six interns on file naming, version control, and quality checks before client delivery.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 PROJECTS" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.2.title" data-kind="section" data-si="2" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">PROJECTS</span><div style="margin-top:0px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.0.title" data-kind="entry" data-si="2" data-ei="0" data-placeholder="条目标题" style="font-size:10.2pt">Feedback Digest — Internal Tool</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.0.date" data-kind="entry" data-si="2" data-ei="0" data-placeholder="日期" style="font-size:9.5pt">2024</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.0" data-kind="bullet" data-si="2" data-ei="0" data-bi="0" data-placeholder="要点">Prototyped a weekly digest that groups app reviews by theme and flags sudden rating drops.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.1" data-kind="bullet" data-si="2" data-ei="0" data-bi="1" data-placeholder="要点">Interviewed eight support agents to define tags, then tested the first version with two teams.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.2" data-kind="bullet" data-si="2" data-ei="0" data-bi="2" data-placeholder="要点">Saved an estimated three hours of manual sorting per week after rollout to the operations team.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.0.bullets.3" data-kind="bullet" data-si="2" data-ei="0" data-bi="3" data-placeholder="要点">Documented setup and maintenance steps so any teammate can rerun the digest without help.</span></li></ul></div><div style="margin-top:10px"><div class="r-entry-head"><span role="textbox" aria-label="条目标题" contenteditable="true" spellcheck="false" class="editable r-entry-title" data-path="sections.2.entries.1.title" data-kind="entry" data-si="2" data-ei="1" data-placeholder="条目标题" style="font-size:10.2pt">Community Workshop Series</span><span role="textbox" aria-label="日期" contenteditable="true" spellcheck="false" class="editable r-entry-date" data-path="sections.2.entries.1.date" data-kind="entry" data-si="2" data-ei="1" data-placeholder="日期" style="font-size:9.5pt">2022</span></div><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.0" data-kind="bullet" data-si="2" data-ei="1" data-bi="0" data-placeholder="要点">Organised six free evening workshops on spreadsheets and presentations for local job seekers.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.1" data-kind="bullet" data-si="2" data-ei="1" data-bi="1" data-placeholder="要点">Recruited volunteer speakers, managed sign-ups, and collected feedback from 180 participants.</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.2.entries.1.bullets.2" data-kind="bullet" data-si="2" data-ei="1" data-bi="2" data-placeholder="要点">Average session rating was 4.8 out of 5; materials were later reused by a neighbourhood library.</span></li></ul></div></section><section style="margin-top:16px"><span role="textbox" aria-label="板块标题 SKILLS &amp; LANGUAGES" contenteditable="true" spellcheck="false" class="editable r-section-title" data-path="sections.3.title" data-kind="section" data-si="3" data-placeholder="板块标题" style="font-size:11.2pt;color:#111111;border-bottom:1px solid #111111;margin-bottom:7px;line-height:1.25">SKILLS &amp; LANGUAGES</span><div style="margin-top:0px"><ul class="r-bullets"><li class="r-bullet" style="margin-top:2px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 1" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.0" data-kind="bullet" data-si="3" data-ei="0" data-bi="0" data-placeholder="要点">Tools: Excel · SQL (basic) · Notion · Figma · Jira · Looker Studio · Google Workspace</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 2" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.1" data-kind="bullet" data-si="3" data-ei="0" data-bi="1" data-placeholder="要点">Operations: release checklists · feedback triage · incident reviews · vendor coordination</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 3" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.2" data-kind="bullet" data-si="3" data-ei="0" data-bi="2" data-placeholder="要点">Data: pivot tables · dashboard building · data cleaning · weekly reporting · A/B test readouts</span></li><li class="r-bullet" style="margin-top:3px"><span class="dot" aria-hidden="true" style="color:#111111">•</span><span role="textbox" aria-label="要点 4" contenteditable="true" spellcheck="false" class="editable " data-path="sections.3.entries.0.bullets.3" data-kind="bullet" data-si="3" data-ei="0" data-bi="3" data-placeholder="要点">Languages: Mandarin (native) · English (fluent, working proficiency) · Cantonese (basic)</span></li></ul></div></section></div>
 <div data-static-doc="imported"></div>
 <div data-static-doc="interview"></div>
 </div>
@@ -626,6 +683,8 @@
   </div>
 </div>
 
+<div class="photo-popover no-print" id="photo-popover" role="dialog" aria-label="照片设置" inert></div>
+<input type="file" id="photo-input" accept="image/*" style="display:none" aria-hidden="true" tabindex="-1" />
 <div class="tour-overlay no-print" id="tour-overlay" hidden>
   <svg class="tour-dim" id="tour-dim" aria-hidden="true">
     <defs>
@@ -711,7 +770,7 @@
   "1. First confirm the target with the owner: target role, industry, and who will read this resume (company / team / application channel). Everything else follows from that.",
   "2. Read interviewQuestions below as a generic skeleton only — do not recite a fixed questionnaire. Tailor the interview to the target job: which metrics, tools, scope, and experiences matter; skip irrelevant parts; adjust follow-ups as answers come in. Ask one question at a time, in the owner’s language, conversationally. Voice input / speech-to-text is fine.",
   "3. Never invent numbers, awards, dates, or contact details. If the owner does not know or has none, leave the field empty — the page inserts a [待补: ...] placeholder that stays visible until real data replaces it.",
-  "4. Structure the answers into the answersSchema shape (basics / education / experience / projects / skills; sections are generic and can be renamed, added, or removed in the editor). Duties/results/courses: one bullet per line. All values are plain text; HTML is treated as literal text, never rendered.",
+  "4. Structure the answers into the answersSchema shape (basics / education / experience / projects / skills; sections are generic and can be renamed, added, or removed in the editor). Duties/results/courses: one bullet per line. All values are plain text; HTML is treated as literal text, never rendered. Optional basics.photo is a data URL (data:image/jpeg|png|webp|gif;base64,...) only when the owner provides their own photo — never invent, fetch, or generate a face; omit it and the owner can click the photo slot beside the name to upload locally, or hide the slot for ATS submissions.",
   "5. Submit via window.ResumeTool.submitAnswers(answers), or postMessage {type:'resume-tool:submit-answers', payload:answers}, or open this page with ?data=<base64url(JSON answers)>. Writes take effect immediately — no confirmation step.",
   "6. Call window.ResumeTool.fitOnePage() so the layout fills 85–90% of one A4 page. The owner should not have to touch layout controls.",
   "7. Show the owner the finished resume plus the list of [待补] items still needing real data."
@@ -1122,6 +1181,10 @@
      },
      "summary": {
       "type": "string"
+     },
+     "photo": {
+      "type": "string",
+      "description": "Optional. Owner-provided photo as a data URL (data:image/jpeg|png|webp|gif;base64,...), ideally compressed to <=600px / <=~650KB. Stored only in the browser localStorage / exported file, never uploaded. Omit if the owner has not provided one; never invent or fetch a face. The owner can upload, crop, reshape (rounded square / circle), delete, or hide the photo slot in the editor."
      }
     }
    },
@@ -1224,7 +1287,7 @@
  },
  "resumeSchema": {
   "type": "object",
-  "description": "A resume document (export/import JSON, getResume/setResume). Sections are generic: each section has a title (rename freely; sections can be added/removed/reordered in the editor) and entries (multiple per section), each entry has title/date/sub/bullets — no field is tied to a specific kind of experience. Default skeleton sections: EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES. Text fields are plain strings or structured rich text {runs:[{text,bold?,italic?,color?}]}; only bold/italic/#rrggbb color marks survive sanitization. summary is a string or an array of rich-text lines. Divider rules are booleans (nameRule/metaRule/summaryRules/section.rule/entry.rule/entry.subRule/entry.bulletRules).",
+  "description": "A resume document (export/import JSON, getResume/setResume). Sections are generic: each section has a title (rename freely; sections can be added/removed/reordered in the editor) and entries (multiple per section), each entry has title/date/sub/bullets — no field is tied to a specific kind of experience. Default skeleton sections: EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES. Text fields are plain strings or structured rich text {runs:[{text,bold?,italic?,color?}]}; only bold/italic/#rrggbb color marks survive sanitization. summary is a string or an array of rich-text lines. Divider rules are booleans (nameRule/metaRule/summaryRules/section.rule/entry.rule/entry.subRule/entry.bulletRules). photo is the optional photo slot beside the name: {src: data URL or null, hidden: boolean (true reclaims the space, e.g. for ATS), shape: \"rounded\" | \"circle\", scale: 1-2.5 zoom, x/y: 0-100 framing position, w/h: source pixels}. Only data:image/jpeg|png|webp|gif;base64 sources survive sanitization (size-capped); external URLs are dropped.",
   "properties": {
    "name": {
     "oneOf": [
@@ -1269,6 +1332,20 @@
      }
     ]
    },
+   "photo": {
+     "type": "object",
+     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop. Stored locally only, never uploaded.",
+     "properties": {
+      "src": { "type": ["string", "null"] },
+      "hidden": { "type": "boolean" },
+      "shape": { "type": "string", "enum": ["rounded", "circle"] },
+      "scale": { "type": "number", "minimum": 1, "maximum": 2.5 },
+      "x": { "type": "number", "minimum": 0, "maximum": 100 },
+      "y": { "type": "number", "minimum": 0, "maximum": 100 },
+      "w": { "type": "number" },
+      "h": { "type": "number" }
+     }
+    },
    "meta": {
     "oneOf": [
      {
@@ -1643,7 +1720,7 @@
    "label": "采访版"
   }
  ],
- "privacy": "Everything runs locally in this file. No network requests. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page.",
+ "privacy": "Everything runs locally in this file. No network requests. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere.",
  "license": "MIT",
  "interviewGuidance": {
   "en": "The questions below are only a generic skeleton (Basics / Education / Experience / Projects / Skills). Do NOT read them out as a fixed questionnaire. First confirm with the owner: target role, industry, and who will read this resume. Then tailor the interview to that job — ask about the metrics, tools, scope, and experiences that matter for it, skip what does not, and adjust follow-up questions as answers come in. Sections can be added, removed, or renamed to fit the target.",
@@ -1885,6 +1962,68 @@ function summaryLinesOf(doc){
 function setSummaryLines(doc, lines){
   doc.summary = (lines || []).filter(function(l){ return !richIsEmpty(l); });
 }
+/* ---------------- photo slot ----------------
+   照片位在姓名区右侧（方形圆角默认，可切圆形），每版 doc 各一份：
+   {src, placeholder, hidden, shape, scale, x, y, w, h, set}。
+   src 只收 data:image/(jpeg|png|webp|gif);base64（限长），外链一律丢弃；
+   上传时在本机压缩成 data URL，随 state 存 localStorage，不上传服务器。
+   placeholder:"demo" 是示例版的人像轮廓占位；空占位只在编辑时显示，
+   打印/PDF 不占位。hidden=true 整位隐藏、版面回收空间（投 ATS 时关）。 */
+var PHOTO_SIZE = 92;
+var PHOTO_MAX_CHARS = 900000;
+function defaultPhoto(placeholder){
+  return { src: null, placeholder: placeholder || null, hidden: false,
+    shape: "rounded", scale: 1, x: 50, y: 50, w: 0, h: 0, set: false };
+}
+function validPhotoSrc(v){
+  return typeof v === "string" && v.length <= PHOTO_MAX_CHARS
+    && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(v);
+}
+function sanitizePhoto(v){
+  var out = defaultPhoto();
+  if (typeof v === "string"){
+    if (validPhotoSrc(v)){ out.src = v.replace(/\s+/g, ""); out.set = true; }
+    return out;
+  }
+  if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+  if (validPhotoSrc(v.src)) out.src = v.src.replace(/\s+/g, "");
+  if (!out.src && v.placeholder === "demo") out.placeholder = "demo";
+  out.hidden = !!v.hidden;
+  out.shape = v.shape === "circle" ? "circle" : "rounded";
+  function num(x, lo, hi, dflt){
+    var n = Number(x);
+    return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+  }
+  out.scale = num(v.scale, 1, 2.5, 1);
+  out.x = num(v.x, 0, 100, 50);
+  out.y = num(v.y, 0, 100, 50);
+  out.w = Math.round(num(v.w, 0, 20000, 0));
+  out.h = Math.round(num(v.h, 0, 20000, 0));
+  out.set = !!v.set || !!out.src;
+  return out;
+}
+function photoOf(doc){
+  if (!doc.photo || typeof doc.photo !== "object") doc.photo = defaultPhoto();
+  return doc.photo;
+}
+/* cover 取景几何：返回图片在 92x92 框内的绘制尺寸与偏移，
+   DOM 渲染与 PDF canvas 共用同一套数，保证所见即所得。 */
+function photoGeom(photo){
+  var iw = photo.w > 0 ? photo.w : 600, ih = photo.h > 0 ? photo.h : 600;
+  var k = Math.max(PHOTO_SIZE / iw, PHOTO_SIZE / ih) * (photo.scale || 1);
+  var w = iw * k, h = ih * k;
+  return { w: w, h: h,
+    left: (PHOTO_SIZE - w) * (photo.x / 100),
+    top: (PHOTO_SIZE - h) * (photo.y / 100) };
+}
+function applyPhotoImgStyle(img, photo){
+  var g = photoGeom(photo);
+  img.style.width = g.w + "px";
+  img.style.height = g.h + "px";
+  img.style.left = g.left + "px";
+  img.style.top = g.top + "px";
+}
+
 /* 空白骨架：只有板块标题，没有任何人物数据。 */
 function blankDoc(){
   function sec(title){
@@ -1893,7 +2032,7 @@ function blankDoc(){
     ] };
   }
   return {
-    name: emptyRich(), meta: emptyRich(), summary: [],
+    name: emptyRich(), meta: emptyRich(), summary: [], photo: defaultPhoto(),
     sections: [sec("EDUCATION"), sec("EXPERIENCE"),
                sec("PROJECTS"), sec("SKILLS & LANGUAGES")]
   };
@@ -1907,7 +2046,7 @@ function exampleDoc(){
     return { title: r(title), date: r(date), sub: r(sub), bullets: bullets };
   }
   return {
-    name: r("Alex Chen"),
+    name: r("Alex Chen"), photo: defaultPhoto("demo"),
     meta: r("Product Operations Specialist · Shanghai · +86 000 0000 0000 · alex.chen@example.com"),
     summary: [r("Product operations specialist with four years of experience turning user feedback into clear processes, dashboards, and release checklists."), r("Calm under deadline pressure, careful with data, and known for clear, practical documentation.")],
     sections: [
@@ -1932,6 +2071,7 @@ DEFAULT_DOCS.blank = blankDoc();
 DEFAULT_DOCS.example = exampleDoc();
 function isBlankDoc(doc){
   if (!doc) return false;
+  if (doc.photo && doc.photo.src) return false;
   if (!richIsEmpty(doc.name) || !richIsEmpty(doc.meta)) return false;
   if (summaryLinesOf(doc).some(function(l){ return !richIsEmpty(l); })) return false;
   return (doc.sections || []).every(function(sec){
@@ -1960,7 +2100,7 @@ function sanitizeDoc(d, opts){
   if (!Array.isArray(d.sections) || d.sections.length === 0) return null;
   var out = {
     name: sanitizeRich(d.name, opts), meta: sanitizeRich(d.meta, opts),
-    summary: [], sections: []
+    summary: [], sections: [], photo: sanitizePhoto(d.photo)
   };
   if (Array.isArray(d.summary)){
     out.summary = d.summary.slice(0, 50).map(function(l){ return sanitizeRich(l, opts); })
@@ -2053,6 +2193,19 @@ function normalize(raw, fallback){
   var legacy = raw.schemaVersion !== 2;
   takeDocs(raw.docs, legacy);
   if (out.docs.blank && isBlankDoc(out.docs.blank)) out.docs.blank = blankDoc();
+  /* 旧版示例是 AA BB CC DD 占位：本地存的旧示例换成虚构模拟人物版，
+     用户自己改过的示例（姓名/邮箱已不是占位）不动。 */
+  if (out.docs.example &&
+      (plainText(out.docs.example.name).trim() === "AA BB" ||
+       plainText(out.docs.example.meta).indexOf("aa@bb.com") >= 0)){
+    out.docs.example = exampleDoc();
+  }
+  /* 旧本地示例没有照片字段：补上演示占位头像；用户动过照片位（set）的不复活 */
+  if (out.docs.example && out.docs.example.photo && !out.docs.example.photo.set
+      && !out.docs.example.photo.src && !out.docs.example.photo.placeholder
+      && plainText(out.docs.example.name).trim() === "Alex Chen"){
+    out.docs.example.photo.placeholder = "demo";
+  }
   var cleanSource = sanitizeDoc(raw.importedSource, { legacyHtml: legacy });
   if (cleanSource) out.importedSource = cleanSource;
   var cleanInterview = sanitizeDoc(raw.interviewSource, { legacyHtml: legacy });
@@ -2518,23 +2671,80 @@ function editableDom(value, label, cls, style, path, kind, si, ei, bi, placehold
   return elm;
 }
 
+/* 照片位 DOM：有照片显示照片，示例版显示人像轮廓占位，
+   空占位是虚线上传框（打印/PDF 不占位）；hidden 时整位不渲染。 */
+function buildPhotoEl(doc){
+  var photo = photoOf(doc);
+  if (photo.hidden) return null;
+  var frame = document.createElement("div");
+  frame.className = "r-photo" + (photo.shape === "circle" ? " is-circle" : "");
+  frame.dataset.photo = "1";
+  frame.setAttribute("role", "button");
+  frame.setAttribute("tabindex", "0");
+  if (photo.src){
+    frame.classList.add("has-photo");
+    frame.setAttribute("aria-label", t("简历照片，点击调整", "Resume photo, click to adjust"));
+    frame.title = t("拖动调整取景 · 点击更换/隐藏", "Drag to frame · click to replace or hide");
+    var img = document.createElement("img");
+    img.src = photo.src;
+    img.alt = t("简历照片", "Resume photo");
+    img.draggable = false;
+    applyPhotoImgStyle(img, photo);
+    frame.appendChild(img);
+    var ov = document.createElement("span");
+    ov.className = "ph-overlay";
+    ov.textContent = t("更换 / 调整", "Replace / adjust");
+    frame.appendChild(ov);
+  } else if (photo.placeholder === "demo"){
+    frame.classList.add("is-demo");
+    frame.setAttribute("aria-label", t("示例占位头像，点击换成自己的照片", "Demo placeholder avatar, click to use your own photo"));
+    frame.title = t("演示占位图 · 点击换成自己的照片", "Demo placeholder · click to use your own photo");
+    frame.innerHTML = '<svg class="ph-silhouette" viewBox="0 0 92 92" aria-hidden="true">'
+      + '<rect width="92" height="92" fill="#e8ecee"/>'
+      + '<circle cx="46" cy="34" r="16" fill="#aeb9c1"/>'
+      + '<path d="M18 92c4-20 16-28 28-28s24 8 28 28Z" fill="#aeb9c1"/></svg>';
+    var ov2 = document.createElement("span");
+    ov2.className = "ph-overlay";
+    ov2.textContent = t("换成我的照片", "Use my photo");
+    frame.appendChild(ov2);
+  } else {
+    frame.classList.add("is-empty");
+    frame.setAttribute("aria-label", t("添加照片，点击上传或拖放图片", "Add a photo, click to upload or drop an image"));
+    frame.title = t("添加照片（只存本机浏览器）", "Add a photo (stored only in this browser)");
+    frame.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>';
+    var lab = document.createElement("span");
+    lab.className = "ph-label";
+    lab.textContent = t("添加照片", "Add photo");
+    frame.appendChild(lab);
+    var sub = document.createElement("span");
+    sub.className = "ph-sub";
+    sub.textContent = t("点击或拖放", "Click or drop");
+    frame.appendChild(sub);
+  }
+  return frame;
+}
+
 /* 一份简历的完整 DOM：页面渲染、静态区刷新、打包下载的静态内容
    三处共用同一份生成逻辑，全部走安全 DOM API。 */
 function buildDocFragment(doc, s, opts){
   var accent = s.accent;
   var frag = document.createDocumentFragment();
+  var header = document.createElement("div");
+  header.className = "r-header";
+  var headerText = document.createElement("div");
+  headerText.className = "r-header-text";
   var nameStyle = { fontSize: (s.fontPt * 1.9) + "pt", lineHeight: "1.15", color: accent };
   if (ruleValue(doc.nameRule, "name")){
     nameStyle.borderBottom = "1px solid " + accent;
     nameStyle.paddingBottom = "6px";
   }
-  frag.appendChild(editableDom(doc.name, "姓名", "r-name", nameStyle, "name", "name",
+  headerText.appendChild(editableDom(doc.name, "姓名", "r-name", nameStyle, "name", "name",
     null, null, null, "姓名"));
   var metaStyle = { fontSize: (s.fontPt * 0.95) + "pt" };
   if (ruleValue(doc.metaRule, "meta")){
     metaStyle.borderBottom = "1px solid " + hexToRgba(accent, 0.45);
   }
-  frag.appendChild(editableDom(doc.meta, "联系方式行", "r-meta", metaStyle, "meta", "meta",
+  headerText.appendChild(editableDom(doc.meta, "联系方式行", "r-meta", metaStyle, "meta", "meta",
     null, null, null, "目标岗位 · 城市 · 电话 · 邮箱"));
   summaryLinesOf(doc).forEach(function(line, idx){
     var style = {};
@@ -2542,9 +2752,13 @@ function buildDocFragment(doc, s, opts){
       style.borderBottom = "1px solid " + accent;
       style.paddingBottom = "6px";
     }
-    frag.appendChild(editableDom(line, "简介", "r-summary", style,
+    headerText.appendChild(editableDom(line, "简介", "r-summary", style,
       "summary." + idx, "summary", null, null, idx, "简介"));
   });
+  header.appendChild(headerText);
+  var photoEl = buildPhotoEl(doc);
+  if (photoEl) header.appendChild(photoEl);
+  frag.appendChild(header);
   doc.sections.forEach(function(section, si){
     var secEl = document.createElement("section");
     secEl.style.marginTop = s.sectionGap + "px";
@@ -2631,6 +2845,7 @@ function renderSheet(){
   if (guide) guide.hidden = !(s.version === "blank" && isBlankDoc(doc));
   updateTabs();
   updateCounts();
+  syncPhotoControls();
   measure();
   applyI18n();
 }
@@ -2862,6 +3077,24 @@ function renderControls(){
   });
   fontRow.appendChild(select);
   box.appendChild(fontRow);
+  var photoRow = document.createElement("div");
+  photoRow.className = "ctl-row";
+  photoRow.appendChild(ctlIcon(
+    [["rect",{x:3.5,y:5,width:17,height:14,rx:2}],
+     ["circle",{cx:9,cy:10,r:1.6}],
+     ["path",{d:"m5 17 4.5-4 3 2.6L16 12l3 3.4"}]],
+    t("照片", "Photo")));
+  var photoHideBtn = document.createElement("button");
+  photoHideBtn.type = "button";
+  photoHideBtn.className = "photo-ctl-btn";
+  photoHideBtn.dataset.photoAct = "toggle-hide";
+  photoRow.appendChild(photoHideBtn);
+  var photoShapeBtn = document.createElement("button");
+  photoShapeBtn.type = "button";
+  photoShapeBtn.className = "photo-ctl-btn";
+  photoShapeBtn.dataset.photoAct = "toggle-shape";
+  photoRow.appendChild(photoShapeBtn);
+  box.appendChild(photoRow);
   var tourRow = document.createElement("div");
   tourRow.className = "ctl-row";
   var tourBtn = document.createElement("button");
@@ -2882,6 +3115,181 @@ function updateSetting(key, value){
   state.settings[key] = value;
   renderSheet();
   persistSoon();
+}
+
+/* ---------------- photo interactions ----------------
+   上传在本机压缩（最长边 600px、JPEG）后存 data URL；拖动取景、
+   滑杆缩放、方形/圆形切换、删除、隐藏（版面回收）都在这里。 */
+function syncPhotoControls(){
+  var doc = curDoc();
+  if (!doc) return;
+  var photo = photoOf(doc);
+  var hideBtn = document.querySelector('[data-photo-act="toggle-hide"]');
+  if (hideBtn){
+    hideBtn.textContent = photo.hidden ? t("照片已隐藏", "Photo hidden") : t("照片显示", "Photo shown");
+    hideBtn.setAttribute("aria-pressed", String(!photo.hidden));
+    hideBtn.setAttribute("aria-label", photo.hidden
+      ? t("显示照片位", "Show photo slot") : t("隐藏照片位（投 ATS 时关，版面回收空间）", "Hide photo slot (for ATS; reclaims the space)"));
+  }
+  var shapeBtn = document.querySelector('[data-photo-act="toggle-shape"]');
+  if (shapeBtn){
+    shapeBtn.textContent = photo.shape === "circle" ? t("圆形", "Circle") : t("方形", "Rounded");
+    shapeBtn.disabled = photo.hidden;
+    shapeBtn.setAttribute("aria-label", photo.shape === "circle"
+      ? t("照片形状：圆形，点击切方形", "Photo shape: circle, click for rounded square")
+      : t("照片形状：方形圆角，点击切圆形", "Photo shape: rounded square, click for circle"));
+  }
+}
+function commitPhotoChange(mutator){
+  commitHistory();
+  var photo = photoOf(curDoc());
+  mutator(photo);
+  photo.set = true;
+  closePhotoPopover();
+  renderSheet();
+  commitHistory();
+  persist();
+}
+function togglePhotoHidden(){
+  commitPhotoChange(function(p){ p.hidden = !p.hidden; });
+  showToast(photoOf(curDoc()).hidden
+    ? t("照片位已隐藏，版面空间已回收", "Photo slot hidden; space reclaimed")
+    : t("照片位已显示", "Photo slot shown"));
+}
+function togglePhotoShape(){
+  commitPhotoChange(function(p){ p.shape = p.shape === "circle" ? "rounded" : "circle"; });
+}
+function deletePhoto(){
+  commitPhotoChange(function(p){
+    p.src = null; p.placeholder = null; p.scale = 1; p.x = 50; p.y = 50; p.w = 0; p.h = 0;
+  });
+  showToast(t("照片已删除", "Photo deleted"));
+}
+function openPhotoPicker(){
+  var input = el("photo-input");
+  if (input) input.click();
+}
+/* 本机压缩：最长边 600px 转 JPEG，仍过大就降质量/尺寸，保证 localStorage 放得下 */
+function compressPhotoFile(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      try {
+        var iw = img.naturalWidth, ih = img.naturalHeight;
+        if (!iw || !ih) throw new Error("empty image");
+        var sizes = [600, 480, 360];
+        var qualities = [0.86, 0.74, 0.62, 0.5];
+        var best = null;
+        for (var si = 0; si < sizes.length && !best; si++){
+          var k = Math.min(1, sizes[si] / Math.max(iw, ih));
+          var cw = Math.max(1, Math.round(iw * k)), ch = Math.max(1, Math.round(ih * k));
+          var canvas = document.createElement("canvas");
+          canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          for (var qi = 0; qi < qualities.length; qi++){
+            var dataUrl = canvas.toDataURL("image/jpeg", qualities[qi]);
+            if (dataUrl.length <= 700000){ best = { src: dataUrl, w: cw, h: ch }; break; }
+          }
+        }
+        if (!best) throw new Error("too large");
+        resolve(best);
+      } catch (e) { reject(e); }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      reject(new Error("decode failed"));
+    };
+    img.src = url;
+  });
+}
+function handlePhotoFile(file){
+  if (!file) return;
+  if (file.type && file.type.indexOf("image/") !== 0){
+    showToast(t("请选择图片文件（JPG / PNG / WebP 等）", "Please choose an image file (JPG / PNG / WebP)"));
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024){
+    showToast(t("图片太大了（超过 20MB），换一张小一点的", "Image is over 20MB; please pick a smaller one"));
+    return;
+  }
+  compressPhotoFile(file).then(function(result){
+    commitPhotoChange(function(p){
+      p.src = result.src; p.placeholder = null; p.hidden = false;
+      p.w = result.w; p.h = result.h; p.scale = 1; p.x = 50; p.y = 50;
+    });
+    showToast(t("照片已添加，只存本机浏览器；拖动可调整取景", "Photo added, stored only in this browser; drag to frame it"));
+  }).catch(function(){
+    showToast(t("这张图片读不出来（HEIC 等格式请先转 JPG/PNG）", "Could not read this image (convert HEIC to JPG/PNG first)"));
+  });
+}
+var photoPopoverAnchor = null;
+function closePhotoPopover(){
+  var pop = el("photo-popover");
+  if (!pop) return;
+  pop.classList.remove("show");
+  pop.inert = true;
+  photoPopoverAnchor = null;
+}
+function openPhotoPopover(anchor){
+  var pop = el("photo-popover");
+  if (!pop || !anchor) return;
+  var photo = photoOf(curDoc());
+  photoPopoverAnchor = anchor;
+  pop.replaceChildren();
+  var title = document.createElement("h3");
+  title.textContent = t("照片", "Photo");
+  pop.appendChild(title);
+  var hint = document.createElement("p");
+  hint.className = "ph-hint";
+  hint.textContent = photo.src
+    ? t("拖动照片调整取景，滑杆缩放。只存本机浏览器，不上传。", "Drag the photo to frame it; use the slider to zoom. Stored only in this browser.")
+    : t("演示占位图。换成自己的照片后只存本机浏览器，不上传；投 ATS 时可隐藏整位。", "Demo placeholder. Your photo stays in this browser, never uploaded; hide the slot for ATS.");
+  pop.appendChild(hint);
+  var row = document.createElement("div");
+  row.className = "ph-row";
+  function popBtn(label, act, cls){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn" + (cls ? " " + cls : "");
+    b.dataset.photoPop = act;
+    b.textContent = label;
+    row.appendChild(b);
+    return b;
+  }
+  popBtn(photo.src ? t("更换照片", "Replace") : t("上传我的照片", "Upload my photo"), "upload", "primary");
+  popBtn(photo.shape === "circle" ? t("切方形", "Rounded") : t("切圆形", "Circle"), "shape");
+  popBtn(t("隐藏照片位", "Hide slot"), "hide");
+  if (photo.src || photo.placeholder) popBtn(t("删除", "Delete"), "delete", "danger");
+  pop.appendChild(row);
+  if (photo.src){
+    var zoomRow = document.createElement("div");
+    zoomRow.className = "ph-zoom";
+    var zoomLab = document.createElement("span");
+    zoomLab.textContent = t("缩放", "Zoom");
+    zoomRow.appendChild(zoomLab);
+    var zoom = document.createElement("input");
+    zoom.type = "range";
+    zoom.min = "1"; zoom.max = "2.5"; zoom.step = "0.01";
+    zoom.value = String(photo.scale || 1);
+    zoom.setAttribute("aria-label", t("照片缩放", "Photo zoom"));
+    zoom.id = "photo-zoom";
+    zoomRow.appendChild(zoom);
+    pop.appendChild(zoomRow);
+  }
+  pop.inert = false;
+  pop.classList.add("show");
+  var rect = anchor.getBoundingClientRect();
+  var popW = pop.offsetWidth || 228, popH = pop.offsetHeight || 160;
+  var left = Math.min(Math.max(8, rect.right - popW), window.innerWidth - popW - 8);
+  var top = rect.bottom + 8;
+  if (top + popH > window.innerHeight - 8) top = Math.max(8, rect.top - popH - 8);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
 }
 
 /* ---------------- undo / redo ---------------- */
@@ -4083,6 +4491,7 @@ function parsePdf(buf){
 var confirmReset = false;
 function switchVersion(v){
   if (!state.docs[v]) return;
+  closePhotoPopover();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   confirmReset = false;
   el("btn-reset").className = "ibtn";
@@ -4447,6 +4856,7 @@ function answersToDoc(answers){
   }
   return {
     name: richField(name),
+    photo: sanitizePhoto(b.photo || a.photo),
     meta: richField(metaParts.join(" · ")),
     summary: splitLines(str(b, "summary")).map(richField),
     sections: [
@@ -4576,11 +4986,12 @@ function buildOssHtml(){
   var guide = q("#blank-guide");
   if (guide) guide.hidden = true;
   ["#interview-body", "#interview-actions", "#agent-instruction",
-   "#agent-status", "#interview-status", "#modal-status", "#toast"].forEach(function(sel){
+   "#agent-status", "#interview-status", "#modal-status", "#toast",
+   "#photo-popover"].forEach(function(sel){
     var node = q(sel);
     if (node) node.replaceChildren();
   });
-  ["#interview-overlay", "#agent-overlay", "#modal-overlay", "#float-toolbar"]
+  ["#interview-overlay", "#agent-overlay", "#modal-overlay", "#float-toolbar", "#photo-popover"]
     .forEach(function(sel){
       var node = q(sel);
       if (node){ node.classList.remove("show"); node.setAttribute("inert", ""); }
@@ -4699,7 +5110,7 @@ function agentInstructionText(){
         + (q.exampleEn || q.example ? " e.g. " + (q.exampleEn || q.example) : ""));
     });
     lines.push("");
-    lines.push("Answer format (answersSchema summary): {basics:{name,chineseName,targetRole,targetIndustry,audience,city,phone,email,link,summary}, education:[{school,degree,minor,period,courses,grades}], experience:[{organization,role,period,duties,results}], projects:[{name,role,period,duties,results}], skills:{core,tools,languages}}. Plain text only. Sections in the generated resume are generic (EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES) and can be renamed, added, or removed.");
+    lines.push("Answer format (answersSchema summary): {basics:{name,chineseName,targetRole,targetIndustry,audience,city,phone,email,link,summary,photo?}, education:[{school,degree,minor,period,courses,grades}], experience:[{organization,role,period,duties,results}], projects:[{name,role,period,duties,results}], skills:{core,tools,languages}}. Plain text only, except optional basics.photo: a data URL (data:image/jpeg|png|webp|gif;base64,...) only if the owner provides their own photo — never invent or fetch a face; omit it and they can upload/hide it in the editor. Sections in the generated resume are generic (EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES) and can be renamed, added, or removed.");
     lines.push("Full machine-readable spec (questions, schema, API, postMessage) is in the page source <script type=\"application/json\" id=\"agent-manifest\"> — read it first. getInterviewQuestions() returns the same guidance plus the skeleton.");
     return lines.join("\n");
   }
@@ -4722,7 +5133,7 @@ function agentInstructionText(){
       + (q.example ? " 例：" + q.example : ""));
   });
   lines.push("");
-  lines.push("回填格式（answersSchema 概要）：{basics:{name,chineseName,targetRole,targetIndustry,audience,city,phone,email,link,summary}, education:[{school,degree,minor,period,courses,grades}], experience:[{organization,role,period,duties,results}], projects:[{name,role,period,duties,results}], skills:{core,tools,languages}}。全部纯文本，不要 HTML。生成的简历板块是通用的（EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES），可增删改名。");
+  lines.push("回填格式（answersSchema 概要）：{basics:{name,chineseName,targetRole,targetIndustry,audience,city,phone,email,link,summary,photo?}, education:[{school,degree,minor,period,courses,grades}], experience:[{organization,role,period,duties,results}], projects:[{name,role,period,duties,results}], skills:{core,tools,languages}}。全部纯文本，不要 HTML；唯一例外是可选的 basics.photo（data:image/jpeg|png|webp|gif;base64 的 data URL），只有 owner 本人提供照片时才填，绝不编造或抓取人脸，没填 owner 可在编辑器里自己上传或隐藏照片位。生成的简历板块是通用的（EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES），可增删改名。");
   lines.push("机器可读的完整说明（问题清单、schema、API、postMessage 协议）在页面源码的 <script type=\"application/json\" id=\"agent-manifest\"> 里，先读它。getInterviewQuestions() 返回同样的定制说明加通用骨架。");
   return lines.join("\n");
 }
@@ -5216,6 +5627,18 @@ function layoutRuns(runs, maxWidth, measure){
   return lines;
 }
 function renderSheetPdf(){
+  var photo = photoOf(curDoc());
+  if (!photo.hidden && photo.src){
+    return new Promise(function(resolve){
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = function(){ resolve(null); };
+      img.src = photo.src;
+    }).then(function(img){ return renderSheetPdfInner(img); });
+  }
+  return renderSheetPdfInner(null);
+}
+function renderSheetPdfInner(photoImg){
   var s = state.settings, doc = curDoc(), accent = s.accent;
   var scale = 2.5;
   var canvas = document.createElement("canvas");
@@ -5273,34 +5696,76 @@ function renderSheetPdf(){
     });
     return lines.length;
   }
-  function rule(color, alpha){
+  function rule(color, alpha, rx, rw){
     if (dryRun) return;
     ctx.fillStyle = alpha != null ? hexToRgba(color, alpha) : color;
-    ctx.fillRect(margin, y, width, 1);
+    ctx.fillRect(rx != null ? rx : margin, y, rw != null ? rw : width, 1);
+  }
+  /* 照片绘制：与 DOM 同一套 cover 取景几何；空占位不进 PDF，隐藏则回收空间 */
+  function drawPhoto(px, py){
+    var photo = photoOf(doc);
+    ctx.save();
+    ctx.beginPath();
+    var r = photo.shape === "circle" ? PHOTO_SIZE / 2 : 10;
+    ctx.moveTo(px + r, py);
+    ctx.arcTo(px + PHOTO_SIZE, py, px + PHOTO_SIZE, py + PHOTO_SIZE, r);
+    ctx.arcTo(px + PHOTO_SIZE, py + PHOTO_SIZE, px, py + PHOTO_SIZE, r);
+    ctx.arcTo(px, py + PHOTO_SIZE, px, py, r);
+    ctx.arcTo(px, py, px + PHOTO_SIZE, py, r);
+    ctx.closePath();
+    ctx.clip();
+    if (photo.src && photoImg){
+      var p2 = { src: photo.src, shape: photo.shape, scale: photo.scale,
+        x: photo.x, y: photo.y,
+        w: photo.w > 0 ? photo.w : photoImg.naturalWidth,
+        h: photo.h > 0 ? photo.h : photoImg.naturalHeight };
+      var g = photoGeom(p2);
+      ctx.drawImage(photoImg, px + g.left, py + g.top, g.w, g.h);
+    } else {
+      /* 示例演示占位头像：人像轮廓 */
+      ctx.fillStyle = "#e8ecee";
+      ctx.fillRect(px, py, PHOTO_SIZE, PHOTO_SIZE);
+      ctx.fillStyle = "#aeb9c1";
+      ctx.beginPath();
+      ctx.arc(px + 46, py + 34, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(px + 46, py + 92, 28, 28, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
   function paint(dry){
     dryRun = dry;
     y = margin;
 
-  /* 姓名 */
+  /* 姓名区 + 照片位：有照片/演示占位时文字列收窄，空占位与隐藏时全宽 */
+  var headerPhoto = photoOf(doc);
+  var showPhoto = !headerPhoto.hidden && (!!headerPhoto.src || headerPhoto.placeholder === "demo");
+  var headerTop = y;
+  var textW = showPhoto ? width - PHOTO_SIZE - 18 : width;
   drawLines(doc.name, { sizePx: basePx * 1.9, color: accent, bold: true,
-    lineHeightPx: basePx * 1.9 * 1.15, x: margin, maxWidth: width, letterSpacingEm: 0.01 });
-  if (ruleValue(doc.nameRule, "name")){ y += 6; rule(accent, null); y += 1; }
+    lineHeightPx: basePx * 1.9 * 1.15, x: margin, maxWidth: textW, letterSpacingEm: 0.01 });
+  if (ruleValue(doc.nameRule, "name")){ y += 6; rule(accent, null, margin, textW); y += 1; }
   /* 联系方式 + 直线（可关） */
   y += 4;
-  drawLines(doc.meta, { sizePx: basePx * 0.95, color: "#4b5563", x: margin, maxWidth: width });
+  drawLines(doc.meta, { sizePx: basePx * 0.95, color: "#4b5563", x: margin, maxWidth: textW });
   y += 9;
-  if (ruleValue(doc.metaRule, "meta")) rule(accent, 0.45);
+  if (ruleValue(doc.metaRule, "meta")) rule(accent, 0.45, margin, textW);
   y += 1;
   /* 简介 */
   if (summaryLinesOf(doc).length){
     summaryLinesOf(doc).forEach(function(line, idx){
       y += idx === 0 ? 10 : 0;
-      drawLines(line, { sizePx: basePx, color: "#1f2937", x: margin, maxWidth: width });
+      drawLines(line, { sizePx: basePx, color: "#1f2937", x: margin, maxWidth: textW });
       if (ruleValue((doc.summaryRules || [])[idx], "summary")){
-        y += 6; rule(accent, null); y += 1;
+        y += 6; rule(accent, null, margin, textW); y += 1;
       }
     });
+  }
+  if (showPhoto){
+    if (!dryRun) drawPhoto(margin + width - PHOTO_SIZE, headerTop);
+    y = Math.max(y, headerTop + PHOTO_SIZE);
   }
   doc.sections.forEach(function(section){
     y += s.sectionGap;
@@ -5471,8 +5936,8 @@ var TOUR_STEPS = [
     bodyEn: "Send the instruction to your AI agent: it confirms the target role, interviews you, then organizes and fills everything in. You only answer and review." },
   { targets: ["#btn-fit", "#controls"],
     titleZh: "版式与适配一页", titleEn: "Layout & fit one page",
-    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体；点这个按钮，一键把内容压进一页（占满 85–90%）。",
-    bodyEn: "The sliders tune size, spacing, margins, color, and font. This button fits everything onto one page (85–90% full) in one click." },
+    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体；姓名旁是照片位，点击上传自己的照片（只存本机），侧栏可隐藏。点这个按钮，一键把内容压进一页（占满 85–90%）。",
+    bodyEn: "The sliders tune size, spacing, margins, color, and font. The photo slot beside the name takes your own photo (stored locally only) and can be hidden from the sidebar. This button fits everything onto one page (85–90% full)." },
   { targets: ["#btn-download"],
     titleZh: "下载", titleEn: "Download",
     bodyZh: "满意后从这里导出 PDF、HTML 或 JSON。HTML 版可以离线打开，继续编辑。",
@@ -5828,6 +6293,7 @@ function initDom(){
        导出的文件只带 state（简历与设置），不带采访草稿 DOM。 */
     if (el("interview-overlay").classList.contains("show")) closeInterview();
     closeAgent();
+    closePhotoPopover();
     el("paste-text").value = "";
     el("modal-overlay").classList.remove("show");
     el("modal-overlay").inert = true;
@@ -5885,6 +6351,13 @@ function initDom(){
   });
   el("controls").addEventListener("click", function(ev){
     if (ev.target.closest && ev.target.closest("#btn-tour")){ startTour(); return; }
+    var photoBtn = ev.target.closest ? ev.target.closest("[data-photo-act]") : null;
+    if (photoBtn){
+      var act = photoBtn.getAttribute("data-photo-act");
+      if (act === "toggle-hide") togglePhotoHidden();
+      else if (act === "toggle-shape") togglePhotoShape();
+      return;
+    }
     var sw = ev.target.closest ? ev.target.closest("[data-accent]") : null;
     if (sw){
       commitHistory();
@@ -5895,8 +6368,134 @@ function initDom(){
     }
   });
 
-  /* 编辑区 */
+  /* 照片位：点击上传/调整、拖放图片、拖动取景 */
   var contentEl = el("content");
+  var photoDrag = null;
+  var photoSuppressClickUntil = 0;
+  function photoFrameOf(ev){
+    return ev.target.closest ? ev.target.closest("[data-photo]") : null;
+  }
+  function activatePhoto(frame){
+    var photo = photoOf(curDoc());
+    if (!photo.src && !photo.placeholder) openPhotoPicker();
+    else openPhotoPopover(frame);
+  }
+  contentEl.addEventListener("click", function(ev){
+    var frame = photoFrameOf(ev);
+    if (!frame) return;
+    if (Date.now() < photoSuppressClickUntil) return;
+    ev.preventDefault();
+    activatePhoto(frame);
+  });
+  contentEl.addEventListener("keydown", function(ev){
+    var frame = photoFrameOf(ev);
+    if (!frame || (ev.key !== "Enter" && ev.key !== " ")) return;
+    ev.preventDefault();
+    activatePhoto(frame);
+  });
+  contentEl.addEventListener("pointerdown", function(ev){
+    var frame = photoFrameOf(ev);
+    if (!frame) return;
+    var photo = photoOf(curDoc());
+    if (!photo.src) return;
+    photoDrag = { frame: frame, startX: ev.clientX, startY: ev.clientY,
+      photoX: photo.x, photoY: photo.y, moved: false, pointerId: ev.pointerId };
+    try { frame.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  contentEl.addEventListener("pointermove", function(ev){
+    if (!photoDrag || ev.pointerId !== photoDrag.pointerId) return;
+    var dx = ev.clientX - photoDrag.startX, dy = ev.clientY - photoDrag.startY;
+    if (!photoDrag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    photoDrag.moved = true;
+    closePhotoPopover();
+    var photo = photoOf(curDoc());
+    var g = photoGeom(photo);
+    var scale = effectiveScale() || 1;
+    if (g.w > PHOTO_SIZE){
+      photo.x = Math.min(100, Math.max(0,
+        photoDrag.photoX - (dx / scale) / (g.w - PHOTO_SIZE) * 100));
+    }
+    if (g.h > PHOTO_SIZE){
+      photo.y = Math.min(100, Math.max(0,
+        photoDrag.photoY - (dy / scale) / (g.h - PHOTO_SIZE) * 100));
+    }
+    var img = photoDrag.frame.querySelector("img");
+    if (img) applyPhotoImgStyle(img, photo);
+    persistSoon();
+    ev.preventDefault();
+  });
+  function endPhotoDrag(ev){
+    if (!photoDrag || (ev.pointerId !== undefined && ev.pointerId !== photoDrag.pointerId)) return;
+    if (photoDrag.moved){
+      photoSuppressClickUntil = Date.now() + 350;
+      photoOf(curDoc()).set = true;
+      commitHistory();
+      persist();
+    }
+    photoDrag = null;
+  }
+  contentEl.addEventListener("pointerup", endPhotoDrag);
+  contentEl.addEventListener("pointercancel", endPhotoDrag);
+  ["dragenter", "dragover"].forEach(function(type){
+    contentEl.addEventListener(type, function(ev){
+      var frame = photoFrameOf(ev);
+      if (!frame) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      frame.classList.add("drag-over");
+    });
+  });
+  contentEl.addEventListener("dragleave", function(ev){
+    var frame = photoFrameOf(ev);
+    if (frame) frame.classList.remove("drag-over");
+  });
+  contentEl.addEventListener("drop", function(ev){
+    var frame = photoFrameOf(ev);
+    if (!frame) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    frame.classList.remove("drag-over");
+    var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (file) handlePhotoFile(file);
+  });
+  on("photo-input", "change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (file) handlePhotoFile(file);
+  });
+  var photoPop = el("photo-popover");
+  photoPop.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-photo-pop]") : null;
+    if (!btn) return;
+    var act = btn.getAttribute("data-photo-pop");
+    if (act === "upload"){ closePhotoPopover(); openPhotoPicker(); }
+    else if (act === "shape") togglePhotoShape();
+    else if (act === "hide") togglePhotoHidden();
+    else if (act === "delete") deletePhoto();
+  });
+  photoPop.addEventListener("input", function(ev){
+    if (ev.target.id !== "photo-zoom") return;
+    var photo = photoOf(curDoc());
+    photo.scale = Math.min(2.5, Math.max(1, Number(ev.target.value) || 1));
+    photo.set = true;
+    var frame = el("content").querySelector("[data-photo] img");
+    if (frame) applyPhotoImgStyle(frame, photo);
+    persistSoon();
+  });
+  photoPop.addEventListener("change", function(ev){
+    if (ev.target.id === "photo-zoom"){ commitHistory(); persist(); }
+  });
+  document.addEventListener("mousedown", function(ev){
+    if (!photoPop.classList.contains("show")) return;
+    if (photoPop.contains(ev.target)) return;
+    if (ev.target.closest && ev.target.closest("[data-photo]")) return;
+    closePhotoPopover();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") closePhotoPopover();
+  });
+
+  /* 编辑区 */
   contentEl.addEventListener("focusin", function(ev){
     var line = ev.target.closest ? ev.target.closest("[data-path]") : null;
     if (line) showToolbarFor(line);
@@ -6007,6 +6606,7 @@ function initDom(){
     if (el("modal-overlay").contains(ev.target)) return;
     if (el("interview-overlay").contains(ev.target)) return;
     if (el("agent-overlay").contains(ev.target)) return;
+    if (el("photo-popover") && el("photo-popover").contains(ev.target)) return;
     if (el("blank-guide") && el("blank-guide").contains(ev.target)) return;
     hideToolbar();
   });
@@ -6188,6 +6788,7 @@ if (typeof window !== "undefined"){
     buildPdfFromJpeg: buildPdfFromJpeg, FONTS: FONTS, parseRuns: parseRuns, layoutRuns: layoutRuns,
     plainText: plainText,
     buildDocFragment: buildDocFragment, sanitizeDoc: sanitizeDoc, normalize: normalize,
+    sanitizePhoto: sanitizePhoto, defaultPhoto: defaultPhoto, photoGeom: photoGeom,
     refreshStaticDocs: refreshStaticDocs, ResumeTool: ResumeTool,
     answersToDoc: answersToDoc, agentInstructionText: agentInstructionText,
     buildOssHtml: buildOssHtml
