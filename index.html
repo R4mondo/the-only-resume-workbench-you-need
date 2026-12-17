@@ -384,7 +384,8 @@
   @media (hover:none){.r-photo .ph-move,.r-photo .ph-resize{opacity:.8}}
   .r-photo.is-moving{box-shadow:0 10px 28px rgba(10,18,25,.35);z-index:5}
   .photo-snap-guide{
-    position:absolute;top:-6px;bottom:-6px;width:0;z-index:4;pointer-events:none;
+    /* 参考线在照片之下（照片 z-index:2）：拖到居中时线在照片处断开，不压图 */
+    position:absolute;top:-6px;bottom:-6px;width:0;z-index:1;pointer-events:none;
     border-left:2px dashed rgba(17,17,17,.35);
   }
   .photo-snap-guide.on{border-left:2px solid var(--sheet-accent,#111111)}
@@ -395,16 +396,28 @@
   }
   .photo-snap-guide.on span{opacity:1}
   .r-photo{
-    position:relative;flex:0 0 auto;width:92px;height:92px;border-radius:10px;
-    overflow:hidden;background:#eef1f3;cursor:pointer;outline:none;touch-action:none;
+    /* 层级高于正文分隔线（各行 border-bottom 满宽延伸到照片下方）；
+       ::before 是与照片框齐平的白色方衬底，线在照片处断开——
+       空占位（透明底）、圆形/圆角的边角也不会有线穿过。裁剪改由 .ph-clip 做，
+       否则 overflow:hidden 会把衬底一起裁成圆角。衬底不外扩，
+       免得盖住空占位的虚线边框与悬停描边。 */
+    position:relative;z-index:2;flex:0 0 auto;width:92px;height:92px;border-radius:10px;
+    background:transparent;cursor:pointer;outline:none;touch-action:none;
     transition:box-shadow .18s var(--ease),border-color .18s,background .18s;
+  }
+  .r-photo::before{
+    content:"";position:absolute;inset:0;z-index:-1;background:#fff;pointer-events:none;
+  }
+  .r-photo .ph-clip{
+    position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;
+    background:#eef1f3;pointer-events:none;
   }
   .r-photo.is-circle{border-radius:50%}
   .r-photo:hover{box-shadow:0 0 0 1.5px rgba(17,17,17,.45)}
   .r-photo:focus-visible{box-shadow:0 0 0 2px var(--sheet-accent,#111111)}
   .r-photo.drag-over{box-shadow:0 0 0 2.5px var(--sheet-accent,#111111)}
   .r-photo img{position:absolute;max-width:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
-  .r-photo .ph-silhouette{display:block;width:100%;height:100%}
+  .r-photo .ph-silhouette{display:block;width:100%;height:100%;border-radius:inherit}
   .r-photo.is-empty{
     border:1.5px dashed #b6c0c7;background:transparent;color:#8a959d;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
@@ -3352,28 +3365,31 @@ function buildPhotoEl(doc, opts){
     frame.setAttribute("aria-label", t("简历照片，点击调整", "Resume photo, click to adjust"));
     frame.title = t("拖照片调取景 · 拖左上把手自由移动 · 拖右下角调大小 · 点击更换/隐藏",
       "Drag photo to frame · drag top-left grip to move freely · drag corner to resize · click to replace/hide");
+    var clip = document.createElement("span");
+    clip.className = "ph-clip";
     var img = document.createElement("img");
     img.src = photo.src;
     img.alt = t("简历照片", "Resume photo");
     img.draggable = false;
     applyPhotoImgStyle(img, photo);
-    frame.appendChild(img);
+    clip.appendChild(img);
     var ov = document.createElement("span");
     ov.className = "ph-overlay";
     ov.textContent = t("更换 / 调整", "Replace / adjust");
-    frame.appendChild(ov);
+    clip.appendChild(ov);
+    frame.appendChild(clip);
   } else if (photo.placeholder === "demo"){
     frame.classList.add("is-demo");
     frame.setAttribute("aria-label", t("示例占位头像，点击换成自己的照片", "Demo placeholder avatar, click to use your own photo"));
     frame.title = t("演示占位图 · 点击换成自己的照片", "Demo placeholder · click to use your own photo");
-    frame.innerHTML = '<svg class="ph-silhouette" viewBox="0 0 92 92" aria-hidden="true">'
+    frame.innerHTML = '<span class="ph-clip"><svg class="ph-silhouette" viewBox="0 0 92 92" aria-hidden="true">'
       + '<rect width="92" height="92" fill="#e8ecee"/>'
       + '<circle cx="46" cy="34" r="16" fill="#aeb9c1"/>'
-      + '<path d="M18 92c4-20 16-28 28-28s24 8 28 28Z" fill="#aeb9c1"/></svg>';
+      + '<path d="M18 92c4-20 16-28 28-28s24 8 28 28Z" fill="#aeb9c1"/></svg></span>';
     var ov2 = document.createElement("span");
     ov2.className = "ph-overlay";
     ov2.textContent = t("换成我的照片", "Use my photo");
-    frame.appendChild(ov2);
+    frame.querySelector(".ph-clip").appendChild(ov2);
   } else {
     frame.classList.add("is-empty");
     frame.setAttribute("aria-label", t("添加照片，点击上传或拖放图片", "Add a photo, click to upload or drop an image"));
@@ -7790,6 +7806,7 @@ function renderSheetPdfInner(photoImg){
   /* 自由位置照片的避让矩形（纸面坐标，含下方 10px 间隙）：
      与 DOM float+shape-outside 同规则——文字只走照片中心所在半边的对侧。 */
   var excl = null;
+  var photoRect = null; /* 照片纸面矩形（任意位置）：分隔线与之相交时断开避让 */
   function avoidBox(top, height, x, w){
     if (!excl) return { x: x, w: w };
     if (top + height <= excl.y || top >= excl.y + excl.h) return { x: x, w: w };
@@ -7851,11 +7868,25 @@ function renderSheetPdfInner(photoImg){
   }
   function rule(color, alpha, rx, rw){
     if (dryRun) return;
+    /* 线与照片矩形相交时在照片处断开（两侧各留 2px），与预览白色衬底一致；
+       栅格层与矢量层同分段，圆形/圆角边角也不会有线穿过 */
+    var x0 = rx != null ? rx : margin;
+    var x1 = x0 + (rw != null ? rw : width);
+    var segs = [[x0, x1]];
+    if (photoRect && y >= photoRect.y - 1 && y <= photoRect.y + photoRect.size){
+      var gx0 = photoRect.x - 2, gx1 = photoRect.x + photoRect.size + 2;
+      segs = [];
+      if (gx0 > x0) segs.push([x0, Math.min(gx0, x1)]);
+      if (gx1 < x1) segs.push([Math.max(gx1, x0), x1]);
+    }
     ctx.fillStyle = alpha != null ? hexToRgba(color, alpha) : color;
-    ctx.fillRect(rx != null ? rx : margin, y, rw != null ? rw : width, 1);
-    pdfOps.push({ type: "rect", x: rx != null ? rx : margin, y: y,
-      w: rw != null ? rw : width, h: 1, color: color,
-      alpha: alpha != null ? alpha : 1 });
+    segs.forEach(function(seg){
+      if (seg[1] - seg[0] < 0.5) return;
+      ctx.fillRect(seg[0], y, seg[1] - seg[0], 1);
+      pdfOps.push({ type: "rect", x: seg[0], y: y,
+        w: seg[1] - seg[0], h: 1, color: color,
+        alpha: alpha != null ? alpha : 1 });
+    });
   }
   /* 照片绘制：与 DOM 同一套 cover 取景几何；空占位不进 PDF，隐藏则回收空间 */
   function drawPhoto(px, py){
@@ -7921,6 +7952,10 @@ function renderSheetPdfInner(photoImg){
   var textX = margin, textW = width, textAlign = null;
   excl = pFree ? { x: margin + pFree.x, y: margin + pFree.y, w: pSize, h: pSize + 10,
     side: (pFree.x + pSize / 2 <= width / 2) ? "left" : "right" } : null;
+  photoRect = !showPhoto ? null
+    : pFree ? { x: margin + pFree.x, y: margin + pFree.y, size: pSize }
+    : pPos === "center" ? { x: margin + (width - pSize) / 2, y: headerTop, size: pSize }
+    : { x: pPos === "left" ? margin : margin + width - pSize, y: headerTop, size: pSize };
   if (showPhoto && !pFree && pPos === "left"){ textX = margin + pSize + 18; textW = width - pSize - 18; }
   else if (showPhoto && !pFree && pPos === "right"){ textW = width - pSize - 18; }
   else if (showPhoto && !pFree && pPos === "center"){
