@@ -291,9 +291,11 @@
   .editable:empty::before{content:attr(data-placeholder);color:#9aa5ad;pointer-events:none}
   .blank-guide{max-width:1600px;margin:14px auto 0;padding:0 14px}
   .blank-guide[hidden]{display:none}
-  .blank-guide-inner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--border);
-    background:var(--surface);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.6}
-  .blank-guide-inner b{font-size:14px}
+  .blank-guide-inner{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;border:1px solid var(--border);
+    background:var(--surface);border-radius:14px;padding:14px 18px;font-size:13.5px;line-height:1.7;color:var(--dim);
+    box-shadow:0 1px 2px rgba(15,25,35,.04),0 10px 30px rgba(15,25,35,.06)}
+  .blank-guide-inner b{font-size:14.5px;font-weight:650;color:var(--text)}
+  .blank-guide-inner .btn{border-radius:999px;padding:8px 15px;font-weight:600}
   .blank-guide-inner .spacer{flex:1}
 
   .r-name{display:block;font-weight:700;letter-spacing:.01em;border-radius:0}
@@ -510,60 +512,82 @@
   .agent-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   @media (max-width:640px){.iv-grid{grid-template-columns:1fr}}
 
-  /* ---------- welcome: three paths ---------- */
-  .welcome{max-width:1600px;margin:14px auto 0;padding:0 14px}
+  /* ---------- welcome: three paths ----------
+     黑白简约：不靠装饰色，靠留白、字重与细分隔线分层。
+     三条路不是三张盒子，而是同一张卡里以竖线分开的三栏。 */
+  .welcome{max-width:1600px;margin:16px auto 0;padding:0 14px}
   .welcome[hidden]{display:none}
   .welcome-inner{
     position:relative;border:1px solid var(--border);background:var(--surface);
-    border-radius:16px;padding:16px 18px 14px;
-    box-shadow:0 6px 24px rgba(15,25,35,.08);
+    border-radius:16px;padding:22px 24px 16px;
+    box-shadow:0 1px 2px rgba(15,25,35,.04),0 10px 30px rgba(15,25,35,.06);
+    animation:welcome-in .45s var(--ease) both;
   }
-  .welcome h2{font-size:17px;line-height:1.35;margin:0 36px 4px 0}
-  .welcome .welcome-sub{font-size:13.5px;line-height:1.65;color:var(--dim);margin:0 36px 14px 0}
+  @keyframes welcome-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .welcome h2{font-size:18.5px;font-weight:650;letter-spacing:-.01em;line-height:1.35;margin:0 40px 5px 0}
+  .welcome .welcome-sub{font-size:13.5px;line-height:1.7;color:var(--dim);margin:0 40px 20px 0;max-width:76ch}
   .welcome-close{
-    position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:8px;
+    position:absolute;top:12px;right:12px;width:30px;height:30px;border:0;border-radius:8px;
     background:transparent;color:var(--dim);display:inline-flex;align-items:center;justify-content:center;
     transition:background .15s,color .15s,transform .15s var(--ease);
   }
   .welcome-close:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
   .welcome-close:active{transform:scale(.9)}
-  .welcome-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .welcome-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .welcome-path{
-    display:flex;flex-direction:column;gap:6px;border:1px solid var(--border);
-    border-radius:12px;padding:13px 14px;min-width:0;
+    display:flex;flex-direction:column;min-width:0;
+    padding:2px 22px 2px 0;
+    animation:welcome-in .45s var(--ease) both;
   }
-  .welcome-path.recommended{border-color:var(--accent);
-    box-shadow:0 0 0 1px var(--accent) inset}
-  .welcome-path .path-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .welcome-path:nth-child(2){animation-delay:.06s}
+  .welcome-path:nth-child(3){animation-delay:.12s}
+  .welcome-path + .welcome-path{border-left:1px solid var(--border);padding-left:22px}
+  .welcome-path:last-child{padding-right:0}
+  .path-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
   .welcome-path .path-num{
-    width:22px;height:22px;border-radius:50%;flex-shrink:0;
-    display:inline-flex;align-items:center;justify-content:center;
-    background:var(--accent);color:var(--on-accent);font-size:12.5px;font-weight:700;
+    font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--dim);
+    font-variant-numeric:tabular-nums;
   }
-  .welcome-path h3{font-size:15px;margin:0;line-height:1.35}
+  .welcome-path .path-ico{
+    width:38px;height:38px;border:1px solid var(--border);border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;color:var(--text);
+    transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease);
+  }
+  .welcome-path .path-ico svg{display:block}
+  .welcome-path:hover .path-ico{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .welcome-path .path-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+  .welcome-path h3{font-size:15.5px;font-weight:650;letter-spacing:-.005em;margin:0;line-height:1.4}
   .welcome-path .path-badge{
-    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:99px;
-    background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);
+    font-size:11px;font-weight:600;line-height:1;padding:4px 8px;border-radius:99px;
+    border:1px solid var(--text);color:var(--text);
   }
-  .welcome-path p{font-size:13px;line-height:1.7;color:var(--dim);margin:0;flex:1}
-  .welcome-path .path-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .welcome-path p{font-size:13px;line-height:1.75;color:var(--dim);margin:0;flex:1}
+  .welcome-path .path-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .welcome-path .btn{border-radius:999px;padding:8px 15px;font-weight:600}
+  .welcome-path .btn.primary{padding:8px 17px}
   .welcome-foot{
-    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-    font-size:13px;line-height:1.65;color:var(--dim);margin:13px 0 0;
+    display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;
+    border-top:1px solid var(--border);
+    font-size:12.5px;line-height:1.7;color:var(--dim);margin:20px 0 0;padding-top:13px;
   }
   .welcome-foot .spacer{flex:1}
-  .link-btn{border:0;background:transparent;color:var(--text);font-size:13px;font-weight:600;
-    padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+  .link-btn{border:0;background:transparent;color:var(--text);font-size:12.5px;font-weight:600;
+    padding:4px 2px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
   .link-btn:hover{opacity:.72}
   .btn.copied{background:#047857;border-color:#047857;color:#fff}
   @media (max-width:860px){
-    .welcome-paths{grid-template-columns:1fr;gap:8px}
-    .welcome-inner{padding:13px 14px 11px}
-    .welcome h2{font-size:16px}
-    .welcome .welcome-sub{margin-bottom:10px}
-    .welcome-path{padding:10px 12px;gap:4px}
-    .welcome-path p{line-height:1.55}
-    .welcome-foot{margin-top:10px;padding-bottom:52px}
+    .welcome{margin-top:12px}
+    .welcome-inner{padding:18px 18px 12px}
+    .welcome h2{font-size:17px}
+    .welcome .welcome-sub{margin-bottom:6px}
+    .welcome-paths{grid-template-columns:1fr}
+    .welcome-path{padding:16px 0 4px}
+    .welcome-path + .welcome-path{border-left:0;border-top:1px solid var(--border);padding-left:0}
+    .path-meta{margin-bottom:10px}
+    .welcome-path .path-ico{width:34px;height:34px}
+    .welcome-path p{line-height:1.65}
+    .welcome-path .path-actions{margin-top:12px}
+    .welcome-foot{margin-top:16px;padding-bottom:52px}
   }
 
   /* ---------- agent panel steps + help ---------- */
@@ -584,22 +608,25 @@
   .help-list dd b{color:var(--text)}
   .help-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
-  /* ---------- download feedback card ---------- */
-  .feedback-card{max-width:440px}
-  .feedback-rating{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+  /* ---------- download feedback card ----------
+     与引导卡同一语言：黑白、留白、细线、胶囊按钮，无装饰色。 */
+  .feedback-card{max-width:440px;border-radius:16px;padding:24px 24px 18px}
+  .feedback-card h2{font-size:17.5px;font-weight:650;letter-spacing:-.01em;margin:0 0 5px}
+  .feedback-card .sub{font-size:13.5px;line-height:1.7}
+  .feedback-rating{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 2px}
   .feedback-rating button{
     border:1px solid var(--border);background:var(--surface);color:var(--text);
-    border-radius:12px;padding:13px 10px;font-size:15px;font-weight:700;
+    border-radius:999px;padding:12px 10px;font-size:14.5px;font-weight:650;
     transition:background .15s,color .15s,border-color .15s,transform .15s var(--ease);
   }
-  .feedback-rating button:hover{border-color:var(--dim);transform:translateY(-1px)}
+  .feedback-rating button:hover{border-color:var(--text);transform:translateY(-1px)}
   .feedback-rating button:active{transform:scale(.97)}
   .feedback-rating button[aria-pressed="true"]{
     background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-  .feedback-tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .feedback-tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 2px}
   .feedback-tags button{
-    border:1px solid var(--border);background:var(--surface);color:var(--dim);
-    border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;
+    border:1px solid var(--border);background:transparent;color:var(--dim);
+    border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;
     transition:background .15s,color .15s,border-color .15s,transform .15s var(--ease);
   }
   .feedback-tags button:hover{color:var(--text);border-color:var(--dim)}
@@ -608,12 +635,24 @@
     background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   .feedback-card textarea{
     width:100%;min-height:64px;resize:vertical;border:1px solid var(--border);
-    border-radius:10px;background:var(--bg);color:var(--text);
-    padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.6;margin-top:12px;
+    border-radius:12px;background:transparent;color:var(--text);
+    padding:11px 13px;font:inherit;font-size:13.5px;line-height:1.65;margin-top:14px;
   }
-  .feedback-thanks{text-align:center;padding:18px 0 8px}
-  .feedback-thanks .big{font-size:30px;line-height:1;margin-bottom:10px}
-  .feedback-thanks p{font-size:15px;font-weight:700;margin:0}
+  .feedback-card textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .feedback-card .modal-actions{margin-top:18px;padding-top:15px}
+  .feedback-card .btn{border-radius:999px;padding:8px 16px;font-weight:600}
+  .feedback-card .btn:not(.primary){border-color:transparent;color:var(--dim)}
+  .feedback-card .btn:not(.primary):hover{color:var(--text)}
+  .feedback-thanks{text-align:center;padding:22px 0 14px}
+  .feedback-thanks .big{
+    width:44px;height:44px;margin:0 auto 13px;border:1px solid var(--text);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;line-height:1;color:var(--text);
+  }
+  .feedback-thanks p{font-size:15px;font-weight:650;margin:0}
+  @media (max-width:640px){
+    .feedback-card{padding:20px 18px 14px}
+  }
 
   /* ---------- first-open tour ---------- */
   body.tour-open{overflow:hidden}
@@ -760,7 +799,8 @@
     <p class="welcome-sub">从这三条路里选一条做你自己的；示例版（虚构人物 Alex Chen，带演示水印）可以先看版面效果，不要拿去投递。</p>
     <div class="welcome-paths">
       <div class="welcome-path recommended">
-        <div class="path-head"><span class="path-num" aria-hidden="true">1</span><h3>让 AI Agent 采访你</h3><span class="path-badge">推荐</span></div>
+        <div class="path-meta"><span class="path-num" aria-hidden="true">01</span><span class="path-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/><circle cx="8.2" cy="11.5" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="11.5" r=".6" fill="currentColor" stroke="none"/><circle cx="15.8" cy="11.5" r=".6" fill="currentColor" stroke="none"/></svg></span></div>
+        <div class="path-head"><h3>让 AI Agent 采访你</h3><span class="path-badge">推荐</span></div>
         <p>把本页链接发给你的 Agent，它会先问目标岗位，再逐题采访你并自动填好——你只回答问题，不用打字填表。</p>
         <div class="path-actions">
           <button type="button" class="btn primary" id="welcome-copy-agent">复制给 Agent 的话</button>
@@ -768,14 +808,16 @@
         </div>
       </div>
       <div class="welcome-path">
-        <div class="path-head"><span class="path-num" aria-hidden="true">2</span><h3>导入已有简历</h3></div>
+        <div class="path-meta"><span class="path-num" aria-hidden="true">02</span><span class="path-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L19 7.5v14H6Z"/><path d="M13.5 2.5v5.5H19"/><path d="M12 17.5v-6"/><path d="m9.2 14.2 2.8-2.8 2.8 2.8"/></svg></span></div>
+        <div class="path-head"><h3>导入已有简历</h3></div>
         <p>已有 PDF / Word？点导入，文件只在本机浏览器解析、不上传，立刻变成现在这个可编辑版式。</p>
         <div class="path-actions">
           <button type="button" class="btn" id="welcome-import">导入简历</button>
         </div>
       </div>
       <div class="welcome-path">
-        <div class="path-head"><span class="path-num" aria-hidden="true">3</span><h3>自己答题生成</h3></div>
+        <div class="path-meta"><span class="path-num" aria-hidden="true">03</span><span class="path-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="8.5" y1="21" x2="15.5" y2="21"/></svg></span></div>
+        <div class="path-head"><h3>自己答题生成</h3></div>
         <p>没有现成简历？点采访，回答几个问题就生成一份；缺的信息会标成 [待补]，不会替你编数字。</p>
         <div class="path-actions">
           <button type="button" class="btn" id="welcome-interview">开始采访</button>
