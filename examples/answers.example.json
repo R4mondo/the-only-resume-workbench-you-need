@@ -1,0 +1,50 @@
+{
+  "basics": {
+    "name": "Alex Chen",
+    "targetRole": "Product Operations Specialist",
+    "targetIndustry": "Consumer internet (tailors the interview; not printed)",
+    "audience": "Hiring manager (tailors the interview; not printed)",
+    "city": "Shanghai",
+    "phone": "+86 000 0000 0000",
+    "email": "alex.chen@example.com",
+    "summary": "Product operations specialist with four years of experience turning user feedback into clear processes, dashboards, and release checklists."
+  },
+  "education": [
+    {
+      "school": "Riverside University",
+      "degree": "BSc in Information Management",
+      "period": "2017 – 2021",
+      "courses": "Database design, statistics, product management, business communication"
+    }
+  ],
+  "experience": [
+    {
+      "organization": "Novalane Technology",
+      "role": "Product Operations Specialist",
+      "period": "2023 – Present",
+      "duties": "Own the weekly release checklist; run feedback triage and incident reviews with engineering and support.",
+      "results": "Cut feedback first-response time from two days to under six hours; tracked 140+ issues to closure in 2025."
+    },
+    {
+      "organization": "Paperplane Studio",
+      "role": "Operations Associate",
+      "period": "2021 – 2023",
+      "duties": "Coordinated publishing calendars and monthly performance reporting for client accounts.",
+      "results": "Merged customer spreadsheets into one CRM view, removing 1,200 duplicate records."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Feedback Digest — Internal Tool",
+      "role": "Prototype owner",
+      "period": "2024",
+      "duties": "Grouped app reviews by theme and flagged sudden rating drops; interviewed eight support agents to define tags.",
+      "results": "Saved an estimated three hours of manual sorting per week after rollout."
+    }
+  ],
+  "skills": {
+    "core": "Release checklists, feedback triage, incident reviews, vendor coordination",
+    "tools": "Excel, SQL (basic), Notion, Figma, Jira, Looker Studio",
+    "languages": "Mandarin (native), English (fluent, working proficiency), Cantonese (basic)"
+  }
+}

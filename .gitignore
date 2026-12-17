@@ -1,0 +1,22 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Personal resume exports — never commit real resume data
+*.pdf
+resume-*.json
+*-Resume.html
+resume-editor-oss.html
+resume-editor.html
+*.local.json
+answers.json
+
+# Backups / scratch
+*.bak
+*.orig
+*.tmp
+backup*/
