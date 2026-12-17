@@ -818,36 +818,8 @@
 
   /* ---------- print: resume only, true A4 ---------- */
   @page{size:A4;margin:0}
-  /* ---------- multi-version menu / diff banner / todo popover / ATS / JD ---------- */
-  .ver-wrap{position:relative;flex-shrink:0}
-  #btn-versions{width:auto;padding:0 10px;gap:5px;font-size:12.5px;font-weight:600;max-width:150px}
-  #btn-versions .ver-cur{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media (max-width:640px){ #btn-versions .ver-cur{display:none} #btn-versions{padding:0 8px} }
-  .ver-menu{
-    position:absolute;left:0;top:calc(100% + 8px);z-index:95;width:min(320px,calc(100vw - 24px));
-    background:var(--surface);border:1px solid var(--border);border-radius:14px;
-    box-shadow:0 14px 38px rgba(15,25,35,.24);padding:8px;
-    opacity:0;visibility:hidden;transform:translateY(-5px) scale(.97);transform-origin:top left;
-    transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s;
-  }
-  .ver-menu.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
-  .ver-menu h3{margin:4px 8px 6px;font-size:12px;font-weight:650;color:var(--dim);letter-spacing:.02em}
-  .ver-row{display:flex;align-items:center;gap:2px;border-radius:9px;padding:2px 2px 2px 6px}
-  .ver-row:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
-  .ver-row.current{background:color-mix(in srgb,var(--text) 9%,transparent)}
-  .ver-name{flex:1;min-width:0;border:0;background:transparent;color:var(--text);text-align:left;
-    font-size:13.5px;font-weight:550;padding:7px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ver-name .ver-tag{color:var(--dim);font-size:11px;font-weight:500;margin-left:6px}
-  .ver-act{border:0;background:transparent;color:var(--dim);font-size:12px;padding:6px 7px;border-radius:7px;white-space:nowrap}
-  .ver-act:hover{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
-  .ver-act.danger{color:#b91c1c;font-weight:650}
-  @media (prefers-color-scheme:dark){.ver-act.danger{color:#fca5a5}}
-  .ver-rename{flex:1;min-width:0;border:1px solid var(--border);border-radius:7px;background:var(--bg);
-    color:var(--text);font:inherit;font-size:13.5px;padding:6px 8px}
-  .ver-foot{display:flex;gap:6px;border-top:1px solid var(--border);margin-top:7px;padding:8px 4px 3px}
-  .ver-foot .btn{flex:1;justify-content:center;border-radius:999px;padding:7px 8px;font-size:12.5px}
-  .ver-note{margin:6px 8px 3px;font-size:11.5px;line-height:1.6;color:var(--dim)}
-  .editable mark{cursor:pointer}
+  /* ---------- diff banner / todo popover / ATS / JD ---------- */
+.editable mark{cursor:pointer}
   .editable mark:hover{outline:1.5px solid #f59e0b;outline-offset:1px}
   .editable.diff-new{background:#dcfce7 !important;box-shadow:0 0 0 3px #dcfce7;border-radius:3px;
     transition:background .6s var(--ease),box-shadow .6s var(--ease)}
@@ -904,12 +876,8 @@
   .ats-text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;
     white-space:pre-wrap;word-break:break-word;border:1px solid var(--border);border-radius:10px;
     background:var(--bg);padding:12px 14px;max-height:42vh;overflow-y:auto;margin:0}
-  @media (max-width:640px){
-    .ver-menu{position:fixed;left:12px;right:12px;width:auto;
-      top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 8px)}
-  }
   @media (prefers-reduced-motion:reduce){
-    .ver-menu,.diff-banner,.todo-pop,.editable.diff-new{transition:none}
+    .diff-banner,.todo-pop,.editable.diff-new{transition:none}
   }
   @media print{
     .no-print{display:none !important}
@@ -948,10 +916,6 @@
       <button type="button" id="tab-example" aria-pressed="true" aria-label="示例版" data-tip="示例版"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8L19 7.5v14H6Z"/><path d="M13.5 2.5v5.5H19"/><line x1="9" y1="12" x2="16" y2="12"/><line x1="9" y1="15.5" x2="16" y2="15.5"/><line x1="9" y1="19" x2="13.5" y2="19"/></svg></button>
       <button type="button" id="tab-imported" aria-pressed="false" aria-label="导入版" data-tip="导入版" style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6.5 9.5 5.5-5.5 5.5 5.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg></button>
       <button type="button" id="tab-interview" aria-pressed="false" aria-label="采访版" data-tip="采访版" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg></button>
-    </div>
-    <div class="ver-wrap">
-      <button type="button" class="ibtn" id="btn-versions" aria-haspopup="menu" aria-expanded="false" aria-label="版本管理" data-tip="版本"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span class="ver-cur" id="ver-cur-label">示例版</span></button>
-      <div class="ver-menu" id="ver-menu" role="menu" inert></div>
     </div>
     <div class="fill-wrap" id="fill-wrap" role="img" aria-label="版面占满率" data-tip="占满率">
       <div class="fill-track">
@@ -2220,8 +2184,7 @@
    "encodeData(data) -> compressed payload string for a #data= fill-in link (fragment never reaches the server)",
    "decodeData(text) -> parsed data from a #data= payload (compressed z1. or plain base64url JSON)",
    "makeDataLink(data?) -> '#data=...' fragment (default: current version export); append to the page URL",
-   "atsPreview() -> {text, checks} simulated ATS plain-text extraction of the current version",
-   "createVersion(name?) -> {ok, version} copies the current version into a new custom version (one per target role)"
+   "atsPreview() -> {text, checks} simulated ATS plain-text extraction of the current version"
   ],
   "postMessage": {
    "request": "{type:'resume-tool:<action>', payload?, requestId?} with action in submit-answers | get-questions | get-schema | get-manifest | list-versions | fit-one-page | get-resume | set-resume | export-json | encode-data",
@@ -2250,13 +2213,9 @@
   {
    "id": "interview",
    "label": "采访版"
-  },
-  {
-   "id": "v:<random>",
-   "label": "用户自有版本（顶栏版本按钮新建/复制/重命名/删除，投不同岗位各一份，只存本浏览器）"
   }
  ],
- "privacy": "Resume content runs locally in this file and is never uploaded. The only network request is optional download feedback: if the owner chooses to send it, rating/tags/note (no resume content, name, or contact details) POST to the same-origin /resume/feedback; offline or file:// feedback queues in localStorage and retries later. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere. Fill-in links use the #data= URL fragment, which browsers never send to the server, so resume content in a link never appears in server logs; legacy ?data= links are still read but never generated. The downloaded PDF carries a vector text layer (selectable and extractable for ATS) over the exact layout. Custom versions (one per target role) and the JD/old-resume text pasted into the Agent panel stay in this browser only — the JD box is not persisted at all.",
+ "privacy": "Resume content runs locally in this file and is never uploaded. The only network request is optional download feedback: if the owner chooses to send it, rating/tags/note (no resume content, name, or contact details) POST to the same-origin /resume/feedback; offline or file:// feedback queues in localStorage and retries later. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere. Fill-in links use the #data= URL fragment, which browsers never send to the server, so resume content in a link never appears in server logs; legacy ?data= links are still read but never generated. The downloaded PDF carries a vector text layer (selectable and extractable for ATS) over the exact layout. The JD/old-resume text pasted into the Agent panel stays in this browser only — the JD box is not persisted at all.",
  "license": "MIT",
  "interviewGuidance": {
   "en": "The questions below are only a generic skeleton (Basics / Education / Experience / Projects / Skills). Do NOT read them out as a fixed questionnaire. First confirm with the owner: target role, industry, and who will read this resume. Then tailor the interview to that job — ask about the metrics, tools, scope, and experiences that matter for it, skip what does not, and adjust follow-up questions as answers come in. Sections can be added, removed, or renamed to fit the target.",
@@ -2754,8 +2713,7 @@ function normalize(raw, fallback){
     settings: clone(fallback ? fallback.settings : DEFAULT_SETTINGS),
     savedAt: 0,
     importedSource: fallback ? clone(fallback.importedSource) : null,
-    interviewSource: fallback ? clone(fallback.interviewSource) : null,
-    customVersions: []
+    interviewSource: fallback ? clone(fallback.interviewSource) : null
   };
   function takeDocs(src, legacy){
     if (!src || typeof src !== "object") return;
@@ -2766,7 +2724,8 @@ function normalize(raw, fallback){
   }
   takeDocs(fallback ? fallback.docs : DEFAULT_DOCS,
            !!(fallback && fallback.schemaVersion !== 2));
-  /* 自有版本（投不同岗位各一份）：id 形如 v:<随机>，逐个过 sanitizeDoc */
+  /* 旧版自有版本（多版本功能已撤下）：id 形如 v:<随机>，逐个过
+     sanitizeDoc 后由 collapseCustom 迁走当前版、去掉其余 */
   function takeCustom(src){
     Object.keys(out.docs).forEach(function(k){
       if (/^v:[a-z0-9]{4,24}$/.test(k)) delete out.docs[k];
@@ -2785,9 +2744,30 @@ function normalize(raw, fallback){
         createdAt: typeof v.createdAt === "number" ? v.createdAt : 0 });
     });
   }
+  /* 多版本已撤下（不登录、本地多份无意义）：旧数据里当前所在的
+     自有版本迁进单份草稿位（优先空缺的采访版，其次导入版，
+     都占着则覆盖采访版），内容不丢；其余自有版本随功能一并去掉。 */
+  function collapseCustom(){
+    var cur = out.settings.version;
+    var curDoc = (typeof cur === "string" && /^v:[a-z0-9]{4,24}$/.test(cur))
+      ? out.docs[cur] : null;
+    Object.keys(out.docs).forEach(function(k){
+      if (/^v:[a-z0-9]{4,24}$/.test(k)) delete out.docs[k];
+    });
+    delete out.customVersions;
+    if (curDoc){
+      var target = !out.docs.interview ? "interview"
+        : !out.docs.imported ? "imported" : "interview";
+      out.docs[target] = curDoc;
+      if (target === "interview") out.interviewSource = clone(curDoc);
+      else out.importedSource = clone(curDoc);
+      out.settings.version = target;
+    }
+    if (!out.docs[out.settings.version]) out.settings.version = "example";
+  }
   takeCustom(fallback);
   if (!raw || typeof raw !== "object" || Array.isArray(raw)){
-    if (!out.docs[out.settings.version]) out.settings.version = "example";
+    collapseCustom();
     return out;
   }
   var legacy = raw.schemaVersion !== 2;
@@ -2845,9 +2825,7 @@ function normalize(raw, fallback){
       s.zoom = Math.min(1.5, Math.max(0.25, rs.zoom));
     }
   }
-  if (!out.docs[out.settings.version]){
-    out.settings.version = "example";
-  }
+  collapseCustom();
   if (typeof raw.savedAt === "number" && isFinite(raw.savedAt)) out.savedAt = raw.savedAt;
   return out;
 }
@@ -3087,7 +3065,6 @@ var I18N_EN = {
     "Click to write: what the project did, your role, the outcome",
   "点这里写：工具 / 技能 / 语言，一行一类":
     "Click to write: tools / skills / languages, one category per line",
-  "版本管理": "Versions", "版本": "Versions",
   "ATS 纯文本预览": "ATS plain-text preview",
   "有目标 JD？贴 JD 定制": "Have a target JD? Tailor to it",
   "有目标岗位？贴 JD，让 Agent 按 JD 追问": "Have a target role? Paste the JD and let your agent ask against it",
@@ -3173,8 +3150,6 @@ function applyI18n(){
   });
 }
 function versionLabel(id){
-  var custom = typeof customVersionName === "function" ? customVersionName(id) : null;
-  if (custom) return custom;
   var labels = isEn()
     ? { blank: "Blank", example: "Example", imported: "Imported",
         interview: "Interview version" }
@@ -3650,7 +3625,6 @@ function updateTabs(){
     : (resetTip === "恢复原文" ? "恢复本版原文" : resetTip);
   resetBtn.setAttribute("data-tip", i18nText(resetTip));
   resetBtn.setAttribute("aria-label", i18nText(resetLabel));
-  if (typeof syncVersionButton === "function") syncVersionButton();
 }
 
 function updateCounts(){
@@ -4127,7 +4101,6 @@ function snapshot(){
   LAYOUT_KEYS.forEach(function(k){ layout[k] = state.settings[k]; });
   return { docs: clone(state.docs), layout: layout, importedSource: clone(state.importedSource),
     interviewSource: clone(state.interviewSource),
-    customVersions: clone(state.customVersions || []),
     version: state.settings.version };
 }
 function commitHistory(){
@@ -4148,7 +4121,6 @@ function applySnapshot(snap){
   state.docs = clone(snap.docs);
   state.importedSource = clone(snap.importedSource);
   state.interviewSource = clone(snap.interviewSource || null);
-  state.customVersions = clone(snap.customVersions || []);
   if (snap.version && state.docs[snap.version]) state.settings.version = snap.version;
   LAYOUT_KEYS.forEach(function(k){ state.settings[k] = snap.layout[k]; });
   if (!state.docs[state.settings.version]){
@@ -5762,7 +5734,7 @@ function submitAnswers(answers){
 /* doc <-> JSON：导出结构化 rich text（无损），导入过同一清洗管线；
    旧版纯文本 JSON（字段是字符串）照样能导入，字符串按纯文本处理。 */
 function setResumeDoc(doc, version){
-  var v = (VERSION_LABELS[version] || isCustomVersionId(version)) ? version : "interview";
+  var v = VERSION_LABELS[version] ? version : "interview";
   if (!doc || typeof doc !== "object" || Array.isArray(doc)){
     return { ok: false, error: "doc must be an object matching resumeSchema" };
   }
@@ -5772,8 +5744,7 @@ function setResumeDoc(doc, version){
   return { ok: true, version: v, todo: todoList(clean) };
 }
 function exportJSONObj(version){
-  var v = (VERSION_LABELS[version] || isCustomVersionId(version))
-    ? version : state.settings.version;
+  var v = VERSION_LABELS[version] ? version : state.settings.version;
   var doc = state.docs[v];
   if (!doc) return null;
   return { format: "resume-tool/resume", version: 2, exportedFrom: v, doc: clone(doc) };
@@ -5847,7 +5818,7 @@ function buildOssHtml(){
   if (welcome) welcome.hidden = false;
   ["#interview-body", "#interview-actions", "#agent-instruction", "#agent-prompt",
    "#agent-status", "#interview-status", "#modal-status", "#toast", "#help-body", "#feedback-body",
-   "#photo-popover", "#ver-menu", "#diff-banner", "#todo-pop", "#ats-checks", "#ats-text"].forEach(function(sel){
+   "#photo-popover", "#diff-banner", "#todo-pop", "#ats-checks", "#ats-text"].forEach(function(sel){
     var node = q(sel);
     if (node) node.replaceChildren();
   });
@@ -5901,8 +5872,7 @@ function buildOssHtml(){
     settings: clone(state.settings),
     savedAt: Date.now(),
     importedSource: null,
-    interviewSource: null,
-    customVersions: []
+    interviewSource: null
   };
   ossState.settings.version = "example";
   ossState.settings.tourSeen = false;
@@ -6283,9 +6253,9 @@ function renderHelp(){
     t("打开 Agent 面板，把 JD（和可选的旧简历）贴进 JD 输入框，点「复制 JD 专属采访指令」发给 Agent。它会自己对比差距、每次只问 1 个关键问题（最多 5 轮）挖量化成果，再回填生成。首屏引导卡第 1 条路里也有入口。",
       "Open the Agent panel, paste the JD (and optionally your old resume) into the JD box, and copy the tailored instruction to your agent. It compares the gap itself, asks one key question at a time (max 5 rounds) for quantified results, then fills the resume back."),
     [["agent", t("打开 Agent 面板", "Open the Agent panel")]]);
-  item(t("投不同岗位想存多份版本？", "Multiple versions for different roles?"),
-    t("点顶栏的版本按钮（图层图标）：新建、复制、重命名、删除自己的版本，投不同岗位各存一份，互不覆盖。版本只存本浏览器，换设备前下载 HTML 或导出 JSON。",
-      "Tap the versions button (layers icon) in the top bar: create, copy, rename, and delete your own versions — one per target role, never overwriting each other. Versions live in this browser only."));
+  item(t("投不同岗位想存多份？", "Multiple versions for different roles?"),
+    t("本站只留一份草稿（不登录，草稿只存本浏览器）。投一个岗位前，点下载菜单导出 JSON 或 HTML 留档；改下一版时再导入 JSON，或让 Agent 按新 JD 重新回填。",
+      "This page keeps a single draft (no login; it lives in this browser only). Before tailoring for a new role, export JSON or HTML from the download menu to archive the current one, then import it back or have your agent refill against the new JD."));
   item(t("回填链接会把简历发给服务器吗？", "Does the fill-in link send my resume to a server?"),
     t("不会。回填链接用 #data=（URL 的 # 片段），浏览器请求页面时不会把 # 后面的内容发给服务器，服务器日志、CDN 都碰不到。旧的 ?data= 链接还能打开，但新生成的链接一律 #data= 并压缩编码。服务器只存你主动发送的下载反馈，不存简历。",
       "No. Fill-in links use #data= (the URL fragment), which browsers never send to the server — server logs and CDNs cannot see it. Old ?data= links still open, but new links are always compressed #data=. The server only stores download feedback you choose to send, never resumes."));
@@ -6635,10 +6605,6 @@ function listVersions(){
       current: state.settings.version === id
     };
   });
-  customVersions().forEach(function(v){
-    list.push({ id: v.id, label: v.name, available: !!state.docs[v.id],
-      current: state.settings.version === v.id, custom: true });
-  });
   return list;
 }
 var ResumeTool = {
@@ -6655,14 +6621,13 @@ var ResumeTool = {
   },
   submitAnswers: submitAnswers,
   getResume: function(version){
-    var v = (VERSION_LABELS[version] || isCustomVersionId(version))
-      ? version : state.settings.version;
+    var v = VERSION_LABELS[version] ? version : state.settings.version;
     return state.docs[v] ? clone(state.docs[v]) : null;
   },
   setResume: setResumeDoc,
   listVersions: listVersions,
   switchVersion: function(version){
-    if ((!VERSION_LABELS[version] && !isCustomVersionId(version)) || !state.docs[version]){
+    if (!VERSION_LABELS[version] || !state.docs[version]){
       return { ok: false, error: "version not available: " + version };
     }
     switchVersion(version);
@@ -6675,12 +6640,7 @@ var ResumeTool = {
   encodeData: function(data){ return encodeDataPayload(data); },
   decodeData: function(text){ return decodeDataPayload(text); },
   makeDataLink: function(data){ return makeDataFragment(data); },
-  atsPreview: function(){ return atsAnalysis(curDoc()); },
-  createVersion: function(name){
-    var id = createVersion(name ? String(name).slice(0, 24) : null);
-    return id ? { ok: true, version: id, label: versionLabel(id) }
-              : { ok: false, error: "version limit reached" };
-  }
+  atsPreview: function(){ return atsAnalysis(curDoc()); }
 };
 if (typeof window !== "undefined"){
   window.ResumeTool = ResumeTool;
@@ -6705,13 +6665,7 @@ if (typeof window !== "undefined"){
       else if (action === "get-questions") result = ResumeTool.getInterviewQuestions();
       else if (action === "get-schema") result = ResumeTool.getSchema();
       else if (action === "get-manifest") result = ResumeTool.getManifest();
-      else if (action === "list-versions"){
-        result = listVersions();
-        if (!sameOrigin){
-          /* 自有版本名可能含目标公司/岗位，跨源只给内置版与数量 */
-          result = result.filter(function(v){ return !v.custom; });
-        }
-      }
+      else if (action === "list-versions") result = listVersions();
       else if (action === "fit-one-page") result = ResumeTool.fitOnePage();
       else if (action === "get-resume") result = ResumeTool.getResume(d.payload && d.payload.version);
       else if (action === "set-resume") result = setResumeDoc(d.payload && d.payload.doc, d.payload && d.payload.version);
@@ -6899,231 +6853,6 @@ function decodeDataPayload(text){
 }
 function makeDataFragment(data){
   return "#data=" + encodeDataPayload(data == null ? exportJSONObj() : data);
-}
-
-/* ---------------- multi-version (custom versions) ----------------
-   内置四版之外，用户可存多份自己的版本（投不同岗位各一份），
-   存在 state.docs["v:<id>"] + state.customVersions[{id,name}]，
-   随 localStorage / 下载 HTML 一起保存，互不覆盖。 */
-function isCustomVersionId(id){
-  return typeof id === "string" && /^v:[a-z0-9]{4,24}$/.test(id);
-}
-function customVersions(){
-  if (!Array.isArray(state.customVersions)) state.customVersions = [];
-  return state.customVersions;
-}
-function customVersionName(id){
-  var list = customVersions();
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
-  return null;
-}
-function newVersionId(){
-  var id;
-  do {
-    id = "v:" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-  } while (state.docs[id]);
-  return id;
-}
-function defaultVersionName(){
-  var n = customVersions().length + 1;
-  var names = {};
-  customVersions().forEach(function(v){ names[v.name] = 1; });
-  var base = t("我的版本 ", "My version ");
-  while (names[base + n]) n++;
-  return base + n;
-}
-function createVersion(name, doc){
-  if (customVersions().length >= 12){
-    showToast(t("最多存 12 个自有版本，先删一个再建", "Up to 12 custom versions — delete one first"));
-    return null;
-  }
-  commitHistory();
-  var id = newVersionId();
-  state.docs[id] = clone(doc || curDoc());
-  customVersions().push({ id: id,
-    name: String(name || defaultVersionName()).slice(0, 24),
-    createdAt: Date.now() });
-  state.settings.version = id;
-  confirmReset = false;
-  todoIndex = -1;
-  renderSheet();
-  commitHistory();
-  persist();
-  return id;
-}
-function copyVersion(id){
-  var src = state.docs[id];
-  if (!src) return null;
-  var name = (customVersionName(id) || versionLabel(id)) + t(" 副本", " copy");
-  return createVersion(name.slice(0, 24), src);
-}
-function renameVersion(id, name){
-  name = String(name || "").trim().slice(0, 24);
-  if (!name || !customVersionName(id)) return false;
-  commitHistory();
-  customVersions().forEach(function(v){ if (v.id === id) v.name = name; });
-  renderSheet();
-  commitHistory();
-  persist();
-  return true;
-}
-function deleteVersion(id){
-  if (!customVersionName(id)) return false;
-  commitHistory();
-  state.customVersions = customVersions().filter(function(v){ return v.id !== id; });
-  delete state.docs[id];
-  if (state.settings.version === id){
-    state.settings.version = state.docs.interview ? "interview" : "example";
-  }
-  confirmReset = false;
-  todoIndex = -1;
-  renderSheet();
-  commitHistory();
-  persist();
-  return true;
-}
-var verMenuState = { renaming: null, confirmDelete: null };
-function syncVersionButton(){
-  var btn = el("btn-versions");
-  if (!btn) return;
-  var label = el("ver-cur-label");
-  if (label) label.textContent = versionLabel(state.settings.version);
-  btn.setAttribute("data-tip", t("版本：", "Version: ") + versionLabel(state.settings.version));
-  btn.setAttribute("aria-label", t("版本管理，当前 ", "Versions, current ") + versionLabel(state.settings.version));
-}
-function closeVersionMenu(){
-  var menu = el("ver-menu");
-  if (!menu) return;
-  menu.classList.remove("show");
-  menu.inert = true;
-  verMenuState.renaming = null;
-  verMenuState.confirmDelete = null;
-  var btn = el("btn-versions");
-  if (btn) btn.setAttribute("aria-expanded", "false");
-}
-function renderVersionMenu(){
-  var menu = el("ver-menu");
-  if (!menu) return;
-  menu.replaceChildren();
-  var h = document.createElement("h3");
-  h.textContent = t("简历版本（投不同岗位各存一份）", "Resume versions (one per target role)");
-  menu.appendChild(h);
-  var cur = state.settings.version;
-  function row(id, name, tag, isCustom){
-    var r = document.createElement("div");
-    r.className = "ver-row" + (id === cur ? " current" : "");
-    if (verMenuState.renaming === id){
-      var input = document.createElement("input");
-      input.className = "ver-rename";
-      input.value = name;
-      input.maxLength = 24;
-      input.setAttribute("aria-label", t("新版本名", "New version name"));
-      r.appendChild(input);
-      var save = document.createElement("button");
-      save.type = "button"; save.className = "ver-act"; save.textContent = t("保存", "Save");
-      save.addEventListener("click", function(){
-        renameVersion(id, input.value);
-        verMenuState.renaming = null;
-        renderVersionMenu();
-      });
-      input.addEventListener("keydown", function(ev){
-        if (ev.key === "Enter") save.click();
-        if (ev.key === "Escape"){ verMenuState.renaming = null; renderVersionMenu(); }
-      });
-      r.appendChild(save);
-      menu.appendChild(r);
-      setTimeout(function(){ input.focus(); input.select(); }, 30);
-      return;
-    }
-    var nameBtn = document.createElement("button");
-    nameBtn.type = "button";
-    nameBtn.className = "ver-name";
-    nameBtn.textContent = name;
-    if (tag){
-      var tagEl = document.createElement("span");
-      tagEl.className = "ver-tag";
-      tagEl.textContent = tag;
-      nameBtn.appendChild(tagEl);
-    }
-    nameBtn.addEventListener("click", function(){
-      closeVersionMenu();
-      if (id !== state.settings.version) switchVersion(id);
-    });
-    r.appendChild(nameBtn);
-    function act(label, fn, cls){
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "ver-act" + (cls ? " " + cls : "");
-      b.textContent = label;
-      b.addEventListener("click", fn);
-      r.appendChild(b);
-      return b;
-    }
-    act(t("复制", "Copy"), function(){
-      if (copyVersion(id)){ closeVersionMenu();
-        showToast(t("已复制为新版本：", "Copied as new version: ") + versionLabel(state.settings.version)); }
-    });
-    if (isCustom){
-      act(t("重命名", "Rename"), function(){
-        verMenuState.renaming = id;
-        verMenuState.confirmDelete = null;
-        renderVersionMenu();
-      });
-      if (verMenuState.confirmDelete === id){
-        act(t("确认删除", "Confirm delete"), function(){
-          deleteVersion(id);
-          verMenuState.confirmDelete = null;
-          renderVersionMenu();
-          showToast(t("版本已删除（Cmd+Z 可撤销）", "Version deleted (Cmd+Z to undo)"));
-        }, "danger");
-      } else {
-        act(t("删除", "Delete"), function(){
-          verMenuState.confirmDelete = id;
-          renderVersionMenu();
-        });
-      }
-    }
-    menu.appendChild(r);
-  }
-  VERSION_IDS.forEach(function(id){
-    if (state.docs[id]) row(id, versionLabel(id), id === cur ? t("当前", "current") : "", false);
-  });
-  customVersions().forEach(function(v){
-    if (state.docs[v.id]) row(v.id, v.name, v.id === cur ? t("当前", "current") : "", true);
-  });
-  var foot = document.createElement("div");
-  foot.className = "ver-foot";
-  var b1 = document.createElement("button");
-  b1.type = "button"; b1.className = "btn primary";
-  b1.textContent = t("+ 新建（复制当前）", "+ New (copy current)");
-  b1.addEventListener("click", function(){
-    if (createVersion()){ closeVersionMenu();
-      showToast(t("已新建版本，点「重命名」改成岗位名", "New version created — rename it after the role")); }
-  });
-  var b2 = document.createElement("button");
-  b2.type = "button"; b2.className = "btn";
-  b2.textContent = t("+ 空白新版本", "+ Blank version");
-  b2.addEventListener("click", function(){
-    if (createVersion(null, blankDoc())) closeVersionMenu();
-  });
-  foot.appendChild(b1);
-  foot.appendChild(b2);
-  menu.appendChild(foot);
-  var note = document.createElement("p");
-  note.className = "ver-note";
-  note.textContent = t("版本只存本浏览器；换设备前下载 HTML 或导出 JSON。",
-    "Versions live in this browser only; download HTML or export JSON before switching devices.");
-  menu.appendChild(note);
-}
-function toggleVersionMenu(){
-  var menu = el("ver-menu");
-  if (!menu) return;
-  if (menu.classList.contains("show")){ closeVersionMenu(); return; }
-  closeDlMenu();
-  renderVersionMenu();
-  menu.inert = false;
-  menu.classList.add("show");
-  el("btn-versions").setAttribute("aria-expanded", "true");
 }
 
 /* ---------------- Agent write diff + one-click undo ---------------- */
@@ -8670,11 +8399,7 @@ function initDom(){
   on("welcome-import", "click", openModal);
   on("welcome-interview", "click", openInterview);
   on("welcome-help", "click", openHelp);
-  /* 多版本 / JD / ATS / 待补气泡 / #data= */
-  on("btn-versions", "click", function(ev){
-    ev.stopPropagation();
-    toggleVersionMenu();
-  });
+  /* JD / ATS / 待补气泡 / #data= */
   on("welcome-jd", "click", openAgentToJd);
   on("jd-copy", "click", function(){ copyJdInstruction(el("jd-copy")); });
   on("agent-copy-link", "click", function(){
@@ -8708,8 +8433,6 @@ function initDom(){
     openTodoPopover(mark);
   }, true);
   document.addEventListener("mousedown", function(ev){
-    var wrap = document.querySelector(".ver-wrap");
-    if (wrap && !wrap.contains(ev.target)) closeVersionMenu();
     var pop = el("todo-pop");
     if (pop && pop.classList.contains("show") && !pop.contains(ev.target)
         && !(ev.target.closest && ev.target.closest("mark"))){
@@ -8718,7 +8441,6 @@ function initDom(){
   });
   document.addEventListener("keydown", function(ev){
     if (ev.key !== "Escape") return;
-    closeVersionMenu();
     closeTodoPopover();
     closeAtsPreview();
   });
@@ -8783,7 +8505,6 @@ function initDom(){
     if (el("help-overlay").classList.contains("show")) renderHelp();
     if (el("feedback-overlay").classList.contains("show")) renderFeedback();
     if (el("ats-overlay").classList.contains("show")) openAtsPreview();
-    closeVersionMenu();
     closeTodoPopover();
     syncModalActions();
     applyI18n();
@@ -9006,8 +8727,6 @@ function initDom(){
     el("diff-banner").replaceChildren();
     closeTodoPopover();
     el("todo-pop").replaceChildren();
-    closeVersionMenu();
-    el("ver-menu").replaceChildren();
     el("modal-overlay").classList.remove("show");
     el("modal-overlay").inert = true;
     el("toast").classList.remove("show");
@@ -9678,8 +9397,6 @@ if (typeof window !== "undefined"){
     encodeDataPayload: encodeDataPayload, decodeDataPayload: decodeDataPayload,
     makeDataFragment: makeDataFragment, atsAnalysis: atsAnalysis,
     jdInstructionText: jdInstructionText, buildVectorPdf: buildVectorPdf,
-    createVersion: createVersion, copyVersion: copyVersion,
-    renameVersion: renameVersion, deleteVersion: deleteVersion,
     fillTodoValue: fillTodoValue, docLineMap: docLineMap
   };
 }
