@@ -183,10 +183,10 @@
   .dl-menu button:active{transform:scale(.97)}
 
   /* ---------- layout / sidebar ---------- */
-  .layout{max-width:1600px;margin:0 auto;padding:16px 14px 84px;display:flex;flex-direction:column;gap:0}
+  .layout{position:relative;max-width:1600px;margin:0 auto;padding:16px 14px 84px;display:flex;flex-direction:column;gap:0}
   main.stage{min-width:0;flex:1}
   aside.controls{
-    overflow:hidden;
+    overflow:hidden;background:var(--bg);
     transition:width .3s var(--ease),max-height .3s var(--ease),opacity .24s var(--ease),margin .3s var(--ease);
   }
   .controls-grid{display:flex;flex-direction:column;gap:4px;padding-bottom:14px;
@@ -200,6 +200,16 @@
   }
   @media (min-width:1024px){
     .layout{flex-direction:row;align-items:flex-start}
+    /* 左侧工具栏纯色底衬：盖住 body 点阵，只让简历画布区有点阵；
+       宽度随侧栏（含拖拽/收起动画）同步，左缘延伸到视口边 */
+    .layout::before{
+      content:"";position:absolute;top:-16px;bottom:-84px;pointer-events:none;
+      left:calc((100% - 100vw)/2);
+      width:calc((100vw - 100%)/2 + 14px + var(--sidebar-w) + 12px);
+      background:var(--bg);transition:width .3s var(--ease);
+    }
+    .layout.sidebar-collapsed::before{width:calc((100vw - 100%)/2 + 14px)}
+    main.stage{position:relative}
     aside.controls{width:var(--sidebar-w);flex-shrink:0;position:sticky;top:66px}
     .layout.sidebar-collapsed aside.controls{width:0}
     .controls-grid{width:calc(var(--sidebar-w) - 14px);padding-bottom:0}
@@ -314,9 +324,9 @@
   .r-header.pos-center .r-header-text{width:100%}
   .r-header.pos-center .r-name,.r-header.pos-center .r-meta,
   .r-header.pos-center .r-summary{text-align:center}
-  /* 自由位置：照片 float 在页眉任意处，姓名/联系方式/简介文字自动环绕避让；
-     flow-root 让页眉高度包住照片，下方板块不重叠 */
-  .r-header.pos-free{display:flow-root}
+  /* 自由位置：照片 float 在内容根、shape-outside 只圈照片本身，
+     可停在页面任意处，全页文字逐行环绕避让；页眉改 block 让行盒逐行避让 */
+  .r-header.pos-free{display:block}
   .r-photo .ph-move,.r-photo .ph-resize{
     position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;
     width:22px;height:22px;border-radius:7px;color:#fff;
@@ -336,7 +346,7 @@
   }
   .photo-snap-guide.on{border-left:2px solid var(--sheet-accent,#111111)}
   .photo-snap-guide span{
-    position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;
     background:#1c2429;color:#f4f7f8;font-size:10.5px;line-height:1;
     padding:4px 7px;border-radius:6px;opacity:.55;
   }
@@ -769,6 +779,7 @@
     .no-print{display:none !important}
     body{background:#fff !important;background-image:none !important;padding:0 !important}
     .layout{padding:0 !important;margin:0 !important;max-width:none !important;display:block !important}
+    .layout::before{display:none !important}
     #wrap{display:block !important;overflow:visible !important;padding:0 !important}
     .sheet-wrap{height:auto !important;width:auto !important;margin:0 !important}
     .sheet-scale{transform:none !important}
@@ -782,7 +793,7 @@
   }
 </style>
 <noscript><style>
-  header.top,aside.controls,.divider,.dock,.float-toolbar,.modal-overlay,.tour-overlay,.welcome,.blank-guide{display:none !important}
+  header.top,aside.controls,.divider,.dock,.float-toolbar,.modal-overlay,.tour-overlay,.welcome,.blank-guide,.layout::before{display:none !important}
   .layout{padding-top:14px}
   #wrap{justify-content:center}
   .sheet{width:min(794px,calc(100vw - 28px));min-height:auto}
@@ -1622,7 +1633,7 @@
    },
    "photo": {
      "type": "object",
-     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop; pos is right (default) / left / center shortcut; fx/fy are a free position in px from the header top-left (null = use pos, text wraps around); size is 60-140px. Stored locally only, never uploaded.",
+     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop; pos is right (default) / left / center shortcut; fx/fy are a free position in px from the content-box top-left, anywhere on the A4 page clamped to the paper edge (null = use pos, text wraps around); size is 60-140px. Stored locally only, never uploaded.",
      "properties": {
       "src": { "type": ["string", "null"] },
       "hidden": { "type": "boolean" },
@@ -1633,8 +1644,8 @@
       "w": { "type": "number" },
       "h": { "type": "number" },
       "pos": { "type": "string", "enum": ["right", "left", "center"] },
-      "fx": { "type": ["number", "null"], "minimum": 0, "maximum": 670 },
-      "fy": { "type": ["number", "null"], "minimum": 0, "maximum": 260 },
+      "fx": { "type": ["number", "null"], "minimum": -72, "maximum": 720 },
+      "fy": { "type": ["number", "null"], "minimum": -72, "maximum": 1031 },
       "size": { "type": "number", "minimum": 60, "maximum": 140 }
      }
     },
@@ -2258,9 +2269,10 @@ function setSummaryLines(doc, lines){
    照片位在姓名区（方形圆角默认，可切圆形），每版 doc 各一份：
    {src, placeholder, hidden, shape, scale, x, y, w, h, pos, fx, fy, size, set}。
    pos: right（姓名旁，默认）/ left（姓名左侧）/ center（居中上方）三档快捷位；
-   fx/fy: 自由位置（相对页眉左上角的 px），非 null 时优先于 pos，
-   拖左上把手任意放（近左/中/右与顶边时磁吸，钳制在页眉内不溢出页面），
-   文字 float 环绕避让；点三档按钮则清 fx/fy 回到快捷位。
+   fx/fy: 自由位置（相对内容区左上角的 px），非 null 时优先于 pos，
+   拖左上把手可放到页面任意位置，只钳制在 A4 纸面内不溢出（可进页边距），
+   左/中/右对齐线仅作参考不吸附，文字 float+shape-outside 全页环绕避让；
+   点三档按钮则清 fx/fy 回到快捷位。
    size: 边长 60–140px（默认 92）。拖右下角或滑杆调大小，拖照片本身调取景。
    src 只收 data:image/(jpeg|png|webp|gif);base64（限长），外链一律丢弃；
    上传时在本机压缩成 data URL，随 state 存 localStorage，不上传服务器。
@@ -2268,7 +2280,8 @@ function setSummaryLines(doc, lines){
    打印/PDF 不占位。hidden=true 整位隐藏、版面回收空间（投 ATS 时关）。 */
 var PHOTO_SIZE = 92;
 var PHOTO_MAX_CHARS = 900000;
-var PHOTO_FREE_MAX_Y = 260; /* 自由位置纵向钳制：页眉区内，不沉到板块里 */
+/* 自由位置钳制范围（相对内容区左上角）：纸面边缘内，
+   fx∈[-margin, A4_W-margin-size]，fy∈[-margin, A4_H-margin-size] */
 function defaultPhoto(placeholder){
   return { src: null, placeholder: placeholder || null, hidden: false,
     shape: "rounded", scale: 1, x: 50, y: 50, w: 0, h: 0,
@@ -2282,16 +2295,17 @@ function photoPos(photo){
   return photo && (photo.pos === "left" || photo.pos === "center") ? photo.pos : "right";
 }
 /* 自由位置（钳制后）：fx/fy 均为有限数才生效，否则回三档 pos。
-   contentW 为页眉内容宽（纸宽 - 2×页边距），DOM 与 PDF 共用同一钳制。 */
-function photoFreePos(photo, contentW){
+   margin 为页边距，钳制到 A4 纸面内（可进页边距、不溢出纸面），
+   DOM 与 PDF 共用同一钳制。 */
+function photoFreePos(photo, margin){
   if (!photo || !isFinite(Number(photo.fx)) || !isFinite(Number(photo.fy))
       || photo.fx === null || photo.fy === null
       || photo.fx === undefined || photo.fy === undefined) return null;
   var size = photoSize(photo);
-  var maxX = Math.max(0, contentW - size);
+  var m = isFinite(Number(margin)) ? Number(margin) : 52;
   return {
-    x: Math.min(maxX, Math.max(0, Number(photo.fx))),
-    y: Math.min(PHOTO_FREE_MAX_Y, Math.max(0, Number(photo.fy)))
+    x: Math.min(A4_W - m - size, Math.max(-m, Number(photo.fx))),
+    y: Math.min(A4_H - m - size, Math.max(-m, Number(photo.fy)))
   };
 }
 function validPhotoSrc(v){
@@ -2321,8 +2335,8 @@ function sanitizePhoto(v){
   out.pos = (v.pos === "left" || v.pos === "center") ? v.pos : "right";
   if (isFinite(Number(v.fx)) && isFinite(Number(v.fy))
       && v.fx !== null && v.fy !== null && v.fx !== undefined && v.fy !== undefined){
-    out.fx = Math.round(num(v.fx, 0, 670, 0));
-    out.fy = Math.round(num(v.fy, 0, PHOTO_FREE_MAX_Y, 0));
+    out.fx = Math.round(num(v.fx, -72, 720, 0));
+    out.fy = Math.round(num(v.fy, -72, 1031, 0));
   }
   out.size = Math.round(num(v.size, 60, 140, PHOTO_SIZE));
   out.set = !!v.set || !!out.src;
@@ -3175,9 +3189,11 @@ function buildDocFragment(doc, s, opts){
   var photoEl = buildPhotoEl(doc, opts);
   if (photoEl){
     var contentW = A4_W - 2 * s.pageMargin;
-    var free = photoFreePos(photoOf(doc), contentW);
+    var free = photoFreePos(photoOf(doc), s.pageMargin);
     if (free){
-      /* 自由位置：float 到 (fx, fy)，文字环绕避让；靠左半 float 左、右半 float 右 */
+      /* 自由位置：照片 float 在内容根（页眉之前），可停页面任意处；
+         shape-outside 只圈照片本体+间隙，照片上方/下方文字全宽、
+         旁边逐行避让。靠左半 float 左、右半 float 右。 */
       var pSize = photoSize(photoOf(doc));
       header.classList.add("pos-free");
       photoEl.classList.add("is-free");
@@ -3185,11 +3201,21 @@ function buildDocFragment(doc, s, opts){
       if (free.x + pSize / 2 <= contentW / 2){
         photoEl.style.cssFloat = "left";
         photoEl.style.margin = free.y + "px 18px 10px " + free.x + "px";
+        photoEl.style.shapeOutside = "polygon("
+          + free.x + "px " + free.y + "px,"
+          + (free.x + pSize + 18) + "px " + free.y + "px,"
+          + (free.x + pSize + 18) + "px " + (free.y + pSize + 10) + "px,"
+          + free.x + "px " + (free.y + pSize + 10) + "px)";
       } else {
         photoEl.style.cssFloat = "right";
         photoEl.style.margin = free.y + "px " + (contentW - free.x - pSize) + "px 10px 18px";
+        photoEl.style.shapeOutside = "polygon("
+          + "0px " + free.y + "px,"
+          + (pSize + 18) + "px " + free.y + "px,"
+          + (pSize + 18) + "px " + (free.y + pSize + 10) + "px,"
+          + "0px " + (free.y + pSize + 10) + "px)";
       }
-      header.appendChild(photoEl);
+      frag.appendChild(photoEl);
       header.appendChild(headerText);
     } else {
       header.classList.add("pos-" + photoPos(photoOf(doc)));
@@ -3711,7 +3737,7 @@ function openPhotoPopover(anchor){
   photoPopoverAnchor = anchor;
   pop.replaceChildren();
   /* 图标一排：上传/更换 · 形状 · 隐藏 · 删除 | 左/中/右快捷位；下方大小/取景滑杆 */
-  var free = photoFreePos(photo, A4_W - 2 * state.settings.pageMargin);
+  var free = photoFreePos(photo, state.settings.pageMargin);
   var icons = document.createElement("div");
   icons.className = "ph-icons";
   function iconBtn(spec, act, label, cls, pressed){
@@ -3797,8 +3823,8 @@ function openPhotoPopover(anchor){
   var note = document.createElement("p");
   note.className = "ph-note";
   note.textContent = free
-    ? t("自由位置 · 拖左上把手任意挪，点图标回左/中/右", "Free position · drag the grip anywhere, or tap an icon for left/center/right")
-    : t("拖左上把手自由移动 · 只存本机，不上传", "Drag the top-left grip to move freely · stored locally only");
+    ? t("自由位置 · 拖左上把手挪到页面任意处，点图标回左/中/右", "Free position · drag the grip anywhere on the page, or tap an icon for left/center/right")
+    : t("拖左上把手挪到页面任意处 · 只存本机，不上传", "Drag the top-left grip anywhere on the page · stored locally only");
   pop.appendChild(note);
   pop.inert = false;
   pop.classList.add("show");
@@ -5928,8 +5954,8 @@ function renderHelp(){
       "Edits auto-save in this browser (localStorage) and survive reopening the page — but nothing is stored on a server, so another browser/device or cleared browser data means it's gone. Before switching devices, export JSON (backup/transfer) or HTML (opens offline, stays editable) from the download menu, then import the JSON on the new device. Submit the PDF."),
     [["download-json", t("导出 JSON 备份", "Export JSON backup")]]);
   item(t("照片怎么加、怎么挪？", "How do I add or move the photo?"),
-    t("点姓名旁的照片位上传（只存本机，不上传），也可以把图片拖进去。照片可拖动调大小和位置：拖左上把手在姓名区任意移动（松手停在哪就是哪，近左/中/右磁吸，文字自动避让；点开照片有左/中/右快捷图标），拖右下角或点开照片用滑杆调大小（60–140px），拖照片本身调取景，方形/圆形可切。投外企或 ATS 不想带照片时，点照片选「隐藏照片位」，版面会自动回收空间。",
-      "Click the photo slot beside the name to upload (stored locally only), or drop an image onto it. The photo can be dragged to resize and reposition: top-left grip moves it freely anywhere in the header (stays where dropped, snaps near left/center/right, text wraps around; left/center/right shortcut icons in the popover), bottom-right corner or the slider resizes it (60–140px), dragging the photo itself frames the crop, and square/circle can be switched. For ATS submissions, hide the slot and the layout reclaims the space."));
+    t("点姓名旁的照片位上传（只存本机，不上传），也可以把图片拖进去。照片可拖动调大小和位置：拖左上把手可挪到页面任意位置（松手停在哪就是哪，只钳制在纸面内；左/中/右对齐线仅作参考不吸附，文字自动避让；点开照片有左/中/右快捷图标），拖右下角或点开照片用滑杆调大小（60–140px），拖照片本身调取景，方形/圆形可切。投外企或 ATS 不想带照片时，点照片选「隐藏照片位」，版面会自动回收空间。",
+      "Click the photo slot beside the name to upload (stored locally only), or drop an image onto it. The photo can be dragged to resize and reposition: the top-left grip moves it anywhere on the page (stays where dropped, clamped only to the paper edge; left/center/right guides are reference only and never snap, text wraps around; left/center/right shortcut icons in the popover), bottom-right corner or the slider resizes it (60–140px), dragging the photo itself frames the crop, and square/circle can be switched. For ATS submissions, hide the slot and the layout reclaims the space."));
   item(t("[待补] 是什么意思？", "What does [待补] mean?"),
     t("橙色 [待补: …] 是缺真实数据的地方——系统不会替你编数字。点顶栏的三角待补按钮可以逐个定位，补上真实内容即可；投递前把 [待补] 全部清掉。",
       "Orange [待补: …] marks missing real data — nothing is invented for you. The triangle button in the top bar jumps to each one. Fill in the real content and clear all of them before submitting."));
@@ -6463,9 +6489,13 @@ function tokenizeRuns(runs){
   return tokens;
 }
 function layoutRuns(runs, maxWidth, measure){
-  /* measure(text, bold, italic) -> px 宽；返回行数组，每行是带 width 的片段数组 */
+  /* measure(text, bold, italic) -> px 宽；返回行数组，每行是带 width 的片段数组。
+     maxWidth 可为函数(lineIndex)->px，供照片避让时逐行变宽。 */
   var tokens = tokenizeRuns(runs);
   var lines = [], line = [], lineW = 0;
+  function curMax(){
+    return typeof maxWidth === "function" ? maxWidth(lines.length) : maxWidth;
+  }
   function flush(){
     while (line.length && /^\s+$/.test(line[line.length - 1].text)) line.pop();
     lines.push(line);
@@ -6473,17 +6503,17 @@ function layoutRuns(runs, maxWidth, measure){
   }
   tokens.forEach(function(tok){
     var w = measure(tok.text, tok.bold, tok.italic);
-    if (lineW + w > maxWidth && line.length){
+    if (lineW + w > curMax() && line.length){
       flush();
       tok = { text: tok.text.replace(/^\s+/, ""), bold: tok.bold, italic: tok.italic, color: tok.color, mark: tok.mark };
       if (!tok.text) return;
       w = measure(tok.text, tok.bold, tok.italic);
     }
-    if (w > maxWidth && tok.text.length > 1){
+    if (w > curMax() && tok.text.length > 1){
       /* 超长词逐字拆 */
       tok.text.split("").forEach(function(ch){
         var cw = measure(ch, tok.bold, tok.italic);
-        if (lineW + cw > maxWidth && line.length) flush();
+        if (lineW + cw > curMax() && line.length) flush();
         line.push({ text: ch, bold: tok.bold, italic: tok.italic, color: tok.color, mark: tok.mark, width: cw });
         lineW += cw;
       });
@@ -6529,6 +6559,18 @@ function renderSheetPdfInner(photoImg){
     return (italic ? "italic " : "") + (bold ? "700 " : "400 ")
       + sizePx + "px " + fontStack(s.font);
   }
+  /* 自由位置照片的避让矩形（纸面坐标，含下方 10px 间隙）：
+     与 DOM float+shape-outside 同规则——文字只走照片中心所在半边的对侧。 */
+  var excl = null;
+  function avoidBox(top, height, x, w){
+    if (!excl) return { x: x, w: w };
+    if (top + height <= excl.y || top >= excl.y + excl.h) return { x: x, w: w };
+    if (excl.side === "left"){
+      var nx = Math.max(x, excl.x + excl.w + 18);
+      return { x: nx, w: Math.max(60, w - (nx - x)) };
+    }
+    return { x: x, w: Math.max(60, Math.min(w, excl.x - 18 - x)) };
+  }
   function drawLines(value, opts){
     /* opts: sizePx, color, bold, lineHeightPx, x, maxWidth, uppercase, letterSpacingEm */
     var runs = parseRuns(value);
@@ -6540,14 +6582,20 @@ function renderSheetPdfInner(photoImg){
       if (opts.letterSpacingEm) w += opts.letterSpacingEm * opts.sizePx * text.length;
       return w;
     };
-    var lines = layoutRuns(runs, opts.maxWidth, measure);
     var lh = opts.lineHeightPx || opts.sizePx * s.lineHeight;
-    lines.forEach(function(line){
+    var y0 = y;
+    function lineBox(i){
+      return opts.avoid === false ? { x: opts.x, w: opts.maxWidth }
+        : avoidBox(y0 + i * lh, lh, opts.x, opts.maxWidth);
+    }
+    var lines = layoutRuns(runs, function(i){ return lineBox(i).w; }, measure);
+    lines.forEach(function(line, i){
       var baseline = y + opts.sizePx * 0.85;
-      var x = opts.x;
+      var box = lineBox(i);
+      var x = box.x;
       if (opts.align === "center"){
         var lineW = line.reduce(function(a, seg){ return a + seg.width; }, 0);
-        x = opts.x + Math.max(0, (opts.maxWidth - lineW) / 2);
+        x = box.x + Math.max(0, (box.w - lineW) / 2);
       }
       try { ctx.letterSpacing = opts.letterSpacingEm ? (opts.letterSpacingEm * opts.sizePx) + "px" : "0px"; } catch (e) {}
       line.forEach(function(seg){
@@ -6614,26 +6662,21 @@ function renderSheetPdfInner(photoImg){
     dryRun = dry;
     y = margin;
 
-  /* 姓名区 + 照片位：fx/fy 自由位置优先（按自由坐标绘制，文字列避让），
-     否则 pos 决定左/中/右；size 决定边长。空占位与隐藏时文字全宽（版面回收） */
+  /* 姓名区 + 照片位：fx/fy 自由位置优先（页面任意处，按实际坐标绘制，
+     全页文字逐行避让），否则 pos 决定左/中/右；size 决定边长。
+     空占位与隐藏时文字全宽（版面回收） */
   var headerPhoto = photoOf(doc);
   var showPhoto = !headerPhoto.hidden && (!!headerPhoto.src || headerPhoto.placeholder === "demo");
   var pSize = photoSize(headerPhoto);
   var pPos = showPhoto ? photoPos(headerPhoto) : "right";
-  var pFree = showPhoto ? photoFreePos(headerPhoto, width) : null;
+  var pFree = showPhoto ? photoFreePos(headerPhoto, margin) : null;
   var headerTop = y;
   var textX = margin, textW = width, textAlign = null;
-  if (pFree){
-    if (pFree.x + pSize / 2 <= width / 2){
-      textX = margin + pFree.x + pSize + 18;
-      textW = Math.max(60, width - pFree.x - pSize - 18);
-    } else {
-      textW = Math.max(60, pFree.x - 18);
-    }
-  }
-  else if (showPhoto && pPos === "left"){ textX = margin + pSize + 18; textW = width - pSize - 18; }
-  else if (showPhoto && pPos === "right"){ textW = width - pSize - 18; }
-  else if (showPhoto && pPos === "center"){
+  excl = pFree ? { x: margin + pFree.x, y: margin + pFree.y, w: pSize, h: pSize + 10,
+    side: (pFree.x + pSize / 2 <= width / 2) ? "left" : "right" } : null;
+  if (showPhoto && !pFree && pPos === "left"){ textX = margin + pSize + 18; textW = width - pSize - 18; }
+  else if (showPhoto && !pFree && pPos === "right"){ textW = width - pSize - 18; }
+  else if (showPhoto && !pFree && pPos === "center"){
     textAlign = "center";
     if (!dryRun) drawPhoto(margin + (width - pSize) / 2, headerTop);
     y = headerTop + pSize + 12;
@@ -6660,10 +6703,7 @@ function renderSheetPdfInner(photoImg){
       }
     });
   }
-  if (pFree){
-    if (!dryRun) drawPhoto(margin + pFree.x, headerTop + pFree.y);
-    y = Math.max(y, headerTop + pFree.y + pSize + 10);
-  } else if (showPhoto && pPos !== "center"){
+  if (!pFree && showPhoto && pPos !== "center"){
     if (!dryRun) drawPhoto(pPos === "left" ? margin : margin + width - pSize, headerTop);
     y = Math.max(y, headerTop + pSize);
   }
@@ -6694,9 +6734,13 @@ function renderSheetPdfInner(photoImg){
         if (hasDate){
           var savedY = y;
           y = titleTop;
-          /* 日期右对齐：用临时偏移绘制 */
+          /* 日期右对齐：用临时偏移绘制；照片在右半边且同高时日期退到照片左侧 */
           var dateRuns = parseRuns(entry.date);
           var dx = margin + width - dateW;
+          if (excl && excl.side === "right"
+              && titleTop < excl.y + excl.h && titleTop + basePx * s.lineHeight > excl.y){
+            dx = Math.min(dx, excl.x - 18 - dateW);
+          }
           var baseline = y + basePx * 0.95 * 0.85;
           dateRuns.forEach(function(r){
             ctx.font = fontFor(basePx * 0.95, r.bold, r.italic);
@@ -6732,7 +6776,8 @@ function renderSheetPdfInner(photoImg){
         if (!dryRun){
           ctx.font = fontFor(basePx, false, false);
           ctx.fillStyle = accent;
-          ctx.fillText("•", margin, top + basePx * 0.85);
+          var dotX = avoidBox(top, basePx * s.lineHeight, margin + dotW, width - dotW).x - dotW;
+          ctx.fillText("•", dotX, top + basePx * 0.85);
         }
         if (ruleValue((entry.bulletRules || [])[bi], "bullet")){
           y += 4; rule(accent, null); y += 1;
@@ -6740,6 +6785,8 @@ function renderSheetPdfInner(photoImg){
       });
     });
   });
+  /* 自由位置照片最后绘制：盖住横线等版面线段，与 DOM float 层级一致 */
+  if (pFree && !dryRun) drawPhoto(margin + pFree.x, margin + pFree.y);
 
   }
   paint(true); /* 干跑测高：内容超一页时加高画布，PDF 内整页缩放不裁切 */
@@ -6837,8 +6884,8 @@ var TOUR_STEPS = [
     bodyEn: "The recommended path: tap the robot icon, copy the agent message, send it to your agent with this page's link, then just answer its questions. It fills the resume back into this page — come back and review. If your agent can't open pages, the panel has a JSON fallback." },
   { targets: ["#btn-fit", "#controls"],
     titleZh: "版式与适配一页", titleEn: "Layout & fit one page",
-    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体。照片位点击上传（只存本机），可拖把手在姓名区自由移动（文字自动避让）、拖角或滑杆调大小，拖照片本身调取景，也可隐藏。点这个按钮一键适配一页（占满 85–90%）。",
-    bodyEn: "The sliders tune size, spacing, margins, color, and font. Click the photo slot to upload (local only); drag the grip to move it freely in the header (text wraps around) or resize, drag the photo itself to frame it, or hide it. This button fits everything onto one page (85–90% full)." },
+    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体。照片位点击上传（只存本机），可拖把手挪到页面任意位置（文字自动避让）、拖角或滑杆调大小，拖照片本身调取景，也可隐藏。点这个按钮一键适配一页（占满 85–90%）。",
+    bodyEn: "The sliders tune size, spacing, margins, color, and font. Click the photo slot to upload (local only); drag the grip to move it anywhere on the page (text wraps around) or resize, drag the photo itself to frame it, or hide it. This button fits everything onto one page (85–90% full)." },
   { targets: ["#btn-download"],
     titleZh: "下载", titleEn: "Download",
     bodyZh: "满意后从这里导出：投递用 PDF，离线继续编辑用 HTML。简历数据只存本浏览器，换设备前先导出 JSON 备份，再到新设备导入。",
@@ -7415,16 +7462,15 @@ function initDom(){
     var photo = photoOf(curDoc());
     if (ev.key.indexOf("Arrow") === 0){
       ev.preventDefault();
-      var header = frame.closest(".r-header");
-      var headerW = header ? header.offsetWidth : A4_W - 2 * state.settings.pageMargin;
+      var margin = state.settings.pageMargin;
       var step = ev.shiftKey ? 18 : 6;
-      var cur = photoFreePos(photo, headerW)
+      var cur = photoFreePos(photo, margin)
         || { x: frame.offsetLeft, y: frame.offsetTop };
       var nx = cur.x + (ev.key === "ArrowRight" ? step : ev.key === "ArrowLeft" ? -step : 0);
       var ny = cur.y + (ev.key === "ArrowDown" ? step : ev.key === "ArrowUp" ? -step : 0);
       commitPhotoChange(function(p){
-        p.fx = Math.round(Math.min(Math.max(0, headerW - photoSize(p)), Math.max(0, nx)));
-        p.fy = Math.round(Math.min(PHOTO_FREE_MAX_Y, Math.max(0, ny)));
+        p.fx = Math.round(Math.min(A4_W - margin - photoSize(p), Math.max(-margin, nx)));
+        p.fy = Math.round(Math.min(A4_H - margin - photoSize(p), Math.max(-margin, ny)));
       });
       refocusPhoto();
     } else if (ev.key === "+" || ev.key === "=" || ev.key === "-"){
@@ -7441,27 +7487,31 @@ function initDom(){
       if (next) next.focus({ preventScroll: true });
     }
   });
-  /* 三种拖法：拖照片本身=取景；拖左上把手=自由移动（钳制页眉内，
-     近左/中/右与顶边磁吸并显示参考线）；拖右下角=调大小。
-     空占位/演示图整框拖动=自由移动。松手停在哪就是哪（fx/fy 落盘）。 */
-  function showSnapGuides(header, snapped){
-    hideSnapGuides(header);
-    var w = header.offsetWidth;
+  /* 三种拖法：拖照片本身=取景；拖左上把手=自由移动（页面任意处，
+     只钳制在纸面内；左/中/右对齐线仅作参考、靠近时高亮但不吸附）；
+     拖右下角=调大小。空占位/演示图整框拖动=自由移动。
+     松手停在哪就是哪（fx/fy 落盘）。 */
+  function showSnapGuides(snapped){
+    hideSnapGuides();
+    var margin = state.settings.pageMargin;
+    var w = A4_W - 2 * margin;
     [["left", 0, t("左侧", "Left")],
      ["center", w / 2, t("居中", "Center")],
      ["right", w, t("右侧", "Right")]].forEach(function(cfg){
       var guide = document.createElement("div");
       guide.className = "photo-snap-guide no-print" + (cfg[0] === snapped ? " on" : "");
       guide.style.left = cfg[1] + "px";
+      guide.style.top = (-margin) + "px";
+      guide.style.height = A4_H + "px";
+      guide.style.bottom = "auto";
       var lab = document.createElement("span");
       lab.textContent = cfg[2];
       guide.appendChild(lab);
-      header.appendChild(guide);
+      contentEl.appendChild(guide);
     });
   }
-  function hideSnapGuides(header){
-    if (!header) return;
-    header.querySelectorAll(".photo-snap-guide").forEach(function(g){ g.remove(); });
+  function hideSnapGuides(){
+    contentEl.querySelectorAll(".photo-snap-guide").forEach(function(g){ g.remove(); });
   }
   contentEl.addEventListener("pointerdown", function(ev){
     var frame = photoFrameOf(ev);
@@ -7471,11 +7521,10 @@ function initDom(){
     if (ev.target.closest && ev.target.closest(".ph-resize")) mode = "resize";
     else if (ev.target.closest && ev.target.closest(".ph-move")) mode = "move";
     else if (!photo.src) mode = "move";
-    var header = frame.closest(".r-header");
     photoDrag = { frame: frame, mode: mode, startX: ev.clientX, startY: ev.clientY,
       photoX: photo.x, photoY: photo.y, startSize: photoSize(photo),
       startLeft: frame.offsetLeft, startTop: frame.offsetTop,
-      headerW: header ? header.offsetWidth : A4_W - 2 * state.settings.pageMargin,
+      margin: state.settings.pageMargin,
       candX: frame.offsetLeft, candY: frame.offsetTop, snapped: null, guideZone: undefined,
       moved: false, pointerId: ev.pointerId };
     try { frame.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -7493,23 +7542,23 @@ function initDom(){
     if (photoDrag.mode === "move"){
       frame.classList.add("is-moving");
       var mSize = photoSize(photo);
-      var maxX = Math.max(0, photoDrag.headerW - mSize);
-      var candX = Math.min(maxX, Math.max(0, photoDrag.startLeft + dx / scale));
-      var candY = Math.min(PHOTO_FREE_MAX_Y, Math.max(0, photoDrag.startTop + dy / scale));
+      var m = photoDrag.margin;
+      var contentW = A4_W - 2 * m;
+      var candX = Math.min(A4_W - m - mSize, Math.max(-m, photoDrag.startLeft + dx / scale));
+      var candY = Math.min(A4_H - m - mSize, Math.max(-m, photoDrag.startTop + dy / scale));
+      /* 对齐线仅参考：靠近左/中/右时高亮对应线，位置不吸附、停哪算哪 */
       var snapped = null;
-      [["left", 0], ["center", maxX / 2], ["right", maxX]].forEach(function(cfg){
-        if (Math.abs(candX - cfg[1]) <= 10){ candX = cfg[1]; snapped = cfg[0]; }
+      [["left", 0], ["center", (contentW - mSize) / 2], ["right", contentW - mSize]].forEach(function(cfg){
+        if (Math.abs(candX - cfg[1]) <= 10) snapped = cfg[0];
       });
-      if (candY <= 10) candY = 0; /* 顶边磁吸 */
       photoDrag.candX = candX;
       photoDrag.candY = candY;
       photoDrag.snapped = snapped;
       frame.style.transform = "translate(" + (candX - photoDrag.startLeft) + "px,"
         + (candY - photoDrag.startTop) + "px)";
-      var header = frame.closest(".r-header");
-      if (header && photoDrag.guideZone !== snapped){
+      if (photoDrag.guideZone !== snapped){
         photoDrag.guideZone = snapped;
-        showSnapGuides(header, snapped);
+        showSnapGuides(snapped);
       }
     } else if (photoDrag.mode === "resize"){
       frame.classList.add("is-resizing");
@@ -7549,8 +7598,7 @@ function initDom(){
     var photo = photoOf(curDoc());
     photo.set = true;
     if (drag.mode === "move"){
-      var header = drag.frame.closest(".r-header");
-      hideSnapGuides(header);
+      hideSnapGuides();
       drag.frame.classList.remove("is-moving");
       drag.frame.style.transform = "";
       photo.fx = Math.round(drag.candX);
