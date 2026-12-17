@@ -13,8 +13,10 @@
     --bg:#eceff1; --surface:#ffffff; --text:#1c2429; --dim:#68737b;
     --border:#d7dde1; --accent:#111111; --on-accent:#ffffff;
     --sidebar-w:248px;
+    --topbar-h:51px;
     --ease:cubic-bezier(.32,.72,.24,1);
   }
+  @media (max-width:640px){ :root{ --topbar-h:82px; } }
   @media (prefers-color-scheme:dark){
     :root{ --bg:#16191c; --surface:#20252a; --text:#eef1f3; --dim:#9aa5ad;
       --border:#333b42; --accent:#e8ecee; --on-accent:#111111; }
@@ -22,7 +24,11 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:var(--bg); color:var(--text);
+    background-color:var(--bg); color:var(--text);
+    /* Canva 式点阵画布：只在纸面之外的背景，纸面本身纯白不带点；深浅随主题 */
+    background-image:radial-gradient(circle, color-mix(in srgb,var(--text) 15%,transparent) 1px, transparent 1.35px);
+    background-size:22px 22px;
+    background-position:center top;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
@@ -308,6 +314,9 @@
   .r-header.pos-center .r-header-text{width:100%}
   .r-header.pos-center .r-name,.r-header.pos-center .r-meta,
   .r-header.pos-center .r-summary{text-align:center}
+  /* 自由位置：照片 float 在页眉任意处，姓名/联系方式/简介文字自动环绕避让；
+     flow-root 让页眉高度包住照片，下方板块不重叠 */
+  .r-header.pos-free{display:flow-root}
   .r-photo .ph-move,.r-photo .ph-resize{
     position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;
     width:22px;height:22px;border-radius:7px;color:#fff;
@@ -366,29 +375,43 @@
   .photo-ctl-btn:hover{border-color:var(--dim);transform:translateY(-1px)}
   .photo-ctl-btn:active{transform:scale(.95)}
   .photo-ctl-btn[aria-pressed="false"]{color:var(--dim)}
+  /* 照片弹层：黑白简约，一排图标 + 滑杆，细线分隔，少文字（说明走 tooltip/aria） */
   .photo-popover{
-    position:fixed;z-index:95;width:252px;max-width:calc(100vw - 16px);
+    position:fixed;z-index:95;width:288px;max-width:calc(100vw - 16px);
     background:var(--surface);color:var(--text);border:1px solid var(--border);
-    border-radius:14px;box-shadow:0 14px 40px rgba(15,25,35,.26);padding:12px;
+    border-radius:14px;box-shadow:0 14px 40px rgba(15,25,35,.26);padding:10px 12px 8px;
     opacity:0;visibility:hidden;pointer-events:none;
     transform:translateY(5px) scale(.97);transform-origin:top right;
     transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s;
   }
   .photo-popover.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;
     transition:opacity .2s var(--ease),transform .2s var(--ease)}
-  .photo-popover h3{font-size:13.5px;margin:0 0 2px}
-  .photo-popover .ph-hint{font-size:11.5px;line-height:1.55;color:var(--dim);margin:0 0 10px}
-  .photo-popover .ph-row{display:flex;flex-wrap:wrap;gap:6px}
-  .photo-popover .ph-zoom{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--dim)}
-  .photo-popover .ph-zoom input[type=range]{flex:1;min-width:0;accent-color:var(--accent);margin:0;cursor:pointer}
-  .photo-popover .btn{padding:6px 10px;font-size:12.5px}
-  .photo-popover .btn.danger{color:#b91c1c}
-  .photo-popover .ph-pos-row{display:flex;gap:6px;margin-top:10px}
-  .photo-popover .ph-pos-row .btn{flex:1;justify-content:center}
-  .photo-popover .ph-pos-row .btn[aria-pressed="true"]{
-    background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
-  .photo-popover .ph-size-val{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
-  @media (prefers-color-scheme:dark){.photo-popover .btn.danger{color:#fca5a5}}
+  .photo-popover .ph-icons{display:flex;align-items:center;gap:4px}
+  .photo-popover .ph-ibtn{
+    width:32px;height:32px;flex-shrink:0;border:1px solid transparent;border-radius:9px;
+    background:transparent;color:var(--text);padding:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s,border-color .15s,transform .15s var(--ease);
+  }
+  .photo-popover .ph-ibtn svg{display:block;pointer-events:none}
+  .photo-popover .ph-ibtn:hover{background:color-mix(in srgb,var(--text) 8%,transparent);transform:translateY(-1px)}
+  .photo-popover .ph-ibtn:active{transform:scale(.92)}
+  .photo-popover .ph-ibtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .photo-popover .ph-ibtn.primary{background:var(--accent);color:var(--on-accent)}
+  .photo-popover .ph-ibtn.primary:hover{background:color-mix(in srgb,var(--accent) 84%,var(--bg))}
+  .photo-popover .ph-ibtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .photo-popover .ph-ibtn.danger{color:var(--dim)}
+  .photo-popover .ph-ibtn.danger:hover{color:#b91c1c;background:color-mix(in srgb,#b91c1c 8%,transparent)}
+  @media (prefers-color-scheme:dark){.photo-popover .ph-ibtn.danger:hover{color:#fca5a5}}
+  .photo-popover .ph-sep{width:1px;height:20px;background:var(--border);margin:0 3px;flex-shrink:0}
+  .photo-popover .ph-slider{
+    display:flex;align-items:center;gap:9px;color:var(--dim);
+    border-top:1px solid var(--border);margin-top:9px;padding-top:9px;
+  }
+  .photo-popover .ph-slider svg{display:block;flex-shrink:0}
+  .photo-popover .ph-slider input[type=range]{flex:1;min-width:0;accent-color:var(--accent);margin:0;cursor:pointer;height:24px}
+  .photo-popover .ph-size-val{font-size:11.5px;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+  .photo-popover .ph-note{font-size:11px;line-height:1.5;color:var(--dim);margin:7px 0 2px;text-align:center}
   .r-section-title{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
     padding-bottom:3px;border-radius:0}
   .r-entry-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
@@ -515,17 +538,23 @@
   /* ---------- welcome: three paths ----------
      黑白简约：不靠装饰色，靠留白、字重与细分隔线分层。
      三条路不是三张盒子，而是同一张卡里以竖线分开的三栏。 */
-  .welcome{max-width:1600px;margin:16px auto 0;padding:0 14px}
+  /* 引导卡占满顶栏以下的视口高度并垂直居中；卡比视口高时容器随之长高、整页滚动，不裁切 */
+  .welcome{
+    max-width:1600px;margin:0 auto;padding:20px 14px;
+    min-height:calc(100vh - var(--topbar-h) - env(safe-area-inset-top,0px));
+    min-height:calc(100dvh - var(--topbar-h) - env(safe-area-inset-top,0px));
+    display:flex;align-items:center;
+  }
   .welcome[hidden]{display:none}
   .welcome-inner{
-    position:relative;border:1px solid var(--border);background:var(--surface);
+    position:relative;width:100%;border:1px solid var(--border);background:var(--surface);
     border-radius:16px;padding:22px 24px 16px;
     box-shadow:0 1px 2px rgba(15,25,35,.04),0 10px 30px rgba(15,25,35,.06);
     animation:welcome-in .45s var(--ease) both;
   }
   @keyframes welcome-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .welcome h2{font-size:18.5px;font-weight:650;letter-spacing:-.01em;line-height:1.35;margin:0 40px 5px 0}
-  .welcome .welcome-sub{font-size:13.5px;line-height:1.7;color:var(--dim);margin:0 40px 20px 0;max-width:76ch}
+  .welcome .welcome-sub{font-size:13.5px;line-height:1.7;color:var(--dim);margin:0 40px 8px 0;max-width:76ch}
   .welcome-close{
     position:absolute;top:12px;right:12px;width:30px;height:30px;border:0;border-radius:8px;
     background:transparent;color:var(--dim);display:inline-flex;align-items:center;justify-content:center;
@@ -533,16 +562,25 @@
   }
   .welcome-close:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
   .welcome-close:active{transform:scale(.9)}
-  .welcome-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* 三栏外扩 18px 再以等量内边距收回：内容与标题对齐，悬停提亮的圆角底色有呼吸边 */
+  .welcome-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -18px}
   .welcome-path{
-    display:flex;flex-direction:column;min-width:0;
-    padding:2px 22px 2px 0;
+    position:relative;display:flex;flex-direction:column;min-width:0;
+    padding:14px 18px;border-radius:14px;
+    background:transparent;
+    transition:background .25s var(--ease);
     animation:welcome-in .45s var(--ease) both;
   }
   .welcome-path:nth-child(2){animation-delay:.06s}
   .welcome-path:nth-child(3){animation-delay:.12s}
-  .welcome-path + .welcome-path{border-left:1px solid var(--border);padding-left:22px}
-  .welcome-path:last-child{padding-right:0}
+  .welcome-path + .welcome-path::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--border);
+  }
+  /* 悬停 / 键盘 focus 进入某一栏：整栏微微提亮（浅灰），移开恢复 */
+  @media (hover:hover){
+    .welcome-path:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+  }
+  .welcome-path:focus-within{background:color-mix(in srgb,var(--text) 5%,transparent)}
   .path-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
   .welcome-path .path-num{
     font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--dim);
@@ -554,7 +592,10 @@
     transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease);
   }
   .welcome-path .path-ico svg{display:block}
-  .welcome-path:hover .path-ico{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  @media (hover:hover){
+    .welcome-path:hover .path-ico{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  }
+  .welcome-path:focus-within .path-ico{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   .welcome-path .path-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
   .welcome-path h3{font-size:15.5px;font-weight:650;letter-spacing:-.005em;margin:0;line-height:1.4}
   .welcome-path .path-badge{
@@ -568,7 +609,7 @@
   .welcome-foot{
     display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;
     border-top:1px solid var(--border);
-    font-size:12.5px;line-height:1.7;color:var(--dim);margin:20px 0 0;padding-top:13px;
+    font-size:12.5px;line-height:1.7;color:var(--dim);margin:8px 0 0;padding-top:13px;
   }
   .welcome-foot .spacer{flex:1}
   .link-btn{border:0;background:transparent;color:var(--text);font-size:12.5px;font-weight:600;
@@ -576,18 +617,18 @@
   .link-btn:hover{opacity:.72}
   .btn.copied{background:#047857;border-color:#047857;color:#fff}
   @media (max-width:860px){
-    .welcome{margin-top:12px}
+    .welcome{padding:16px 12px}
     .welcome-inner{padding:18px 18px 12px}
     .welcome h2{font-size:17px}
-    .welcome .welcome-sub{margin-bottom:6px}
-    .welcome-paths{grid-template-columns:1fr}
-    .welcome-path{padding:16px 0 4px}
-    .welcome-path + .welcome-path{border-left:0;border-top:1px solid var(--border);padding-left:0}
+    .welcome .welcome-sub{margin-bottom:4px}
+    .welcome-paths{grid-template-columns:1fr;margin:0 -10px}
+    .welcome-path{padding:14px 10px}
+    .welcome-path + .welcome-path::before{left:10px;right:10px;top:0;bottom:auto;width:auto;height:1px}
     .path-meta{margin-bottom:10px}
     .welcome-path .path-ico{width:34px;height:34px}
     .welcome-path p{line-height:1.65}
     .welcome-path .path-actions{margin-top:12px}
-    .welcome-foot{margin-top:16px;padding-bottom:52px}
+    .welcome-foot{margin-top:8px;padding-bottom:52px}
   }
 
   /* ---------- agent panel steps + help ---------- */
@@ -726,7 +767,7 @@
   @page{size:A4;margin:0}
   @media print{
     .no-print{display:none !important}
-    body{background:#fff !important;padding:0 !important}
+    body{background:#fff !important;background-image:none !important;padding:0 !important}
     .layout{padding:0 !important;margin:0 !important;max-width:none !important;display:block !important}
     #wrap{display:block !important;overflow:visible !important;padding:0 !important}
     .sheet-wrap{height:auto !important;width:auto !important;margin:0 !important}
@@ -1431,7 +1472,7 @@
      },
      "photo": {
       "type": "string",
-      "description": "Optional. Owner-provided photo as a data URL (data:image/jpeg|png|webp|gif;base64,...), ideally compressed to <=600px / <=~650KB. Stored only in the browser localStorage / exported file, never uploaded. Omit if the owner has not provided one; never invent or fetch a face. The owner can upload, crop, reshape (rounded square / circle), drag to reposition (left/center/right) or resize (60-140px), delete, or hide the photo slot in the editor."
+      "description": "Optional. Owner-provided photo as a data URL (data:image/jpeg|png|webp|gif;base64,...), ideally compressed to <=600px / <=~650KB. Stored only in the browser localStorage / exported file, never uploaded. Omit if the owner has not provided one; never invent or fetch a face. The owner can upload, crop, reshape (rounded square / circle), drag to reposition freely in the header (left/center/right shortcuts in the popover) or resize (60-140px), delete, or hide the photo slot in the editor."
      }
     }
    },
@@ -1534,7 +1575,7 @@
  },
  "resumeSchema": {
   "type": "object",
-  "description": "A resume document (export/import JSON, getResume/setResume). Sections are generic: each section has a title (rename freely; sections can be added/removed/reordered in the editor) and entries (multiple per section), each entry has title/date/sub/bullets — no field is tied to a specific kind of experience. Default skeleton sections: EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES. Text fields are plain strings or structured rich text {runs:[{text,bold?,italic?,color?}]}; only bold/italic/#rrggbb color marks survive sanitization. summary is a string or an array of rich-text lines. Divider rules are booleans (nameRule/metaRule/summaryRules/section.rule/entry.rule/entry.subRule/entry.bulletRules). photo is the optional photo slot in the header: {src: data URL or null, hidden: boolean (true reclaims the space, e.g. for ATS), shape: \"rounded\" | \"circle\", scale: 1-2.5 zoom, x/y: 0-100 framing position, w/h: source pixels, pos: \"right\" (beside name, default) | \"left\" | \"center\" (above name), size: 60-140 px edge}. Only data:image/jpeg|png|webp|gif;base64 sources survive sanitization (size-capped); external URLs are dropped.",
+  "description": "A resume document (export/import JSON, getResume/setResume). Sections are generic: each section has a title (rename freely; sections can be added/removed/reordered in the editor) and entries (multiple per section), each entry has title/date/sub/bullets — no field is tied to a specific kind of experience. Default skeleton sections: EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES. Text fields are plain strings or structured rich text {runs:[{text,bold?,italic?,color?}]}; only bold/italic/#rrggbb color marks survive sanitization. summary is a string or an array of rich-text lines. Divider rules are booleans (nameRule/metaRule/summaryRules/section.rule/entry.rule/entry.subRule/entry.bulletRules). photo is the optional photo slot in the header: {src: data URL or null, hidden: boolean (true reclaims the space, e.g. for ATS), shape: \"rounded\" | \"circle\", scale: 1-2.5 zoom, x/y: 0-100 framing position, w/h: source pixels, pos: \"right\" (beside name, default) | \"left\" | \"center\" (above name) shortcut, fx/fy: free position in px from the header top-left (null = use pos; text wraps around it), size: 60-140 px edge}. Only data:image/jpeg|png|webp|gif;base64 sources survive sanitization (size-capped); external URLs are dropped.",
   "properties": {
    "name": {
     "oneOf": [
@@ -1581,7 +1622,7 @@
    },
    "photo": {
      "type": "object",
-     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop; pos is right (default) / left / center; size is 60-140px. Stored locally only, never uploaded.",
+     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop; pos is right (default) / left / center shortcut; fx/fy are a free position in px from the header top-left (null = use pos, text wraps around); size is 60-140px. Stored locally only, never uploaded.",
      "properties": {
       "src": { "type": ["string", "null"] },
       "hidden": { "type": "boolean" },
@@ -1590,7 +1631,11 @@
       "x": { "type": "number", "minimum": 0, "maximum": 100 },
       "y": { "type": "number", "minimum": 0, "maximum": 100 },
       "w": { "type": "number" },
-      "h": { "type": "number" }
+      "h": { "type": "number" },
+      "pos": { "type": "string", "enum": ["right", "left", "center"] },
+      "fx": { "type": ["number", "null"], "minimum": 0, "maximum": 670 },
+      "fy": { "type": ["number", "null"], "minimum": 0, "maximum": 260 },
+      "size": { "type": "number", "minimum": 60, "maximum": 140 }
      }
     },
    "meta": {
@@ -2211,20 +2256,23 @@ function setSummaryLines(doc, lines){
 }
 /* ---------------- photo slot ----------------
    照片位在姓名区（方形圆角默认，可切圆形），每版 doc 各一份：
-   {src, placeholder, hidden, shape, scale, x, y, w, h, pos, size, set}。
-   pos: right（姓名旁，默认）/ left（姓名左侧）/ center（居中上方）；
-   size: 边长 60–140px（默认 92）。拖左上把手换位置（吸附左/中/右），
-   拖右下角或滑杆调大小，拖照片本身调取景。
+   {src, placeholder, hidden, shape, scale, x, y, w, h, pos, fx, fy, size, set}。
+   pos: right（姓名旁，默认）/ left（姓名左侧）/ center（居中上方）三档快捷位；
+   fx/fy: 自由位置（相对页眉左上角的 px），非 null 时优先于 pos，
+   拖左上把手任意放（近左/中/右与顶边时磁吸，钳制在页眉内不溢出页面），
+   文字 float 环绕避让；点三档按钮则清 fx/fy 回到快捷位。
+   size: 边长 60–140px（默认 92）。拖右下角或滑杆调大小，拖照片本身调取景。
    src 只收 data:image/(jpeg|png|webp|gif);base64（限长），外链一律丢弃；
    上传时在本机压缩成 data URL，随 state 存 localStorage，不上传服务器。
    placeholder:"demo" 是示例版的人像轮廓占位；空占位只在编辑时显示，
    打印/PDF 不占位。hidden=true 整位隐藏、版面回收空间（投 ATS 时关）。 */
 var PHOTO_SIZE = 92;
 var PHOTO_MAX_CHARS = 900000;
+var PHOTO_FREE_MAX_Y = 260; /* 自由位置纵向钳制：页眉区内，不沉到板块里 */
 function defaultPhoto(placeholder){
   return { src: null, placeholder: placeholder || null, hidden: false,
     shape: "rounded", scale: 1, x: 50, y: 50, w: 0, h: 0,
-    pos: "right", size: PHOTO_SIZE, set: false };
+    pos: "right", fx: null, fy: null, size: PHOTO_SIZE, set: false };
 }
 function photoSize(photo){
   var n = Number(photo && photo.size);
@@ -2232,6 +2280,19 @@ function photoSize(photo){
 }
 function photoPos(photo){
   return photo && (photo.pos === "left" || photo.pos === "center") ? photo.pos : "right";
+}
+/* 自由位置（钳制后）：fx/fy 均为有限数才生效，否则回三档 pos。
+   contentW 为页眉内容宽（纸宽 - 2×页边距），DOM 与 PDF 共用同一钳制。 */
+function photoFreePos(photo, contentW){
+  if (!photo || !isFinite(Number(photo.fx)) || !isFinite(Number(photo.fy))
+      || photo.fx === null || photo.fy === null
+      || photo.fx === undefined || photo.fy === undefined) return null;
+  var size = photoSize(photo);
+  var maxX = Math.max(0, contentW - size);
+  return {
+    x: Math.min(maxX, Math.max(0, Number(photo.fx))),
+    y: Math.min(PHOTO_FREE_MAX_Y, Math.max(0, Number(photo.fy)))
+  };
 }
 function validPhotoSrc(v){
   return typeof v === "string" && v.length <= PHOTO_MAX_CHARS
@@ -2258,6 +2319,11 @@ function sanitizePhoto(v){
   out.w = Math.round(num(v.w, 0, 20000, 0));
   out.h = Math.round(num(v.h, 0, 20000, 0));
   out.pos = (v.pos === "left" || v.pos === "center") ? v.pos : "right";
+  if (isFinite(Number(v.fx)) && isFinite(Number(v.fy))
+      && v.fx !== null && v.fy !== null && v.fx !== undefined && v.fy !== undefined){
+    out.fx = Math.round(num(v.fx, 0, 670, 0));
+    out.fy = Math.round(num(v.fy, 0, PHOTO_FREE_MAX_Y, 0));
+  }
   out.size = Math.round(num(v.size, 60, 140, PHOTO_SIZE));
   out.set = !!v.set || !!out.src;
   return out;
@@ -3016,8 +3082,8 @@ function buildPhotoEl(doc, opts){
   if (photo.src){
     frame.classList.add("has-photo");
     frame.setAttribute("aria-label", t("简历照片，点击调整", "Resume photo, click to adjust"));
-    frame.title = t("拖照片调取景 · 拖左上把手换位置 · 拖右下角调大小 · 点击更换/隐藏",
-      "Drag photo to frame · drag top-left grip to move · drag corner to resize · click to replace/hide");
+    frame.title = t("拖照片调取景 · 拖左上把手自由移动 · 拖右下角调大小 · 点击更换/隐藏",
+      "Drag photo to frame · drag top-left grip to move freely · drag corner to resize · click to replace/hide");
     var img = document.createElement("img");
     img.src = photo.src;
     img.alt = t("简历照片", "Resume photo");
@@ -3058,7 +3124,7 @@ function buildPhotoEl(doc, opts){
     var move = document.createElement("span");
     move.className = "ph-move";
     move.setAttribute("aria-hidden", "true");
-    move.title = t("拖动换位置（左 / 中 / 右吸附）", "Drag to move (snaps left / center / right)");
+    move.title = t("拖动自由移动（近左 / 中 / 右磁吸）", "Drag to move freely (snaps near left / center / right)");
     move.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
     frame.appendChild(move);
     var resize = document.createElement("span");
@@ -3108,13 +3174,32 @@ function buildDocFragment(doc, s, opts){
   });
   var photoEl = buildPhotoEl(doc, opts);
   if (photoEl){
-    header.classList.add("pos-" + photoPos(photoOf(doc)));
-    if (photoPos(photoOf(doc)) === "right"){
-      header.appendChild(headerText);
+    var contentW = A4_W - 2 * s.pageMargin;
+    var free = photoFreePos(photoOf(doc), contentW);
+    if (free){
+      /* 自由位置：float 到 (fx, fy)，文字环绕避让；靠左半 float 左、右半 float 右 */
+      var pSize = photoSize(photoOf(doc));
+      header.classList.add("pos-free");
+      photoEl.classList.add("is-free");
+      photoEl.dataset.pos = "free";
+      if (free.x + pSize / 2 <= contentW / 2){
+        photoEl.style.cssFloat = "left";
+        photoEl.style.margin = free.y + "px 18px 10px " + free.x + "px";
+      } else {
+        photoEl.style.cssFloat = "right";
+        photoEl.style.margin = free.y + "px " + (contentW - free.x - pSize) + "px 10px 18px";
+      }
       header.appendChild(photoEl);
+      header.appendChild(headerText);
     } else {
-      header.appendChild(photoEl);
-      header.appendChild(headerText);
+      header.classList.add("pos-" + photoPos(photoOf(doc)));
+      if (photoPos(photoOf(doc)) === "right"){
+        header.appendChild(headerText);
+        header.appendChild(photoEl);
+      } else {
+        header.appendChild(photoEl);
+        header.appendChild(headerText);
+      }
     }
   } else {
     header.appendChild(headerText);
@@ -3625,81 +3710,96 @@ function openPhotoPopover(anchor){
   var photo = photoOf(curDoc());
   photoPopoverAnchor = anchor;
   pop.replaceChildren();
-  var title = document.createElement("h3");
-  title.textContent = t("照片", "Photo");
-  pop.appendChild(title);
-  var hint = document.createElement("p");
-  hint.className = "ph-hint";
-  hint.textContent = photo.src
-    ? t("拖照片本身调取景，拖左上把手换位置（左/中/右吸附），拖右下角或下方滑杆调大小。只存本机浏览器，不上传。",
-        "Drag the photo to frame it, the top-left grip to move it (snaps left/center/right), the corner or slider to resize. Stored only in this browser.")
-    : t("演示占位图。拖左上把手可换位置（左/中/右），拖右下角调大小。换成自己的照片后只存本机浏览器，不上传；投 ATS 时可隐藏整位。",
-        "Demo placeholder. Drag the top-left grip to move it, the corner to resize. Your photo stays in this browser, never uploaded; hide the slot for ATS.");
-  pop.appendChild(hint);
-  var row = document.createElement("div");
-  row.className = "ph-row";
-  function popBtn(label, act, cls){
+  /* 图标一排：上传/更换 · 形状 · 隐藏 · 删除 | 左/中/右快捷位；下方大小/取景滑杆 */
+  var free = photoFreePos(photo, A4_W - 2 * state.settings.pageMargin);
+  var icons = document.createElement("div");
+  icons.className = "ph-icons";
+  function iconBtn(spec, act, label, cls, pressed){
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "btn" + (cls ? " " + cls : "");
+    b.className = "ph-ibtn" + (cls ? " " + cls : "");
     b.dataset.photoPop = act;
-    b.textContent = label;
-    row.appendChild(b);
+    b.setAttribute("aria-label", label);
+    b.setAttribute("data-tip", label);
+    if (pressed !== undefined) b.setAttribute("aria-pressed", String(!!pressed));
+    b.appendChild(svgIcon(spec, 17));
+    icons.appendChild(b);
     return b;
   }
-  popBtn(photo.src ? t("更换照片", "Replace") : t("上传我的照片", "Upload my photo"), "upload", "primary");
-  popBtn(photo.shape === "circle" ? t("切方形", "Rounded") : t("切圆形", "Circle"), "shape");
-  popBtn(t("隐藏照片位", "Hide slot"), "hide");
-  if (photo.src || photo.placeholder) popBtn(t("删除", "Delete"), "delete", "danger");
-  pop.appendChild(row);
-  var posRow = document.createElement("div");
-  posRow.className = "ph-pos-row";
-  posRow.setAttribute("role", "group");
-  posRow.setAttribute("aria-label", t("照片位置", "Photo position"));
-  [["left", t("左侧", "Left")], ["center", t("居中", "Center")],
-   ["right", t("右侧", "Right")]].forEach(function(pair){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn";
-    b.dataset.photoPop = "pos-" + pair[0];
-    b.setAttribute("aria-pressed", String(photoPos(photo) === pair[0]));
-    b.textContent = pair[1];
-    posRow.appendChild(b);
+  iconBtn([["path", { d: "M12 15.5V4" }], ["path", { d: "m6.8 9.2 5.2-5.2 5.2 5.2" }],
+           ["path", { d: "M4 16.5v2.8A1.7 1.7 0 0 0 5.7 21h12.6A1.7 1.7 0 0 0 20 19.3v-2.8" }]],
+    "upload", photo.src ? t("更换照片", "Replace photo") : t("上传我的照片", "Upload my photo"), "primary");
+  iconBtn(photo.shape === "circle"
+      ? [["circle", { cx: "12", cy: "12", r: "8" }]]
+      : [["rect", { x: "4.5", y: "4.5", width: "15", height: "15", rx: "4" }]],
+    "shape", photo.shape === "circle"
+      ? t("圆形 · 点击切方形", "Circle · click for rounded square")
+      : t("方形 · 点击切圆形", "Rounded square · click for circle"));
+  iconBtn([["path", { d: "M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" }],
+           ["circle", { cx: "12", cy: "12", r: "3" }],
+           ["line", { x1: "4.5", y1: "19.5", x2: "19.5", y2: "4.5" }]],
+    "hide", t("隐藏照片位（投 ATS 时关）", "Hide photo slot (for ATS)"));
+  if (photo.src || photo.placeholder)
+    iconBtn([["path", { d: "M4 7h16" }], ["path", { d: "M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7" }],
+             ["path", { d: "M6.5 7l.9 12.2A1.8 1.8 0 0 0 9.2 21h5.6a1.8 1.8 0 0 0 1.8-1.8L17.5 7" }],
+             ["line", { x1: "10", y1: "11", x2: "10.3", y2: "17" }],
+             ["line", { x1: "14", y1: "11", x2: "13.7", y2: "17" }]],
+      "delete", t("删除照片", "Delete photo"), "danger");
+  var sep = document.createElement("span");
+  sep.className = "ph-sep";
+  sep.setAttribute("aria-hidden", "true");
+  icons.appendChild(sep);
+  var posSpecs = {
+    left: [["rect", { x: "3.5", y: "5", width: "6", height: "14", rx: "1.5", fill: "currentColor", stroke: "none" }],
+           ["path", { d: "M13 8h7.5M13 12h7.5M13 16h5" }]],
+    center: [["rect", { x: "9.5", y: "3.5", width: "5", height: "7", rx: "1.5", fill: "currentColor", stroke: "none" }],
+             ["path", { d: "M5 15.5h14M8 19.5h8" }]],
+    right: [["rect", { x: "14.5", y: "5", width: "6", height: "14", rx: "1.5", fill: "currentColor", stroke: "none" }],
+            ["path", { d: "M3.5 8H11M3.5 12H11M6 16h5" }]]
+  };
+  [["left", t("左侧", "Left")], ["center", t("居中上方", "Top center")],
+   ["right", t("右侧（姓名旁）", "Right, beside name")]].forEach(function(pair){
+    iconBtn(posSpecs[pair[0]], "pos-" + pair[0], pair[1], "",
+      !free && photoPos(photo) === pair[0]);
   });
-  pop.appendChild(posRow);
-  var sizeRow = document.createElement("div");
-  sizeRow.className = "ph-zoom";
-  var sizeLab = document.createElement("span");
-  sizeLab.textContent = t("大小", "Size");
-  sizeRow.appendChild(sizeLab);
+  pop.appendChild(icons);
+  function sliderRow(spec, input, valText, valId){
+    var rowEl = document.createElement("div");
+    rowEl.className = "ph-slider";
+    rowEl.appendChild(svgIcon(spec, 15));
+    rowEl.appendChild(input);
+    var val = document.createElement("span");
+    val.className = "ph-size-val";
+    if (valId) val.id = valId;
+    val.textContent = valText;
+    rowEl.appendChild(val);
+    pop.appendChild(rowEl);
+  }
   var sizeInput = document.createElement("input");
   sizeInput.type = "range";
   sizeInput.min = "60"; sizeInput.max = "140"; sizeInput.step = "1";
   sizeInput.value = String(photoSize(photo));
   sizeInput.setAttribute("aria-label", t("照片大小（60–140px）", "Photo size (60–140px)"));
   sizeInput.id = "photo-size";
-  sizeRow.appendChild(sizeInput);
-  var sizeVal = document.createElement("span");
-  sizeVal.className = "ph-size-val";
-  sizeVal.id = "photo-size-val";
-  sizeVal.textContent = photoSize(photo) + "px";
-  sizeRow.appendChild(sizeVal);
-  pop.appendChild(sizeRow);
+  sliderRow([["path", { d: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" }]],
+    sizeInput, photoSize(photo) + "px", "photo-size-val");
   if (photo.src){
-    var zoomRow = document.createElement("div");
-    zoomRow.className = "ph-zoom";
-    var zoomLab = document.createElement("span");
-    zoomLab.textContent = t("缩放", "Zoom");
-    zoomRow.appendChild(zoomLab);
     var zoom = document.createElement("input");
     zoom.type = "range";
     zoom.min = "1"; zoom.max = "2.5"; zoom.step = "0.01";
     zoom.value = String(photo.scale || 1);
-    zoom.setAttribute("aria-label", t("照片缩放", "Photo zoom"));
+    zoom.setAttribute("aria-label", t("照片取景缩放", "Photo framing zoom"));
     zoom.id = "photo-zoom";
-    zoomRow.appendChild(zoom);
-    pop.appendChild(zoomRow);
+    sliderRow([["circle", { cx: "11", cy: "11", r: "6.5" }],
+               ["path", { d: "m15.8 15.8 4.7 4.7M11 8.5v5M8.5 11h5" }]],
+      zoom, Math.round((photo.scale || 1) * 100) + "%", "photo-zoom-val");
   }
+  var note = document.createElement("p");
+  note.className = "ph-note";
+  note.textContent = free
+    ? t("自由位置 · 拖左上把手任意挪，点图标回左/中/右", "Free position · drag the grip anywhere, or tap an icon for left/center/right")
+    : t("拖左上把手自由移动 · 只存本机，不上传", "Drag the top-left grip to move freely · stored locally only");
+  pop.appendChild(note);
   pop.inert = false;
   pop.classList.add("show");
   var rect = anchor.getBoundingClientRect();
@@ -5828,8 +5928,8 @@ function renderHelp(){
       "Edits auto-save in this browser (localStorage) and survive reopening the page — but nothing is stored on a server, so another browser/device or cleared browser data means it's gone. Before switching devices, export JSON (backup/transfer) or HTML (opens offline, stays editable) from the download menu, then import the JSON on the new device. Submit the PDF."),
     [["download-json", t("导出 JSON 备份", "Export JSON backup")]]);
   item(t("照片怎么加、怎么挪？", "How do I add or move the photo?"),
-    t("点姓名旁的照片位上传（只存本机，不上传），也可以把图片拖进去。照片可拖动调大小和位置：拖左上把手换位置（左 / 中 / 右吸附，拖动时有吸附线），拖右下角或点开照片用滑杆调大小（60–140px），拖照片本身调取景，方形/圆形可切。投外企或 ATS 不想带照片时，点照片选「隐藏照片位」，版面会自动回收空间。",
-      "Click the photo slot beside the name to upload (stored locally only), or drop an image onto it. The photo can be dragged to resize and reposition: top-left grip moves it (snaps left / center / right, with guide lines), bottom-right corner or the slider resizes it (60–140px), dragging the photo itself frames the crop, and square/circle can be switched. For ATS submissions, hide the slot and the layout reclaims the space."));
+    t("点姓名旁的照片位上传（只存本机，不上传），也可以把图片拖进去。照片可拖动调大小和位置：拖左上把手在姓名区任意移动（松手停在哪就是哪，近左/中/右磁吸，文字自动避让；点开照片有左/中/右快捷图标），拖右下角或点开照片用滑杆调大小（60–140px），拖照片本身调取景，方形/圆形可切。投外企或 ATS 不想带照片时，点照片选「隐藏照片位」，版面会自动回收空间。",
+      "Click the photo slot beside the name to upload (stored locally only), or drop an image onto it. The photo can be dragged to resize and reposition: top-left grip moves it freely anywhere in the header (stays where dropped, snaps near left/center/right, text wraps around; left/center/right shortcut icons in the popover), bottom-right corner or the slider resizes it (60–140px), dragging the photo itself frames the crop, and square/circle can be switched. For ATS submissions, hide the slot and the layout reclaims the space."));
   item(t("[待补] 是什么意思？", "What does [待补] mean?"),
     t("橙色 [待补: …] 是缺真实数据的地方——系统不会替你编数字。点顶栏的三角待补按钮可以逐个定位，补上真实内容即可；投递前把 [待补] 全部清掉。",
       "Orange [待补: …] marks missing real data — nothing is invented for you. The triangle button in the top bar jumps to each one. Fill in the real content and clear all of them before submitting."));
@@ -6514,15 +6614,24 @@ function renderSheetPdfInner(photoImg){
     dryRun = dry;
     y = margin;
 
-  /* 姓名区 + 照片位：pos 决定照片在左/中/右，size 决定边长；
-     空占位与隐藏时文字全宽（版面回收），与 DOM 同一套版面 */
+  /* 姓名区 + 照片位：fx/fy 自由位置优先（按自由坐标绘制，文字列避让），
+     否则 pos 决定左/中/右；size 决定边长。空占位与隐藏时文字全宽（版面回收） */
   var headerPhoto = photoOf(doc);
   var showPhoto = !headerPhoto.hidden && (!!headerPhoto.src || headerPhoto.placeholder === "demo");
   var pSize = photoSize(headerPhoto);
   var pPos = showPhoto ? photoPos(headerPhoto) : "right";
+  var pFree = showPhoto ? photoFreePos(headerPhoto, width) : null;
   var headerTop = y;
   var textX = margin, textW = width, textAlign = null;
-  if (showPhoto && pPos === "left"){ textX = margin + pSize + 18; textW = width - pSize - 18; }
+  if (pFree){
+    if (pFree.x + pSize / 2 <= width / 2){
+      textX = margin + pFree.x + pSize + 18;
+      textW = Math.max(60, width - pFree.x - pSize - 18);
+    } else {
+      textW = Math.max(60, pFree.x - 18);
+    }
+  }
+  else if (showPhoto && pPos === "left"){ textX = margin + pSize + 18; textW = width - pSize - 18; }
   else if (showPhoto && pPos === "right"){ textW = width - pSize - 18; }
   else if (showPhoto && pPos === "center"){
     textAlign = "center";
@@ -6551,7 +6660,10 @@ function renderSheetPdfInner(photoImg){
       }
     });
   }
-  if (showPhoto && pPos !== "center"){
+  if (pFree){
+    if (!dryRun) drawPhoto(margin + pFree.x, headerTop + pFree.y);
+    y = Math.max(y, headerTop + pFree.y + pSize + 10);
+  } else if (showPhoto && pPos !== "center"){
     if (!dryRun) drawPhoto(pPos === "left" ? margin : margin + width - pSize, headerTop);
     y = Math.max(y, headerTop + pSize);
   }
@@ -6725,8 +6837,8 @@ var TOUR_STEPS = [
     bodyEn: "The recommended path: tap the robot icon, copy the agent message, send it to your agent with this page's link, then just answer its questions. It fills the resume back into this page — come back and review. If your agent can't open pages, the panel has a JSON fallback." },
   { targets: ["#btn-fit", "#controls"],
     titleZh: "版式与适配一页", titleEn: "Layout & fit one page",
-    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体。照片位点击上传（只存本机），可拖动换位置（左/中/右吸附）、拖角或滑杆调大小，拖照片本身调取景，也可隐藏。点这个按钮一键适配一页（占满 85–90%）。",
-    bodyEn: "The sliders tune size, spacing, margins, color, and font. Click the photo slot to upload (local only); drag it to reposition (snaps left/center/right) or resize, drag the photo itself to frame it, or hide it. This button fits everything onto one page (85–90% full)." },
+    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体。照片位点击上传（只存本机），可拖把手在姓名区自由移动（文字自动避让）、拖角或滑杆调大小，拖照片本身调取景，也可隐藏。点这个按钮一键适配一页（占满 85–90%）。",
+    bodyEn: "The sliders tune size, spacing, margins, color, and font. Click the photo slot to upload (local only); drag the grip to move it freely in the header (text wraps around) or resize, drag the photo itself to frame it, or hide it. This button fits everything onto one page (85–90% full)." },
   { targets: ["#btn-download"],
     titleZh: "下载", titleEn: "Download",
     bodyZh: "满意后从这里导出：投递用 PDF，离线继续编辑用 HTML。简历数据只存本浏览器，换设备前先导出 JSON 备份，再到新设备导入。",
@@ -7051,6 +7163,51 @@ function initDom(){
   on("zoom-fit-page", "click", zoomFitPage);
   on("zoom-fit-width", "click", function(){ setZoom(null, t("预览适配宽度", "Preview fit width")); });
 
+  /* 触控板捏合缩放：ctrl+wheel（Chrome/Edge/Firefox 捏合信号）与 Safari gesture 事件，
+     以指针位置为锚点，与滑杆/按钮共用 settings.zoom（钳制 25%–150%）；普通滚动不拦截 */
+  (function(){
+    var stage = el("stage"), wrap = el("wrap"), sheetWrap = el("sheet-wrap");
+    if (!stage || !wrap || !sheetWrap) return;
+    function pinchZoomTo(next, clientX, clientY){
+      var oldScale = effectiveScale();
+      next = Math.min(1.5, Math.max(0.25, next));
+      if (!isFinite(next) || Math.abs(next - oldScale) < 0.0001) return;
+      var rect = sheetWrap.getBoundingClientRect();
+      var ux = (clientX - rect.left) / oldScale; /* 指针在未缩放纸面上的坐标 */
+      var uy = (clientY - rect.top) / oldScale;
+      setZoom(next);
+      var rect2 = sheetWrap.getBoundingClientRect();
+      var dx = rect2.left + ux * next - clientX;
+      var dy = rect2.top + uy * next - clientY;
+      if (dx) wrap.scrollLeft += dx;   /* 纸面宽于舞台时横向锚定；窄于舞台时保持居中 */
+      if (dy) window.scrollBy(0, dy);  /* 纵向始终锚定指针下的内容 */
+    }
+    var gestureActive = false, gestureStartScale = 1;
+    stage.addEventListener("wheel", function(ev){
+      if (!ev.ctrlKey || gestureActive) return; /* 普通滚动放行，不误触 */
+      ev.preventDefault(); /* 阻止浏览器整页缩放，只缩简历 */
+      var delta = ev.deltaY;
+      if (ev.deltaMode === 1) delta *= 33;
+      else if (ev.deltaMode === 2) delta *= 400;
+      delta = Math.max(-30, Math.min(30, delta)); /* 单事件钳制，鼠标 ctrl+滚轮不跳变 */
+      pinchZoomTo(effectiveScale() * Math.exp(-delta * 0.01), ev.clientX, ev.clientY);
+    }, { passive: false });
+    stage.addEventListener("gesturestart", function(ev){
+      ev.preventDefault();
+      gestureActive = true;
+      gestureStartScale = effectiveScale();
+    }, { passive: false });
+    stage.addEventListener("gesturechange", function(ev){
+      ev.preventDefault();
+      if (typeof ev.scale === "number" && ev.scale > 0)
+        pinchZoomTo(gestureStartScale * ev.scale, ev.clientX, ev.clientY);
+    }, { passive: false });
+    stage.addEventListener("gestureend", function(ev){
+      ev.preventDefault();
+      gestureActive = false;
+    }, { passive: false });
+  })();
+
   /* 撤销 / 重做 / 适配 / 待补 */
   on("btn-undo", "click", undo);
   on("btn-redo", "click", redo);
@@ -7254,51 +7411,57 @@ function initDom(){
       activatePhoto(frame);
       return;
     }
-    /* 键盘也能挪照片：←/→ 换吸附位，+/- 调大小 */
-    var order = ["left", "center", "right"];
+    /* 键盘也能挪照片：方向键自由移动（Shift 大步），+/- 调大小 */
     var photo = photoOf(curDoc());
-    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight"){
+    if (ev.key.indexOf("Arrow") === 0){
       ev.preventDefault();
-      var idx = order.indexOf(photoPos(photo));
-      idx = Math.min(2, Math.max(0, idx + (ev.key === "ArrowRight" ? 1 : -1)));
-      commitPhotoChange(function(p){ p.pos = order[idx]; });
+      var header = frame.closest(".r-header");
+      var headerW = header ? header.offsetWidth : A4_W - 2 * state.settings.pageMargin;
+      var step = ev.shiftKey ? 18 : 6;
+      var cur = photoFreePos(photo, headerW)
+        || { x: frame.offsetLeft, y: frame.offsetTop };
+      var nx = cur.x + (ev.key === "ArrowRight" ? step : ev.key === "ArrowLeft" ? -step : 0);
+      var ny = cur.y + (ev.key === "ArrowDown" ? step : ev.key === "ArrowUp" ? -step : 0);
+      commitPhotoChange(function(p){
+        p.fx = Math.round(Math.min(Math.max(0, headerW - photoSize(p)), Math.max(0, nx)));
+        p.fy = Math.round(Math.min(PHOTO_FREE_MAX_Y, Math.max(0, ny)));
+      });
+      refocusPhoto();
     } else if (ev.key === "+" || ev.key === "=" || ev.key === "-"){
       ev.preventDefault();
       var delta = ev.key === "-" ? -6 : 6;
       commitPhotoChange(function(p){
         p.size = Math.min(140, Math.max(60, photoSize(p) + delta));
       });
+      refocusPhoto();
+    }
+    function refocusPhoto(){
+      /* 重渲染后把焦点还给新照片框，方向键可连按 */
+      var next = contentEl.querySelector("[data-photo]");
+      if (next) next.focus({ preventScroll: true });
     }
   });
-  /* 三种拖法：拖照片本身=取景；拖左上把手=换位置（吸附左/中/右，
-     显示吸附线）；拖右下角=调大小。空占位/演示图整框拖动=换位置。 */
-  function photoSnapZone(header, clientX){
-    var r = header.getBoundingClientRect();
-    var ratio = r.width > 0 ? (clientX - r.left) / r.width : 0.5;
-    return ratio < 1 / 3 ? "left" : ratio > 2 / 3 ? "right" : "center";
-  }
-  function showSnapGuides(header, zone){
+  /* 三种拖法：拖照片本身=取景；拖左上把手=自由移动（钳制页眉内，
+     近左/中/右与顶边磁吸并显示参考线）；拖右下角=调大小。
+     空占位/演示图整框拖动=自由移动。松手停在哪就是哪（fx/fy 落盘）。 */
+  function showSnapGuides(header, snapped){
     hideSnapGuides(header);
-    var scale = effectiveScale() || 1;
     var w = header.offsetWidth;
     [["left", 0, t("左侧", "Left")],
      ["center", w / 2, t("居中", "Center")],
      ["right", w, t("右侧", "Right")]].forEach(function(cfg){
       var guide = document.createElement("div");
-      guide.className = "photo-snap-guide no-print" + (cfg[0] === zone ? " on" : "");
+      guide.className = "photo-snap-guide no-print" + (cfg[0] === snapped ? " on" : "");
       guide.style.left = cfg[1] + "px";
       var lab = document.createElement("span");
       lab.textContent = cfg[2];
       guide.appendChild(lab);
       header.appendChild(guide);
     });
-    header.dataset.snapZone = zone;
-    void scale;
   }
   function hideSnapGuides(header){
     if (!header) return;
     header.querySelectorAll(".photo-snap-guide").forEach(function(g){ g.remove(); });
-    delete header.dataset.snapZone;
   }
   contentEl.addEventListener("pointerdown", function(ev){
     var frame = photoFrameOf(ev);
@@ -7308,9 +7471,13 @@ function initDom(){
     if (ev.target.closest && ev.target.closest(".ph-resize")) mode = "resize";
     else if (ev.target.closest && ev.target.closest(".ph-move")) mode = "move";
     else if (!photo.src) mode = "move";
+    var header = frame.closest(".r-header");
     photoDrag = { frame: frame, mode: mode, startX: ev.clientX, startY: ev.clientY,
       photoX: photo.x, photoY: photo.y, startSize: photoSize(photo),
-      startPos: photoPos(photo), moved: false, pointerId: ev.pointerId };
+      startLeft: frame.offsetLeft, startTop: frame.offsetTop,
+      headerW: header ? header.offsetWidth : A4_W - 2 * state.settings.pageMargin,
+      candX: frame.offsetLeft, candY: frame.offsetTop, snapped: null, guideZone: undefined,
+      moved: false, pointerId: ev.pointerId };
     try { frame.setPointerCapture(ev.pointerId); } catch (e) {}
   });
   contentEl.addEventListener("pointermove", function(ev){
@@ -7325,9 +7492,25 @@ function initDom(){
     var frame = photoDrag.frame;
     if (photoDrag.mode === "move"){
       frame.classList.add("is-moving");
-      frame.style.transform = "translate(" + (dx / scale) + "px," + (dy / scale) + "px)";
+      var mSize = photoSize(photo);
+      var maxX = Math.max(0, photoDrag.headerW - mSize);
+      var candX = Math.min(maxX, Math.max(0, photoDrag.startLeft + dx / scale));
+      var candY = Math.min(PHOTO_FREE_MAX_Y, Math.max(0, photoDrag.startTop + dy / scale));
+      var snapped = null;
+      [["left", 0], ["center", maxX / 2], ["right", maxX]].forEach(function(cfg){
+        if (Math.abs(candX - cfg[1]) <= 10){ candX = cfg[1]; snapped = cfg[0]; }
+      });
+      if (candY <= 10) candY = 0; /* 顶边磁吸 */
+      photoDrag.candX = candX;
+      photoDrag.candY = candY;
+      photoDrag.snapped = snapped;
+      frame.style.transform = "translate(" + (candX - photoDrag.startLeft) + "px,"
+        + (candY - photoDrag.startTop) + "px)";
       var header = frame.closest(".r-header");
-      if (header) showSnapGuides(header, photoSnapZone(header, ev.clientX));
+      if (header && photoDrag.guideZone !== snapped){
+        photoDrag.guideZone = snapped;
+        showSnapGuides(header, snapped);
+      }
     } else if (photoDrag.mode === "resize"){
       frame.classList.add("is-resizing");
       var delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
@@ -7367,18 +7550,15 @@ function initDom(){
     photo.set = true;
     if (drag.mode === "move"){
       var header = drag.frame.closest(".r-header");
-      var zone = header && header.dataset.snapZone
-        ? header.dataset.snapZone : drag.startPos;
       hideSnapGuides(header);
       drag.frame.classList.remove("is-moving");
       drag.frame.style.transform = "";
-      photo.pos = zone;
+      photo.fx = Math.round(drag.candX);
+      photo.fy = Math.round(drag.candY);
       renderSheet();
       commitHistory();
       persist();
-      showToast(zone === "left" ? t("照片已移到左侧", "Photo moved to the left")
-        : zone === "center" ? t("照片已移到居中上方", "Photo moved to top center")
-        : t("照片已移到右侧（姓名旁）", "Photo moved to the right, beside the name"));
+      showToast(t("照片位置已调整", "Photo position updated"));
     } else if (drag.mode === "resize"){
       drag.frame.classList.remove("is-resizing");
       renderSheet();
@@ -7430,7 +7610,7 @@ function initDom(){
     else if (act === "delete") deletePhoto();
     else if (act.indexOf("pos-") === 0){
       var pos = act.slice(4);
-      commitPhotoChange(function(p){ p.pos = pos; });
+      commitPhotoChange(function(p){ p.pos = pos; p.fx = null; p.fy = null; });
       showToast(pos === "left" ? t("照片已移到左侧", "Photo moved to the left")
         : pos === "center" ? t("照片已移到居中上方", "Photo moved to top center")
         : t("照片已移到右侧（姓名旁）", "Photo moved to the right, beside the name"));
@@ -7443,6 +7623,8 @@ function initDom(){
       photo.set = true;
       var img = el("content").querySelector("[data-photo] img");
       if (img) applyPhotoImgStyle(img, photo);
+      var zval = el("photo-zoom-val");
+      if (zval) zval.textContent = Math.round(photo.scale * 100) + "%";
       persistSoon();
     } else if (ev.target.id === "photo-size"){
       photo.size = Math.min(140, Math.max(60, Math.round(Number(ev.target.value) || 92)));
@@ -7462,6 +7644,8 @@ function initDom(){
   });
   photoPop.addEventListener("change", function(ev){
     if (ev.target.id === "photo-zoom" || ev.target.id === "photo-size"){
+      /* 大小变化后重渲染，自由位置的 float 边距按新边长重算钳制 */
+      if (ev.target.id === "photo-size") renderSheet();
       commitHistory(); persist();
     }
   });
