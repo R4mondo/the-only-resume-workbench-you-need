@@ -818,6 +818,99 @@
 
   /* ---------- print: resume only, true A4 ---------- */
   @page{size:A4;margin:0}
+  /* ---------- multi-version menu / diff banner / todo popover / ATS / JD ---------- */
+  .ver-wrap{position:relative;flex-shrink:0}
+  #btn-versions{width:auto;padding:0 10px;gap:5px;font-size:12.5px;font-weight:600;max-width:150px}
+  #btn-versions .ver-cur{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:640px){ #btn-versions .ver-cur{display:none} #btn-versions{padding:0 8px} }
+  .ver-menu{
+    position:absolute;left:0;top:calc(100% + 8px);z-index:95;width:min(320px,calc(100vw - 24px));
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    box-shadow:0 14px 38px rgba(15,25,35,.24);padding:8px;
+    opacity:0;visibility:hidden;transform:translateY(-5px) scale(.97);transform-origin:top left;
+    transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s;
+  }
+  .ver-menu.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+  .ver-menu h3{margin:4px 8px 6px;font-size:12px;font-weight:650;color:var(--dim);letter-spacing:.02em}
+  .ver-row{display:flex;align-items:center;gap:2px;border-radius:9px;padding:2px 2px 2px 6px}
+  .ver-row:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+  .ver-row.current{background:color-mix(in srgb,var(--text) 9%,transparent)}
+  .ver-name{flex:1;min-width:0;border:0;background:transparent;color:var(--text);text-align:left;
+    font-size:13.5px;font-weight:550;padding:7px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ver-name .ver-tag{color:var(--dim);font-size:11px;font-weight:500;margin-left:6px}
+  .ver-act{border:0;background:transparent;color:var(--dim);font-size:12px;padding:6px 7px;border-radius:7px;white-space:nowrap}
+  .ver-act:hover{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+  .ver-act.danger{color:#b91c1c;font-weight:650}
+  @media (prefers-color-scheme:dark){.ver-act.danger{color:#fca5a5}}
+  .ver-rename{flex:1;min-width:0;border:1px solid var(--border);border-radius:7px;background:var(--bg);
+    color:var(--text);font:inherit;font-size:13.5px;padding:6px 8px}
+  .ver-foot{display:flex;gap:6px;border-top:1px solid var(--border);margin-top:7px;padding:8px 4px 3px}
+  .ver-foot .btn{flex:1;justify-content:center;border-radius:999px;padding:7px 8px;font-size:12.5px}
+  .ver-note{margin:6px 8px 3px;font-size:11.5px;line-height:1.6;color:var(--dim)}
+  .editable mark{cursor:pointer}
+  .editable mark:hover{outline:1.5px solid #f59e0b;outline-offset:1px}
+  .editable.diff-new{background:#dcfce7 !important;box-shadow:0 0 0 3px #dcfce7;border-radius:3px;
+    transition:background .6s var(--ease),box-shadow .6s var(--ease)}
+  .diff-banner{
+    position:fixed;left:50%;top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 10px);z-index:85;
+    transform:translate(-50%,-8px);width:min(560px,calc(100vw - 24px));
+    background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;
+    box-shadow:0 14px 38px rgba(15,25,35,.24);padding:12px 14px;
+    opacity:0;visibility:hidden;transition:opacity .22s var(--ease),transform .22s var(--ease),visibility 0s .22s;
+  }
+  .diff-banner.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s var(--ease),transform .22s var(--ease)}
+  .diff-banner .diff-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:650}
+  .diff-banner .diff-head .diff-dot{width:8px;height:8px;border-radius:99px;background:#22c55e;flex-shrink:0}
+  .diff-banner .diff-sub{font-size:12.5px;line-height:1.65;color:var(--dim);margin-top:3px}
+  .diff-del{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.7;color:#b91c1c;
+    max-height:96px;overflow-y:auto}
+  @media (prefers-color-scheme:dark){.diff-del{color:#fca5a5}}
+  .diff-del li{text-decoration:line-through;word-break:break-word}
+  .diff-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .diff-actions .btn{border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
+  .todo-pop{
+    position:fixed;z-index:96;width:min(330px,calc(100vw - 24px));
+    background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:14px;
+    box-shadow:0 14px 38px rgba(15,25,35,.26);padding:13px 14px;
+    opacity:0;visibility:hidden;transform:translateY(5px) scale(.97);
+    transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s .2s;
+  }
+  .todo-pop.show{opacity:1;visibility:visible;transform:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+  .todo-pop .todo-q{font-size:13px;font-weight:650;line-height:1.55;margin:0 0 3px}
+  .todo-pop .todo-ctx{font-size:12px;line-height:1.6;color:var(--dim);margin:0 0 10px;word-break:break-word}
+  .todo-pop input{width:100%;border:1px solid var(--border);border-radius:9px;background:var(--bg);
+    color:var(--text);font:inherit;font-size:14px;padding:9px 11px}
+  .todo-pop input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .todo-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .todo-actions .btn{border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
+  .jd-box{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+  .jd-box h3{margin:0 0 4px;font-size:14.5px;font-weight:650}
+  .jd-box .sub{margin-bottom:10px}
+  .jd-box label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 5px}
+  .jd-box textarea{min-height:96px}
+  .jd-box textarea.jd-old{min-height:64px}
+  .ats-checks{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:7px}
+  .ats-checks li{display:flex;gap:9px;font-size:13px;line-height:1.6;align-items:flex-start}
+  .ats-ico{flex-shrink:0;width:19px;height:19px;border-radius:99px;display:inline-flex;align-items:center;
+    justify-content:center;font-size:11px;font-weight:800;margin-top:1px}
+  .ats-ico.ok{background:#dcfce7;color:#15803d}
+  .ats-ico.warn{background:#fef3c7;color:#b45309}
+  .ats-ico.bad{background:#fee2e2;color:#b91c1c}
+  @media (prefers-color-scheme:dark){
+    .ats-ico.ok{background:#14532d;color:#86efac}
+    .ats-ico.warn{background:#451a03;color:#fcd34d}
+    .ats-ico.bad{background:#450a0a;color:#fca5a5}
+  }
+  .ats-text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.75;
+    white-space:pre-wrap;word-break:break-word;border:1px solid var(--border);border-radius:10px;
+    background:var(--bg);padding:12px 14px;max-height:42vh;overflow-y:auto;margin:0}
+  @media (max-width:640px){
+    .ver-menu{position:fixed;left:12px;right:12px;width:auto;
+      top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 8px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ver-menu,.diff-banner,.todo-pop,.editable.diff-new{transition:none}
+  }
   @media print{
     .no-print{display:none !important}
     body{background:#fff !important;background-image:none !important;padding:0 !important}
@@ -856,6 +949,10 @@
       <button type="button" id="tab-imported" aria-pressed="false" aria-label="导入版" data-tip="导入版" style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6.5 9.5 5.5-5.5 5.5 5.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg></button>
       <button type="button" id="tab-interview" aria-pressed="false" aria-label="采访版" data-tip="采访版" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="18" x2="12" y2="21"/></svg></button>
     </div>
+    <div class="ver-wrap">
+      <button type="button" class="ibtn" id="btn-versions" aria-haspopup="menu" aria-expanded="false" aria-label="版本管理" data-tip="版本"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span class="ver-cur" id="ver-cur-label">示例版</span></button>
+      <div class="ver-menu" id="ver-menu" role="menu" inert></div>
+    </div>
     <div class="fill-wrap" id="fill-wrap" role="img" aria-label="版面占满率" data-tip="占满率">
       <div class="fill-track">
         <div class="fill-bar" id="fill-bar"></div><div class="fill-over" id="fill-over"></div>
@@ -877,6 +974,7 @@
           <button type="button" id="dl-html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/></svg><span>HTML</span></button>
           <button type="button" id="dl-oss" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/></svg><span>开源版 HTML</span></button>
           <button type="button" id="dl-json" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.5c-2 0-2.5 1-2.5 2.8v3.2c0 1-.6 1.5-1.5 1.5.9 0 1.5.5 1.5 1.5v3.2c0 1.8.5 2.8 2.5 2.8"/><path d="M15.5 4.5c2 0 2.5 1 2.5 2.8v3.2c0 1 .6 1.5 1.5 1.5-.9 0-1.5.5-1.5 1.5v3.2c0 1.8-.5 2.8-2.5 2.8"/></svg><span>JSON</span></button>
+          <button type="button" id="dl-ats" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg><span>ATS 纯文本预览</span></button>
           <button type="button" id="btn-pdf" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8L19 7.5v14H6Z"/><path d="M13.5 2.5v5.5H19"/></svg><span>PDF</span></button>
         </div>
       </div>
@@ -900,6 +998,7 @@
         <div class="path-actions">
           <button type="button" class="btn primary" id="welcome-copy-agent">复制给 Agent 的话</button>
           <button type="button" class="btn" id="welcome-open-agent">看 Agent 面板</button>
+          <button type="button" class="btn" id="welcome-jd">有目标 JD？贴 JD 定制</button>
         </div>
       </div>
       <div class="welcome-path">
@@ -1022,6 +1121,21 @@
   </div>
 </div>
 
+<div class="diff-banner no-print" id="diff-banner" role="status" inert></div>
+<div class="todo-pop no-print" id="todo-pop" inert></div>
+<div class="modal-overlay no-print" id="ats-overlay" inert>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="ats-title">
+    <h2 id="ats-title">ATS 纯文本预览</h2>
+    <p class="sub" id="ats-sub"></p>
+    <ul class="ats-checks" id="ats-checks"></ul>
+    <pre class="ats-text" id="ats-text"></pre>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="ats-copy">复制纯文本</button>
+      <button type="button" class="btn primary" id="ats-close">关闭</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay no-print" id="modal-overlay" inert>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <h2 id="modal-title">导入简历</h2>
@@ -1069,6 +1183,18 @@
       <button type="button" class="btn primary" id="agent-copy">复制给 Agent 的话</button>
       <button type="button" class="btn" id="agent-copy-full">复制完整指令</button>
     </div>
+    <div class="jd-box" id="jd-box">
+      <h3>有目标岗位？贴 JD，让 Agent 按 JD 追问</h3>
+      <p class="sub">把 JD（和可选的旧简历）贴进来，一键复制专属采访指令：Agent 会自己对比差距、每次只问 1 个关键问题（最多 5 轮）挖量化成果，再用 #data= 回填链接生成简历。# 后面的内容不会发给服务器，简历不进服务器日志。JD 和旧简历只存在这个输入框里，不保存、不上传。</p>
+      <label for="jd-text">目标岗位 JD</label>
+      <textarea id="jd-text" placeholder="粘贴职位描述：职责、要求、加分项……"></textarea>
+      <label for="jd-old">旧简历文本（可选）</label>
+      <textarea id="jd-old" class="jd-old" placeholder="可选：粘贴旧简历纯文本，Agent 会对比 JD 找差距；没有就留空，它会从零采访你。"></textarea>
+      <div class="agent-row">
+        <button type="button" class="btn primary" id="jd-copy">复制 JD 专属采访指令</button>
+        <button type="button" class="btn" id="agent-copy-link">复制当前版 #data= 回填链接</button>
+      </div>
+    </div>
     <p class="agent-note"><b>Agent 打不开网页怎么办？</b>直接回填需要 Agent 能打开网页或执行脚本。如果你的 AI 只是纯聊天机器人、打不开链接，就走兜底：点「复制 JSON 示例格式」发给它，让它采访完按这个格式生成 answers JSON，你再点「导入 JSON」选这个文件，简历一样生成。</p>
     <div class="agent-row">
       <button type="button" class="btn" id="agent-copy-example">复制 JSON 示例格式</button>
@@ -1113,7 +1239,7 @@
   "2. Read interviewQuestions below as a generic skeleton only — do not recite a fixed questionnaire. Tailor the interview to the target job: which metrics, tools, scope, and experiences matter; skip irrelevant parts; adjust follow-ups as answers come in. Ask one question at a time, in the owner’s language, conversationally. Voice input / speech-to-text is fine.",
   "3. Never invent numbers, awards, dates, or contact details. If the owner does not know or has none, leave the field empty — the page inserts a [待补: ...] placeholder that stays visible until real data replaces it.",
   "4. Structure the answers into the answersSchema shape (basics / education / experience / projects / skills; sections are generic and can be renamed, added, or removed in the editor). Duties/results/courses: one bullet per line. All values are plain text; HTML is treated as literal text, never rendered. Optional basics.photo is a data URL (data:image/jpeg|png|webp|gif;base64,...) only when the owner provides their own photo — never invent, fetch, or generate a face; omit it and the owner can click the photo slot beside the name to upload locally, or hide the slot for ATS submissions.",
-  "5. Submit via window.ResumeTool.submitAnswers(answers), or postMessage {type:'resume-tool:submit-answers', payload:answers}, or open this page with ?data=<base64url(JSON answers)>. Writes take effect immediately — no confirmation step.",
+  "5. Submit via window.ResumeTool.submitAnswers(answers), or postMessage {type:'resume-tool:submit-answers', payload:answers}, or give the owner a fill-in link: page URL + #data=<base64url(UTF-8 JSON answers)> (compressed: #data= + window.ResumeTool.encodeData(answers)). Always #data=, never ?data=: the fragment is never sent to the server, so the resume never lands in server logs. Writes take effect immediately — changed lines highlight green, deleted lines are listed struck-through, and the owner can undo the write in one click (or Cmd+Z).",
   "6. Call window.ResumeTool.fitOnePage() so the layout fills 85–90% of one A4 page. The owner should not have to touch layout controls.",
   "7. Show the owner the finished resume plus the list of [待补] items still needing real data."
  ],
@@ -1675,23 +1801,77 @@
     ]
    },
    "photo": {
-     "type": "object",
-     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop; pos is right (default) / left / center shortcut; fx/fy are a free position in px from the content-box top-left, anywhere on the A4 page clamped to the paper edge (null = use pos, text wraps around); size is 60-140px. Stored locally only, never uploaded.",
-     "properties": {
-      "src": { "type": ["string", "null"] },
-      "hidden": { "type": "boolean" },
-      "shape": { "type": "string", "enum": ["rounded", "circle"] },
-      "scale": { "type": "number", "minimum": 1, "maximum": 2.5 },
-      "x": { "type": "number", "minimum": 0, "maximum": 100 },
-      "y": { "type": "number", "minimum": 0, "maximum": 100 },
-      "w": { "type": "number" },
-      "h": { "type": "number" },
-      "pos": { "type": "string", "enum": ["right", "left", "center"] },
-      "fx": { "type": ["number", "null"], "minimum": -72, "maximum": 720 },
-      "fy": { "type": ["number", "null"], "minimum": -72, "maximum": 1031 },
-      "size": { "type": "number", "minimum": 60, "maximum": 140 }
+    "type": "object",
+    "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop; pos is right (default) / left / center shortcut; fx/fy are a free position in px from the content-box top-left, anywhere on the A4 page clamped to the paper edge (null = use pos, text wraps around); size is 60-140px. Stored locally only, never uploaded.",
+    "properties": {
+     "src": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "hidden": {
+      "type": "boolean"
+     },
+     "shape": {
+      "type": "string",
+      "enum": [
+       "rounded",
+       "circle"
+      ]
+     },
+     "scale": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2.5
+     },
+     "x": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "y": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     },
+     "w": {
+      "type": "number"
+     },
+     "h": {
+      "type": "number"
+     },
+     "pos": {
+      "type": "string",
+      "enum": [
+       "right",
+       "left",
+       "center"
+      ]
+     },
+     "fx": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": -72,
+      "maximum": 720
+     },
+     "fy": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": -72,
+      "maximum": 1031
+     },
+     "size": {
+      "type": "number",
+      "minimum": 60,
+      "maximum": 140
      }
-    },
+    }
+   },
    "meta": {
     "oneOf": [
      {
@@ -2036,16 +2216,22 @@
    "switchVersion(version) -> switch the editor to a version",
    "fitOnePage() -> auto-tune layout to fill 85–90% of one page",
    "exportJSON(version?) -> {format:\"resume-tool/resume\", version:2, doc} structured JSON",
-   "importJSON(json) -> accepts an export object, a resume document, or interview answers; applies immediately"
+   "importJSON(json) -> accepts an export object, a resume document, or interview answers; applies immediately",
+   "encodeData(data) -> compressed payload string for a #data= fill-in link (fragment never reaches the server)",
+   "decodeData(text) -> parsed data from a #data= payload (compressed z1. or plain base64url JSON)",
+   "makeDataLink(data?) -> '#data=...' fragment (default: current version export); append to the page URL",
+   "atsPreview() -> {text, checks} simulated ATS plain-text extraction of the current version",
+   "createVersion(name?) -> {ok, version} copies the current version into a new custom version (one per target role)"
   ],
   "postMessage": {
-   "request": "{type:'resume-tool:<action>', payload?, requestId?} with action in submit-answers | get-questions | get-schema | get-manifest | list-versions | fit-one-page | get-resume | set-resume | export-json",
+   "request": "{type:'resume-tool:<action>', payload?, requestId?} with action in submit-answers | get-questions | get-schema | get-manifest | list-versions | fit-one-page | get-resume | set-resume | export-json | encode-data",
    "reply": "{type:'resume-tool:result', requestType, requestId, ok, result|error} sent back to the sender origin",
    "security": "Cross-origin senders may read questions/schema/version names and submit answers (applied immediately, after sanitization into structured rich text). Reading or replacing existing resume content (get-resume, export-json, set-resume) requires a same-origin sender, so an arbitrary embedding page cannot read the stored resume. Script/event-handler/external-resource markup in submitted content never executes."
   },
   "urlParams": {
    "?agent=1": "Open the Agent panel on load",
-   "?data=<base64url>": "UTF-8 JSON (interview answers or a resume document), base64url-encoded; pre-fills and generates the interview version immediately. All text is sanitized into structured rich text before rendering."
+   "#data=<payload>": "Fill-in link fragment: UTF-8 JSON (interview answers or a resume document), either compressed (z1. + LZ77 + base64url, via ResumeTool.encodeData) or plain base64url. The fragment is never sent to the server, so the resume never lands in server logs. Pre-fills immediately; all text is sanitized into structured rich text before rendering.",
+   "?data=<base64url>": "Legacy form, still read for compatibility with already-shared links. Do not generate new ?data= links — query strings reach the server and its logs; always generate #data=."
   }
  },
  "versions": [
@@ -2064,14 +2250,23 @@
   {
    "id": "interview",
    "label": "采访版"
+  },
+  {
+   "id": "v:<random>",
+   "label": "用户自有版本（顶栏版本按钮新建/复制/重命名/删除，投不同岗位各一份，只存本浏览器）"
   }
  ],
- "privacy": "Resume content runs locally in this file and is never uploaded. The only network request is optional download feedback: if the owner chooses to send it, rating/tags/note (no resume content, name, or contact details) POST to the same-origin /resume/feedback; offline or file:// feedback queues in localStorage and retries later. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere.",
+ "privacy": "Resume content runs locally in this file and is never uploaded. The only network request is optional download feedback: if the owner chooses to send it, rating/tags/note (no resume content, name, or contact details) POST to the same-origin /resume/feedback; offline or file:// feedback queues in localStorage and retries later. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere. Fill-in links use the #data= URL fragment, which browsers never send to the server, so resume content in a link never appears in server logs; legacy ?data= links are still read but never generated. The downloaded PDF carries a vector text layer (selectable and extractable for ATS) over the exact layout. Custom versions (one per target role) and the JD/old-resume text pasted into the Agent panel stay in this browser only — the JD box is not persisted at all.",
  "license": "MIT",
  "interviewGuidance": {
   "en": "The questions below are only a generic skeleton (Basics / Education / Experience / Projects / Skills). Do NOT read them out as a fixed questionnaire. First confirm with the owner: target role, industry, and who will read this resume. Then tailor the interview to that job — ask about the metrics, tools, scope, and experiences that matter for it, skip what does not, and adjust follow-up questions as answers come in. Sections can be added, removed, or renamed to fit the target.",
   "zh": "下面的问题只是通用骨架（基本信息 / Education / Experience / Projects / Skills），不要照搬固定题库逐题念。先向主人确认目标岗位、行业和投递对象，再按具体工作定制访谈：该问什么指标、什么工具、什么经历由目标决定，不相关的跳过，访谈中可随时调整追问。板块可增删改名以适配目标。"
- }
+ },
+ "jdWorkflow": [
+  "If the owner pastes a JD (Agent panel JD box generates this instruction, optionally with an old resume): compare JD vs resume yourself, find the biggest gaps in required skills/tools/quantified results, do not dump a long analysis.",
+  "Ask ONE key question at a time, at most 5 rounds, targeting the biggest gaps and digging for real numbers (scale, %, time saved, team size). Never invent; unknown stays [待补].",
+  "Write back via submitAnswers + fitOnePage, or a #data= fill-in link, or an answers JSON code block. Show only the finished resume and the [待补] list."
+ ]
 }
 </script>
 
@@ -2092,7 +2287,7 @@
    人物数据，开源导出即当前文件（剥掉导入/采访与编辑痕迹）。
    Agent 连接：#agent-manifest 内嵌机器可读说明（采访问题清单 +
    schema + API），window.ResumeTool / postMessage / ?agent=1 /
-   ?data=<base64url JSON> 回填，写入直接生效。
+   #data=<压缩编码 JSON> 回填（fragment 不发服务器），写入直接生效。
    宗旨：人只回答问题、只看效果，Agent 全包——采访表单只是兜底。 */
 var EMBEDDED = null; /*__EMBEDDED__*/
 
@@ -2559,7 +2754,8 @@ function normalize(raw, fallback){
     settings: clone(fallback ? fallback.settings : DEFAULT_SETTINGS),
     savedAt: 0,
     importedSource: fallback ? clone(fallback.importedSource) : null,
-    interviewSource: fallback ? clone(fallback.interviewSource) : null
+    interviewSource: fallback ? clone(fallback.interviewSource) : null,
+    customVersions: []
   };
   function takeDocs(src, legacy){
     if (!src || typeof src !== "object") return;
@@ -2570,12 +2766,33 @@ function normalize(raw, fallback){
   }
   takeDocs(fallback ? fallback.docs : DEFAULT_DOCS,
            !!(fallback && fallback.schemaVersion !== 2));
+  /* 自有版本（投不同岗位各一份）：id 形如 v:<随机>，逐个过 sanitizeDoc */
+  function takeCustom(src){
+    Object.keys(out.docs).forEach(function(k){
+      if (/^v:[a-z0-9]{4,24}$/.test(k)) delete out.docs[k];
+    });
+    out.customVersions = [];
+    if (!src || !Array.isArray(src.customVersions)) return;
+    src.customVersions.slice(0, 12).forEach(function(v){
+      if (!v || typeof v !== "object") return;
+      if (!/^v:[a-z0-9]{4,24}$/.test(String(v.id || ""))) return;
+      if (out.customVersions.some(function(x){ return x.id === v.id; })) return;
+      var clean = sanitizeDoc(src.docs && src.docs[v.id]);
+      if (!clean) return;
+      out.docs[v.id] = clean;
+      out.customVersions.push({ id: v.id,
+        name: String(v.name || "我的版本").slice(0, 24),
+        createdAt: typeof v.createdAt === "number" ? v.createdAt : 0 });
+    });
+  }
+  takeCustom(fallback);
   if (!raw || typeof raw !== "object" || Array.isArray(raw)){
     if (!out.docs[out.settings.version]) out.settings.version = "example";
     return out;
   }
   var legacy = raw.schemaVersion !== 2;
   takeDocs(raw.docs, legacy);
+  if (Array.isArray(raw.customVersions)) takeCustom(raw);
   if (out.docs.blank && isBlankDoc(out.docs.blank)){
     /* 骨架重置但保留照片位设置（位置/大小/形状/隐藏是用户版面选择） */
     var blankPhoto = out.docs.blank.photo;
@@ -2601,7 +2818,10 @@ function normalize(raw, fallback){
   if (cleanInterview) out.interviewSource = cleanInterview;
   if (raw.settings && typeof raw.settings === "object"){
     var rs = raw.settings, s = out.settings;
-    if (VERSION_IDS.indexOf(rs.version) >= 0) s.version = rs.version;
+    if (VERSION_IDS.indexOf(rs.version) >= 0
+        || out.customVersions.some(function(v){ return v.id === rs.version; })){
+      s.version = rs.version;
+    }
     Object.keys(SETTING_RANGES).forEach(function(key){
       var v = Number(rs[key]);
       if (rs[key] !== undefined && rs[key] !== null && rs[key] !== "" && isFinite(v)){
@@ -2866,7 +3086,21 @@ var I18N_EN = {
   "点这里写：项目做了什么、你的角色、成果":
     "Click to write: what the project did, your role, the outcome",
   "点这里写：工具 / 技能 / 语言，一行一类":
-    "Click to write: tools / skills / languages, one category per line"
+    "Click to write: tools / skills / languages, one category per line",
+  "版本管理": "Versions", "版本": "Versions",
+  "ATS 纯文本预览": "ATS plain-text preview",
+  "有目标 JD？贴 JD 定制": "Have a target JD? Tailor to it",
+  "有目标岗位？贴 JD，让 Agent 按 JD 追问": "Have a target role? Paste the JD and let your agent ask against it",
+  "把 JD（和可选的旧简历）贴进来，一键复制专属采访指令：Agent 会自己对比差距、每次只问 1 个关键问题（最多 5 轮）挖量化成果，再用 #data= 回填链接生成简历。# 后面的内容不会发给服务器，简历不进服务器日志。JD 和旧简历只存在这个输入框里，不保存、不上传。":
+    "Paste the JD (and optionally your old resume) and copy a tailored interview instruction: your agent compares the gap itself, asks one key question at a time (max 5 rounds) to dig out quantified results, then fills the resume back via a #data= link. Content after # is never sent to the server, so your resume never lands in server logs. The JD and old resume stay in these boxes — not saved, not uploaded.",
+  "目标岗位 JD": "Target JD",
+  "粘贴职位描述：职责、要求、加分项……": "Paste the job description: responsibilities, requirements, nice-to-haves…",
+  "旧简历文本（可选）": "Current resume text (optional)",
+  "可选：粘贴旧简历纯文本，Agent 会对比 JD 找差距；没有就留空，它会从零采访你。":
+    "Optional: paste your current resume as plain text so the agent can compare it against the JD; leave empty to be interviewed from scratch.",
+  "复制 JD 专属采访指令": "Copy JD-tailored instruction",
+  "复制当前版 #data= 回填链接": "Copy #data= link for this version",
+  "复制纯文本": "Copy plain text"
 };
 var I18N_ZH = {};
 Object.keys(I18N_EN).forEach(function(k){
@@ -2939,6 +3173,8 @@ function applyI18n(){
   });
 }
 function versionLabel(id){
+  var custom = typeof customVersionName === "function" ? customVersionName(id) : null;
+  if (custom) return custom;
   var labels = isEn()
     ? { blank: "Blank", example: "Example", imported: "Imported",
         interview: "Interview version" }
@@ -3414,6 +3650,7 @@ function updateTabs(){
     : (resetTip === "恢复原文" ? "恢复本版原文" : resetTip);
   resetBtn.setAttribute("data-tip", i18nText(resetTip));
   resetBtn.setAttribute("aria-label", i18nText(resetLabel));
+  if (typeof syncVersionButton === "function") syncVersionButton();
 }
 
 function updateCounts(){
@@ -3889,7 +4126,9 @@ function snapshot(){
   var layout = {};
   LAYOUT_KEYS.forEach(function(k){ layout[k] = state.settings[k]; });
   return { docs: clone(state.docs), layout: layout, importedSource: clone(state.importedSource),
-    interviewSource: clone(state.interviewSource) };
+    interviewSource: clone(state.interviewSource),
+    customVersions: clone(state.customVersions || []),
+    version: state.settings.version };
 }
 function commitHistory(){
   var snap = snapshot();
@@ -3909,6 +4148,8 @@ function applySnapshot(snap){
   state.docs = clone(snap.docs);
   state.importedSource = clone(snap.importedSource);
   state.interviewSource = clone(snap.interviewSource || null);
+  state.customVersions = clone(snap.customVersions || []);
+  if (snap.version && state.docs[snap.version]) state.settings.version = snap.version;
   LAYOUT_KEYS.forEach(function(k){ state.settings[k] = snap.layout[k]; });
   if (!state.docs[state.settings.version]){
     state.settings.version = "example";
@@ -5092,7 +5333,7 @@ function switchVersion(v){
   sheet.classList.remove("switching");
   void sheet.offsetWidth;
   sheet.classList.add("switching");
-  persistSoon();
+  persist();
 }
 function docToMarkdown(doc){
   var lines = ["# " + richToMarkdown(doc.name), "", richToMarkdown(doc.meta), ""];
@@ -5116,12 +5357,16 @@ function docToMarkdown(doc){
   return lines.join("\n").replace(/\s+$/g, "") + "\n";
 }
 
-/* 一键适配一页：微调版式参数把占满率压到 86–90% */
+/* 一键适配一页：超出一页（占满率 >100%）时按阶梯收紧——先段距/条距/
+   标题距，再行高、字号，最后页边距——压进一页即可，不多缩；内容偏少
+   时反向放大到 86–90%。全程进历史栈，Cmd+Z 可撤销。 */
 function fitOnePage(){
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   commitHistory();
   var s = state.settings;
   var fill = measure();
+  var startFill = fill;
+  var tighten = fill > 100;
   var guard = 0;
   function step(key, delta, min, max){
     var next = Math.round((s[key] + delta) * 100) / 100;
@@ -5131,14 +5376,17 @@ function fitOnePage(){
     fill = measure();
     return true;
   }
-  while ((fill < 86 || fill > 90) && guard++ < 220){
+  function done(){
+    return tighten ? fill <= 98 : (fill >= 86 && fill <= 90);
+  }
+  while (!done() && guard++ < 260){
     var moved = false;
-    if (fill > 90){
+    if (tighten || fill > 90){
       moved = step("sectionGap", -1, 8, 30)
-        || step("fontPt", -0.1, 9, 11.5)
-        || step("lineHeight", -0.01, 1.2, 1.65)
         || step("itemGap", -0.5, 0, 8)
         || step("titleGap", -1, 2, 16)
+        || step("lineHeight", -0.01, 1.2, 1.65)
+        || step("fontPt", -0.1, 9, 11.5)
         || step("pageMargin", -2, 32, 72);
     } else {
       moved = step("fontPt", 0.1, 9, 11.5)
@@ -5154,10 +5402,18 @@ function fitOnePage(){
   renderSheet();
   fill = measure();
   commitHistory();
-  if (fill >= 86 && fill <= 90){
-    persist(t("已适配一页 · 占满率 ", "Fitted to one page · fill ") + fill + "%");
-  } else if (fill > 90){
+  if (tighten && fill <= 100){
+    showToast(t("已收紧至一页 · 占满率 ", "Tightened to one page · fill ") + fill
+      + t("%（Cmd+Z 可撤销）", "% (Cmd+Z to undo)"));
+    persist();
+  } else if (fill >= 86 && fill <= 98 && startFill > 90){
+    showToast(t("已适配一页 · 占满率 ", "Fitted to one page · fill ") + fill
+      + t("%（Cmd+Z 可撤销）", "% (Cmd+Z to undo)"));
+    persist();
+  } else if (fill > 100){
     persist(t("已调到最小版式仍占 ", "Still ") + fill + t("%，需要删减内容才能进一页", "% at minimum layout; trim content to fit one page"));
+  } else if (fill >= 86 && fill <= 90){
+    persist(t("已适配一页 · 占满率 ", "Fitted to one page · fill ") + fill + "%");
   } else {
     persist(t("已调到最大版式仍只占 ", "Only ") + fill + t("%，内容偏少", "% at maximum layout; content is sparse"));
   }
@@ -5280,6 +5536,7 @@ function offerImport(doc, sourceLabel){
 }
 function applyImport(doc, sourceLabel){
   doc = sanitizeDoc(doc) || doc;
+  var prevDoc = state.docs.imported ? clone(state.docs.imported) : clone(curDoc());
   commitHistory();
   state.docs.imported = doc;
   state.importedSource = clone(doc);
@@ -5290,6 +5547,9 @@ function applyImport(doc, sourceLabel){
   commitHistory();
   persist(t("已导入为「导入版」", "Imported") + (sourceLabel ? " (" + sourceLabel + ")" : "") + t("，请检查结构", " — please check the structure"));
   closeModal();
+  if (typeof showWriteDiff === "function"){
+    showWriteDiff(prevDoc, doc, t("已导入「导入版」", "Imported"));
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function importFromPaste(){
@@ -5355,7 +5615,7 @@ function importFile(file){
    宗旨：人只回答问题、只看效果，Agent 全包。Agent 读
    #agent-manifest 里的采访问题清单，逐题采访 owner，自己整理成
    结构化答案直接回填（window.ResumeTool.submitAnswers /
-   postMessage / ?data=），调好版式后把成品和 [待补] 清单给
+   postMessage / #data= 片段），调好版式后把成品和 [待补] 清单给
    owner 过目。采访表单是兜底。接口就是给 Agent 直接操作页面
    用的：读题、回填、生成、改版式，简单高效，不加确认步骤。
    防的是恶意内容不是用户：所有外部输入一律过 sanitizeDoc
@@ -5468,6 +5728,7 @@ function answersToDoc(answers){
 }
 
 function applyDocToVersion(doc, version){
+  var prevDoc = state.docs[version] ? clone(state.docs[version]) : clone(curDoc());
   commitHistory();
   state.docs[version] = doc;
   if (version === "imported") state.importedSource = clone(doc);
@@ -5478,6 +5739,10 @@ function applyDocToVersion(doc, version){
   renderSheet();
   commitHistory();
   persist();
+  if (typeof showWriteDiff === "function"){
+    showWriteDiff(prevDoc, doc, t("Agent 已写入「", "Agent wrote “")
+      + versionLabel(version) + t("」", "”"));
+  }
 }
 function applyInterviewDoc(doc){
   applyDocToVersion(doc, "interview");
@@ -5497,7 +5762,7 @@ function submitAnswers(answers){
 /* doc <-> JSON：导出结构化 rich text（无损），导入过同一清洗管线；
    旧版纯文本 JSON（字段是字符串）照样能导入，字符串按纯文本处理。 */
 function setResumeDoc(doc, version){
-  var v = VERSION_LABELS[version] ? version : "interview";
+  var v = (VERSION_LABELS[version] || isCustomVersionId(version)) ? version : "interview";
   if (!doc || typeof doc !== "object" || Array.isArray(doc)){
     return { ok: false, error: "doc must be an object matching resumeSchema" };
   }
@@ -5507,7 +5772,8 @@ function setResumeDoc(doc, version){
   return { ok: true, version: v, todo: todoList(clean) };
 }
 function exportJSONObj(version){
-  var v = VERSION_LABELS[version] ? version : state.settings.version;
+  var v = (VERSION_LABELS[version] || isCustomVersionId(version))
+    ? version : state.settings.version;
   var doc = state.docs[v];
   if (!doc) return null;
   return { format: "resume-tool/resume", version: 2, exportedFrom: v, doc: clone(doc) };
@@ -5581,11 +5847,11 @@ function buildOssHtml(){
   if (welcome) welcome.hidden = false;
   ["#interview-body", "#interview-actions", "#agent-instruction", "#agent-prompt",
    "#agent-status", "#interview-status", "#modal-status", "#toast", "#help-body", "#feedback-body",
-   "#photo-popover"].forEach(function(sel){
+   "#photo-popover", "#ver-menu", "#diff-banner", "#todo-pop", "#ats-checks", "#ats-text"].forEach(function(sel){
     var node = q(sel);
     if (node) node.replaceChildren();
   });
-  ["#interview-overlay", "#agent-overlay", "#modal-overlay", "#help-overlay", "#feedback-overlay", "#float-toolbar", "#photo-popover"]
+  ["#interview-overlay", "#agent-overlay", "#modal-overlay", "#help-overlay", "#feedback-overlay", "#float-toolbar", "#photo-popover", "#ats-overlay"]
     .forEach(function(sel){
       var node = q(sel);
       if (node){ node.classList.remove("show"); node.setAttribute("inert", ""); }
@@ -5605,6 +5871,10 @@ function buildOssHtml(){
   if (tourBody) tourBody.classList.remove("tour-open");
   var paste = q("#paste-text");
   if (paste) paste.textContent = "";
+  ["#jd-text", "#jd-old"].forEach(function(sel){
+    var node = q(sel);
+    if (node){ node.value = ""; node.textContent = ""; }
+  });
   var scaleEl = q("#sheet-scale"), wrapEl = q("#sheet-wrap"), sheetEl = q("#sheet");
   if (scaleEl) scaleEl.style.transform = "";
   if (wrapEl){ wrapEl.style.width = ""; wrapEl.style.height = ""; }
@@ -5631,7 +5901,8 @@ function buildOssHtml(){
     settings: clone(state.settings),
     savedAt: Date.now(),
     importedSource: null,
-    interviewSource: null
+    interviewSource: null,
+    customVersions: []
   };
   ossState.settings.version = "example";
   ossState.settings.tourSeen = false;
@@ -5716,24 +5987,24 @@ function agentPromptText(){
       "Please help me make my resume with this page:",
       "Page link: (paste the link of the page you opened here; skip this if you can already open the page)",
       "Please: 1) open the link and read the embedded spec (#agent-manifest);",
-      "2) first ask me the target role, industry, and who will read this resume;",
+      "2) first ask me the target role, industry, and who will read this resume — if I paste a JD, compare it against my resume, ask one key question at a time (max 5 rounds) to dig out quantified results;",
       "3) then interview me one question at a time — I only answer questions, do not make me fill in a form;",
       "4) when done, fill the answers back into the page to generate the resume and fit it to one page;",
       "5) finally show me only the finished resume and the remaining [待补] list.",
       "Never invent numbers, dates, or contact details; leave gaps as [待补].",
-      "If you cannot open web pages, generate an answers JSON in the format from the page spec and give it to me to import."
+      "If you cannot open web pages, give me a fill-in link (page link + #data=<base64url JSON answers>; the # fragment never reaches the server) or an answers JSON to import. Never use ?data=."
     ].join("\n");
   }
   return [
     "请帮我做简历，用这个页面：",
     "本页链接：（把你打开这个页面的链接粘贴到这里；如果你已经能打开这个页面，就不用补）",
     "请你：1）先打开链接，读页面内嵌的说明（#agent-manifest）；",
-    "2）先问我目标岗位、行业和投递对象；",
+    "2）先问我目标岗位、行业和投递对象；如果我贴了 JD，先对比 JD 和我的旧简历找差距，每次只问 1 个关键追问（最多 5 轮）挖量化成果；",
     "3）再逐题采访我，一次一题——我只回答问题，不要让我打字填表；",
     "4）问完把答案回填进页面生成简历，并适配成一页；",
     "5）最后只给我看成品和还缺的 [待补] 清单。",
     "不要编造数字、日期和联系方式，缺的就留 [待补]。",
-    "如果你打不开网页，就按页面说明里的 answers 格式生成一份 JSON 给我，我自己导入。"
+    "如果你打不开网页，就给我回填链接（本页链接 + #data=<answers JSON 的 base64url>；# 后面的内容不会发给服务器，不进服务器日志），或按页面说明的 answers 格式生成 JSON 给我导入。不要用 ?data=。"
   ].join("\n");
 }
 /* 纯聊天 Agent 兜底：answers JSON 示例格式（字段名不要改） */
@@ -5987,8 +6258,8 @@ function renderHelp(){
      ["import", t("导入简历", "Import resume")],
      ["interview", t("开始采访", "Start interview")]]);
   item(t("Agent 用不上、打不开链接怎么办？", "My agent can't open the link. Now what?"),
-    t("直接回填需要 Agent 能打开网页或执行脚本。纯聊天机器人打不开链接时走兜底：把「JSON 示例格式」发给它，让它采访完按这个格式生成 answers JSON（字段名不要改），你回到 Agent 面板点「导入 JSON」选这个文件，简历一样生成。也可以让 Agent 把答案编码成带 ?data= 的链接，你点开就是填好的简历。",
-      "Direct fill-in needs an agent that can open pages or run scripts. For a chat-only AI, use the fallback: send it the JSON example format, have it produce an answers JSON after the interview (field names unchanged), then import that file from the Agent panel. Or have it encode answers into a ?data= link — opening it shows the finished resume."),
+    t("直接回填需要 Agent 能打开网页或执行脚本。纯聊天机器人打不开链接时走兜底：把「JSON 示例格式」发给它，让它采访完按这个格式生成 answers JSON（字段名不要改），你回到 Agent 面板点「导入 JSON」选这个文件，简历一样生成。也可以让 Agent 把答案编码成带 #data= 的回填链接（# 后面的内容不发服务器、不进日志），你点开就是填好的简历。",
+      "Direct fill-in needs an agent that can open pages or run scripts. For a chat-only AI, use the fallback: send it the JSON example format, have it produce an answers JSON after the interview (field names unchanged), then import that file from the Agent panel. Or have it encode answers into a #data= fill-in link (the fragment never reaches the server) — opening it shows the finished resume."),
     [["copy-example", t("复制 JSON 示例格式", "Copy JSON example format")],
      ["agent", t("打开 Agent 面板", "Open the Agent panel")]]);
   item(t("导入失败怎么办？", "Import failed?"),
@@ -6003,13 +6274,26 @@ function renderHelp(){
     t("点姓名旁的照片位上传（只存本机，不上传），也可以把图片拖进去。照片可拖动调大小和位置：拖左上把手可挪到页面任意位置（松手停在哪就是哪，只钳制在纸面内；左/中/右对齐线仅作参考不吸附，文字自动避让；点开照片有左/中/右快捷图标），拖右下角或点开照片用滑杆调大小（60–140px），拖照片本身调取景，方形/圆形可切。投外企或 ATS 不想带照片时，点照片选「隐藏照片位」，版面会自动回收空间。",
       "Click the photo slot beside the name to upload (stored locally only), or drop an image onto it. The photo can be dragged to resize and reposition: the top-left grip moves it anywhere on the page (stays where dropped, clamped only to the paper edge; left/center/right guides are reference only and never snap, text wraps around; left/center/right shortcut icons in the popover), bottom-right corner or the slider resizes it (60–140px), dragging the photo itself frames the crop, and square/circle can be switched. For ATS submissions, hide the slot and the layout reclaims the space."));
   item(t("[待补] 是什么意思？", "What does [待补] mean?"),
-    t("橙色 [待补: …] 是缺真实数据的地方——系统不会替你编数字。点顶栏的三角待补按钮可以逐个定位，补上真实内容即可；投递前把 [待补] 全部清掉。",
+    t("橙色 [待补: …] 是缺真实数据的地方——系统不会替你编数字。直接点橙色 [待补] 标签会弹出小气泡，填数字/短句就自动拼进去，也可以生成追问上下文发给 Agent 让它问你；点顶栏的三角待补按钮可以逐个定位。投递前把 [待补] 全部清掉。",
       "Orange [待补: …] marks missing real data — nothing is invented for you. The triangle button in the top bar jumps to each one. Fill in the real content and clear all of them before submitting."));
   item(t("顶栏的条变红了是什么意思？", "What does the red bar at the top mean?"),
     t("那是占满率：黄色是内容偏少，绿色 85–90% 是目标，橙色是偏满，出现红色段就是超出一页了。点「适配一页」按钮会自动压进一页；还超就删减要点或调小字号、行高（左侧滑杆）。",
       "That's the page-fill meter: yellow = too empty, green 85–90% = target, orange = getting full, a red segment = over one page. The Fit-one-page button compresses it automatically; if still over, trim bullets or reduce size/spacing with the sidebar sliders."));
+  item(t("有目标 JD 怎么定制？", "How do I tailor to a target JD?"),
+    t("打开 Agent 面板，把 JD（和可选的旧简历）贴进 JD 输入框，点「复制 JD 专属采访指令」发给 Agent。它会自己对比差距、每次只问 1 个关键问题（最多 5 轮）挖量化成果，再回填生成。首屏引导卡第 1 条路里也有入口。",
+      "Open the Agent panel, paste the JD (and optionally your old resume) into the JD box, and copy the tailored instruction to your agent. It compares the gap itself, asks one key question at a time (max 5 rounds) for quantified results, then fills the resume back."),
+    [["agent", t("打开 Agent 面板", "Open the Agent panel")]]);
+  item(t("投不同岗位想存多份版本？", "Multiple versions for different roles?"),
+    t("点顶栏的版本按钮（图层图标）：新建、复制、重命名、删除自己的版本，投不同岗位各存一份，互不覆盖。版本只存本浏览器，换设备前下载 HTML 或导出 JSON。",
+      "Tap the versions button (layers icon) in the top bar: create, copy, rename, and delete your own versions — one per target role, never overwriting each other. Versions live in this browser only."));
+  item(t("回填链接会把简历发给服务器吗？", "Does the fill-in link send my resume to a server?"),
+    t("不会。回填链接用 #data=（URL 的 # 片段），浏览器请求页面时不会把 # 后面的内容发给服务器，服务器日志、CDN 都碰不到。旧的 ?data= 链接还能打开，但新生成的链接一律 #data= 并压缩编码。服务器只存你主动发送的下载反馈，不存简历。",
+      "No. Fill-in links use #data= (the URL fragment), which browsers never send to the server — server logs and CDNs cannot see it. Old ?data= links still open, but new links are always compressed #data=. The server only stores download feedback you choose to send, never resumes."));
+  item(t("Agent 改错了怎么办？", "What if the agent writes something wrong?"),
+    t("Agent 每次写入后，改动的行会绿底高亮、删除的行会在顶部横幅里划线列出，点「撤销这次写入」一键退回；Cmd+Z / Ctrl+Z 也可以逐步撤销。",
+      "After each agent write, changed lines highlight green and deleted lines are listed struck-through in a banner — undo that write in one click, or step back with Cmd+Z / Ctrl+Z."));
   item(t("下载选哪种？", "Which download should I pick?"),
-    t("投递选 PDF（一页 A4，所见即所得）。想离线继续编辑选 HTML。备份或换设备选 JSON。复制 Markdown 适合粘贴到其他工具里改。",
+    t("投递选 PDF（一页 A4，带矢量文本层可选中可提取，ATS 能解析；下载菜单里有「ATS 纯文本预览」可先自检联系方式识别和断行警告）。想离线继续编辑选 HTML。备份或换设备选 JSON。复制 Markdown 适合粘贴到其他工具里改。",
       "PDF for submitting (one A4 page, what you see is what you get). HTML to keep editing offline. JSON for backup or moving devices. Copy as Markdown to paste into other tools."));
   body.appendChild(dl);
 }
@@ -6036,10 +6320,11 @@ function agentInstructionText(){
     lines.push("");
     lines.push("How:");
     lines.push("1. First confirm the target: target role, industry, and who will read this resume. Everything else follows from that.");
-    lines.push("2. The question list below is only a generic skeleton (Basics / Education / Experience / Projects / Skills) — do not recite a fixed questionnaire. Tailor the interview to the target job: which metrics, tools, scope, and experiences matter; skip the rest; adjust follow-ups as answers come in. One question at a time, conversationally; voice input is fine.");
+    lines.push("2. If the owner pastes a JD (and optionally an old resume), compare them yourself, find the biggest gaps, and ask ONE key question at a time, at most 5 rounds, digging for quantified results. The Agent panel's JD box generates this instruction for the owner.");
+    lines.push("3. The question list below is only a generic skeleton (Basics / Education / Experience / Projects / Skills) — do not recite a fixed questionnaire. Tailor the interview to the target job: which metrics, tools, scope, and experiences matter; skip the rest; adjust follow-ups as answers come in. One question at a time, conversationally; voice input is fine.");
     lines.push("3. Never invent numbers, awards, dates, or contact details. Unknown or none = leave empty; the page marks [待补] placeholders, which is cleaner than estimating.");
     lines.push("4. Structure answers as answersSchema JSON. Duties/results/courses: one bullet per line. Plain text only, no HTML (HTML shows literally).");
-    lines.push("5. Submit via window.ResumeTool.submitAnswers(answers), or postMessage {type:'resume-tool:submit-answers', payload:answers}, or open this page with ?data=<base64url(UTF-8 JSON)>. Writes take effect immediately.");
+    lines.push("5. Submit via window.ResumeTool.submitAnswers(answers), or postMessage {type:'resume-tool:submit-answers', payload:answers}, or give the owner a fill-in link: page URL + #data=<base64url(UTF-8 JSON answers)> (compressed form: #data= + window.ResumeTool.encodeData(answers)). Always #data=, never ?data= — the fragment is never sent to the server, so the resume never lands in server logs. Writes take effect immediately; changed lines are highlighted and the owner can undo the write in one click.");
     lines.push("6. Then call window.ResumeTool.fitOnePage() to fill 85–90% of one page; never make the owner tune layout.");
     lines.push("7. Show the owner only two things: the finished resume and the remaining [待补] list (the todo in submitAnswers' return value).");
     lines.push("");
@@ -6060,10 +6345,11 @@ function agentInstructionText(){
   lines.push("");
   lines.push("怎么做：");
   lines.push("1. 先向 owner 确认目标：目标岗位、行业、投递对象（投给谁看）。后面问什么全由目标决定。");
-  lines.push("2. 下面的问题清单只是通用骨架（基本信息 / Education / Experience / Projects / Skills），不要照搬固定题库逐题念。按具体工作定制访谈：该问什么指标、什么工具、什么经历由目标决定，不相关的跳过，访谈中可随时调整追问。一次问一题或一小节，像聊天一样；可以让他语音输入转文字。");
+  lines.push("2. 如果 owner 贴了 JD（和可选的旧简历），你自己对比找差距，每次只问 1 个关键追问、最多 5 轮，挖量化成果。Agent 面板里的 JD 输入框可以生成这段专属指令。");
+  lines.push("3. 下面的问题清单只是通用骨架（基本信息 / Education / Experience / Projects / Skills），不要照搬固定题库逐题念。按具体工作定制访谈：该问什么指标、什么工具、什么经历由目标决定，不相关的跳过，访谈中可随时调整追问。一次问一题或一小节，像聊天一样；可以让他语音输入转文字。");
   lines.push("3. 绝不编造数字、奖项、日期、联系方式。owner 不知道或没有的，字段留空——页面会自动标 [待补]，比估一个数字干净。");
   lines.push("4. 把答案整理成 answersSchema 的 JSON。duties/results/courses 一行一条；全部纯文本，不要 HTML（HTML 只会字面显示）。");
-  lines.push("5. 回填（任选其一）：在页面控制台调用 window.ResumeTool.submitAnswers(answers)；或向页面 postMessage {type:'resume-tool:submit-answers', payload:answers} 并等 resume-tool:result 回执；或打开本页 URL 加 ?data=<base64url(UTF-8 JSON)>。写入直接生效。");
+  lines.push("5. 回填（任选其一）：在页面控制台调用 window.ResumeTool.submitAnswers(answers)；或向页面 postMessage {type:'resume-tool:submit-answers', payload:answers} 并等 resume-tool:result 回执；或给 owner 回填链接：本页 URL 加 #data=<base64url(UTF-8 JSON answers)>（压缩版：#data= 加 window.ResumeTool.encodeData(answers) 的结果）。必须用 #data=、不要用 ?data=——# 后面的内容不会发给服务器，简历不进服务器日志。写入直接生效，改动行会高亮，owner 可一键撤销这次写入。");
   lines.push("6. 生成后调用 window.ResumeTool.fitOnePage() 把版面适配到一页（占满 85–90%），不要让 owner 自己调版式。");
   lines.push("7. 最后只给 owner 看两样：成品简历 + 还剩的 [待补] 清单（submitAnswers 返回值的 todo）。");
   lines.push("");
@@ -6342,13 +6628,18 @@ function closeInterview(){
 
 /* ---------------- Agent API: window.ResumeTool + postMessage + URL ---------------- */
 function listVersions(){
-  return Object.keys(VERSION_LABELS).map(function(id){
+  var list = Object.keys(VERSION_LABELS).map(function(id){
     return {
       id: id, label: versionLabel(id),
       available: !!state.docs[id],
       current: state.settings.version === id
     };
   });
+  customVersions().forEach(function(v){
+    list.push({ id: v.id, label: v.name, available: !!state.docs[v.id],
+      current: state.settings.version === v.id, custom: true });
+  });
+  return list;
 }
 var ResumeTool = {
   getManifest: function(){ return clone(AGENT_MANIFEST); },
@@ -6364,13 +6655,14 @@ var ResumeTool = {
   },
   submitAnswers: submitAnswers,
   getResume: function(version){
-    var v = VERSION_LABELS[version] ? version : state.settings.version;
+    var v = (VERSION_LABELS[version] || isCustomVersionId(version))
+      ? version : state.settings.version;
     return state.docs[v] ? clone(state.docs[v]) : null;
   },
   setResume: setResumeDoc,
   listVersions: listVersions,
   switchVersion: function(version){
-    if (!VERSION_LABELS[version] || !state.docs[version]){
+    if ((!VERSION_LABELS[version] && !isCustomVersionId(version)) || !state.docs[version]){
       return { ok: false, error: "version not available: " + version };
     }
     switchVersion(version);
@@ -6378,7 +6670,17 @@ var ResumeTool = {
   },
   fitOnePage: function(){ fitOnePage(); return { ok: true }; },
   exportJSON: exportJSONObj,
-  importJSON: importJSONData
+  importJSON: importJSONData,
+  /* #data= 回填链接编解码：fragment 不发服务器，简历不进服务器日志 */
+  encodeData: function(data){ return encodeDataPayload(data); },
+  decodeData: function(text){ return decodeDataPayload(text); },
+  makeDataLink: function(data){ return makeDataFragment(data); },
+  atsPreview: function(){ return atsAnalysis(curDoc()); },
+  createVersion: function(name){
+    var id = createVersion(name ? String(name).slice(0, 24) : null);
+    return id ? { ok: true, version: id, label: versionLabel(id) }
+              : { ok: false, error: "version limit reached" };
+  }
 };
 if (typeof window !== "undefined"){
   window.ResumeTool = ResumeTool;
@@ -6403,11 +6705,26 @@ if (typeof window !== "undefined"){
       else if (action === "get-questions") result = ResumeTool.getInterviewQuestions();
       else if (action === "get-schema") result = ResumeTool.getSchema();
       else if (action === "get-manifest") result = ResumeTool.getManifest();
-      else if (action === "list-versions") result = listVersions();
+      else if (action === "list-versions"){
+        result = listVersions();
+        if (!sameOrigin){
+          /* 自有版本名可能含目标公司/岗位，跨源只给内置版与数量 */
+          result = result.filter(function(v){ return !v.custom; });
+        }
+      }
       else if (action === "fit-one-page") result = ResumeTool.fitOnePage();
       else if (action === "get-resume") result = ResumeTool.getResume(d.payload && d.payload.version);
       else if (action === "set-resume") result = setResumeDoc(d.payload && d.payload.doc, d.payload && d.payload.version);
       else if (action === "export-json") result = exportJSONObj(d.payload && d.payload.version);
+      else if (action === "encode-data"){
+        /* 只编码发送方自己提供的数据；空 payload 绝不默认编码已存简历，
+           否则跨源嵌入页能把整份简历读走（绕过 get-resume 的同源限制） */
+        if (!d.payload || typeof d.payload !== "object"){
+          ok = false; error = "encode-data requires a payload object to encode";
+        } else {
+          result = { fragment: "#data=" + encodeDataPayload(d.payload) };
+        }
+      }
       else { ok = false; error = "unknown action: " + action; }
       if (result && typeof result === "object" && result.ok === false){
         ok = false; error = result.error || "failed";
@@ -6439,30 +6756,1150 @@ function decodeBase64UrlJson(text){
 }
 function handleUrlParams(){
   var params;
-  try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
-  var data = params.get("data");
+  try { params = new URLSearchParams(window.location.search); } catch (e) { params = new URLSearchParams(); }
+  /* #data= 优先：fragment 不随请求发给服务器，服务器日志碰不到简历；
+     旧 ?data= 兼容读取（已发出的链接还能用），新链接一律 #data=。 */
+  var hashData = null;
+  var hash = window.location.hash || "";
+  var m = hash.match(/[#&]data=([^&]+)/);
+  if (m) hashData = m[1];
+  var data = hashData || params.get("data");
   if (data){
     try {
-      var parsed = decodeBase64UrlJson(data);
+      var parsed = decodeDataPayload(data);
       var r = importJSONData(parsed);
-      if (!r.ok) showToast(t("URL 预填失败：", "URL prefill failed: ") + (r.error || t("无法识别的数据", "Unrecognized data")));
-      else showToast(t("已按 URL 数据生成简历", "Resume generated from URL data"));
+      if (!r.ok) showToast(t("链接预填失败：", "Link prefill failed: ") + (r.error || t("无法识别的数据", "Unrecognized data")));
+      else showToast(t("已按链接数据生成简历（改动行已高亮，可一键撤销）",
+        "Resume generated from link data (changes highlighted, undo available)"));
     } catch (e) {
-      showToast(t("URL 预填失败：data 不是合法的 base64url JSON", "URL prefill failed: data is not valid base64url JSON"));
+      showToast(t("链接预填失败：data 不是合法的编码 JSON", "Link prefill failed: data is not valid encoded JSON"));
     }
     /* 用完即从地址栏抹掉，避免个人数据留在历史记录里 */
     try {
       params.delete("data");
       var qs = params.toString();
-      window.history.replaceState(null, "", qs ? "?" + qs : ".");
+      window.history.replaceState(null, "", (qs ? "?" + qs : "."));
     } catch (e) {}
   }
   if (params.get("agent") === "1") openAgent();
 }
 
-/* ---------------- download PDF (canvas raster, WYSIWYG) ----------------
-   按当前版式在 canvas 上逐行排版绘制（测量换行、直分割线），栅格化后
-   以 JPEG 嵌入一页 A4 PDF。中文、所选字体、[待补] 高亮都与预览一致。 */
+/* ---------------- #data= fragment codec (privacy) ----------------
+   回填数据只走 URL fragment（#data=）：fragment 不会随 HTTP 请求发给
+   服务器，服务器日志、CDN、代理都碰不到简历内容。旧 ?data= 仍可读
+   （兼容已发出的链接），但新生成的链接一律 #data=。
+   编码：JSON -> UTF-8 -> LZ77 压缩 -> base64url，前缀 z1.；
+   解码同时接受无前缀的 base64url(JSON)（纯聊天 Agent 手工拼链接用）。 */
+function bytesToBase64Url(bytes){
+  var bin = "";
+  for (var i = 0; i < bytes.length; i += 0x8000){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function base64UrlToBytes(text){
+  var b64 = String(text).replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  var bin = atob(b64);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+/* LZ77：tag 0 = 字面量串（1 字节长度-1 + 原始字节）；
+   tag 1 = 回溯匹配（2 字节偏移-1 大端 + 1 字节长度-3，长度 3..258） */
+function lzCompress(bytes){
+  var out = [];
+  var table = {};
+  function keyAt(i){
+    return (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+  }
+  function remember(i){
+    if (i + 2 >= bytes.length) return;
+    var k = keyAt(i);
+    var arr = table[k] || (table[k] = []);
+    arr.push(i);
+    if (arr.length > 8) arr.shift();
+  }
+  var litStart = 0;
+  function flushLiterals(end){
+    while (litStart < end){
+      var n = Math.min(256, end - litStart);
+      out.push(0, n - 1);
+      for (var j = 0; j < n; j++) out.push(bytes[litStart + j]);
+      litStart += n;
+    }
+  }
+  var i = 0;
+  while (i < bytes.length){
+    var bestLen = 0, bestOff = 0;
+    if (i + 2 < bytes.length){
+      var cands = table[keyAt(i)] || [];
+      for (var c = cands.length - 1; c >= 0; c--){
+        var pos = cands[c], off = i - pos;
+        if (off <= 0 || off > 32768) continue;
+        var len = 0, maxLen = Math.min(258, bytes.length - i);
+        while (len < maxLen && bytes[pos + len] === bytes[i + len]) len++;
+        if (len > bestLen){ bestLen = len; bestOff = off; if (len >= 258) break; }
+      }
+    }
+    if (bestLen >= 4){
+      flushLiterals(i);
+      out.push(1, ((bestOff - 1) >> 8) & 255, (bestOff - 1) & 255, bestLen - 3);
+      for (var k = 0; k < bestLen; k++) remember(i + k);
+      i += bestLen;
+      litStart = i;
+    } else {
+      remember(i);
+      i++;
+    }
+  }
+  flushLiterals(bytes.length);
+  return new Uint8Array(out);
+}
+function lzDecompress(bytes){
+  var out = [];
+  var i = 0;
+  while (i < bytes.length){
+    var tag = bytes[i++];
+    if (tag === 0){
+      if (i >= bytes.length) throw new Error("bad literal");
+      var n = bytes[i++] + 1;
+      if (i + n > bytes.length) throw new Error("bad literal length");
+      for (var j = 0; j < n; j++) out.push(bytes[i++]);
+    } else if (tag === 1){
+      if (i + 2 >= bytes.length) throw new Error("bad match");
+      var off = ((bytes[i] << 8) | bytes[i + 1]) + 1;
+      var len = bytes[i + 2] + 3;
+      i += 3;
+      if (off > out.length) throw new Error("bad match offset");
+      var start = out.length - off;
+      for (var k = 0; k < len; k++) out.push(out[start + k]);
+    } else {
+      throw new Error("bad tag");
+    }
+    if (out.length > 4000000) throw new Error("too large");
+  }
+  return new Uint8Array(out);
+}
+function encodeDataPayload(data){
+  var json = JSON.stringify(data);
+  var bytes = new TextEncoder().encode(json);
+  return "z1." + bytesToBase64Url(lzCompress(bytes));
+}
+function decodeDataPayload(text){
+  var s = String(text || "").trim();
+  if (s.indexOf("%") >= 0){
+    try { s = decodeURIComponent(s); } catch (e) {}
+  }
+  if (s.indexOf("z1.") === 0){
+    var bytes = lzDecompress(base64UrlToBytes(s.slice(3)));
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  }
+  return decodeBase64UrlJson(s);
+}
+function makeDataFragment(data){
+  return "#data=" + encodeDataPayload(data == null ? exportJSONObj() : data);
+}
+
+/* ---------------- multi-version (custom versions) ----------------
+   内置四版之外，用户可存多份自己的版本（投不同岗位各一份），
+   存在 state.docs["v:<id>"] + state.customVersions[{id,name}]，
+   随 localStorage / 下载 HTML 一起保存，互不覆盖。 */
+function isCustomVersionId(id){
+  return typeof id === "string" && /^v:[a-z0-9]{4,24}$/.test(id);
+}
+function customVersions(){
+  if (!Array.isArray(state.customVersions)) state.customVersions = [];
+  return state.customVersions;
+}
+function customVersionName(id){
+  var list = customVersions();
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+  return null;
+}
+function newVersionId(){
+  var id;
+  do {
+    id = "v:" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  } while (state.docs[id]);
+  return id;
+}
+function defaultVersionName(){
+  var n = customVersions().length + 1;
+  var names = {};
+  customVersions().forEach(function(v){ names[v.name] = 1; });
+  var base = t("我的版本 ", "My version ");
+  while (names[base + n]) n++;
+  return base + n;
+}
+function createVersion(name, doc){
+  if (customVersions().length >= 12){
+    showToast(t("最多存 12 个自有版本，先删一个再建", "Up to 12 custom versions — delete one first"));
+    return null;
+  }
+  commitHistory();
+  var id = newVersionId();
+  state.docs[id] = clone(doc || curDoc());
+  customVersions().push({ id: id,
+    name: String(name || defaultVersionName()).slice(0, 24),
+    createdAt: Date.now() });
+  state.settings.version = id;
+  confirmReset = false;
+  todoIndex = -1;
+  renderSheet();
+  commitHistory();
+  persist();
+  return id;
+}
+function copyVersion(id){
+  var src = state.docs[id];
+  if (!src) return null;
+  var name = (customVersionName(id) || versionLabel(id)) + t(" 副本", " copy");
+  return createVersion(name.slice(0, 24), src);
+}
+function renameVersion(id, name){
+  name = String(name || "").trim().slice(0, 24);
+  if (!name || !customVersionName(id)) return false;
+  commitHistory();
+  customVersions().forEach(function(v){ if (v.id === id) v.name = name; });
+  renderSheet();
+  commitHistory();
+  persist();
+  return true;
+}
+function deleteVersion(id){
+  if (!customVersionName(id)) return false;
+  commitHistory();
+  state.customVersions = customVersions().filter(function(v){ return v.id !== id; });
+  delete state.docs[id];
+  if (state.settings.version === id){
+    state.settings.version = state.docs.interview ? "interview" : "example";
+  }
+  confirmReset = false;
+  todoIndex = -1;
+  renderSheet();
+  commitHistory();
+  persist();
+  return true;
+}
+var verMenuState = { renaming: null, confirmDelete: null };
+function syncVersionButton(){
+  var btn = el("btn-versions");
+  if (!btn) return;
+  var label = el("ver-cur-label");
+  if (label) label.textContent = versionLabel(state.settings.version);
+  btn.setAttribute("data-tip", t("版本：", "Version: ") + versionLabel(state.settings.version));
+  btn.setAttribute("aria-label", t("版本管理，当前 ", "Versions, current ") + versionLabel(state.settings.version));
+}
+function closeVersionMenu(){
+  var menu = el("ver-menu");
+  if (!menu) return;
+  menu.classList.remove("show");
+  menu.inert = true;
+  verMenuState.renaming = null;
+  verMenuState.confirmDelete = null;
+  var btn = el("btn-versions");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+function renderVersionMenu(){
+  var menu = el("ver-menu");
+  if (!menu) return;
+  menu.replaceChildren();
+  var h = document.createElement("h3");
+  h.textContent = t("简历版本（投不同岗位各存一份）", "Resume versions (one per target role)");
+  menu.appendChild(h);
+  var cur = state.settings.version;
+  function row(id, name, tag, isCustom){
+    var r = document.createElement("div");
+    r.className = "ver-row" + (id === cur ? " current" : "");
+    if (verMenuState.renaming === id){
+      var input = document.createElement("input");
+      input.className = "ver-rename";
+      input.value = name;
+      input.maxLength = 24;
+      input.setAttribute("aria-label", t("新版本名", "New version name"));
+      r.appendChild(input);
+      var save = document.createElement("button");
+      save.type = "button"; save.className = "ver-act"; save.textContent = t("保存", "Save");
+      save.addEventListener("click", function(){
+        renameVersion(id, input.value);
+        verMenuState.renaming = null;
+        renderVersionMenu();
+      });
+      input.addEventListener("keydown", function(ev){
+        if (ev.key === "Enter") save.click();
+        if (ev.key === "Escape"){ verMenuState.renaming = null; renderVersionMenu(); }
+      });
+      r.appendChild(save);
+      menu.appendChild(r);
+      setTimeout(function(){ input.focus(); input.select(); }, 30);
+      return;
+    }
+    var nameBtn = document.createElement("button");
+    nameBtn.type = "button";
+    nameBtn.className = "ver-name";
+    nameBtn.textContent = name;
+    if (tag){
+      var tagEl = document.createElement("span");
+      tagEl.className = "ver-tag";
+      tagEl.textContent = tag;
+      nameBtn.appendChild(tagEl);
+    }
+    nameBtn.addEventListener("click", function(){
+      closeVersionMenu();
+      if (id !== state.settings.version) switchVersion(id);
+    });
+    r.appendChild(nameBtn);
+    function act(label, fn, cls){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ver-act" + (cls ? " " + cls : "");
+      b.textContent = label;
+      b.addEventListener("click", fn);
+      r.appendChild(b);
+      return b;
+    }
+    act(t("复制", "Copy"), function(){
+      if (copyVersion(id)){ closeVersionMenu();
+        showToast(t("已复制为新版本：", "Copied as new version: ") + versionLabel(state.settings.version)); }
+    });
+    if (isCustom){
+      act(t("重命名", "Rename"), function(){
+        verMenuState.renaming = id;
+        verMenuState.confirmDelete = null;
+        renderVersionMenu();
+      });
+      if (verMenuState.confirmDelete === id){
+        act(t("确认删除", "Confirm delete"), function(){
+          deleteVersion(id);
+          verMenuState.confirmDelete = null;
+          renderVersionMenu();
+          showToast(t("版本已删除（Cmd+Z 可撤销）", "Version deleted (Cmd+Z to undo)"));
+        }, "danger");
+      } else {
+        act(t("删除", "Delete"), function(){
+          verMenuState.confirmDelete = id;
+          renderVersionMenu();
+        });
+      }
+    }
+    menu.appendChild(r);
+  }
+  VERSION_IDS.forEach(function(id){
+    if (state.docs[id]) row(id, versionLabel(id), id === cur ? t("当前", "current") : "", false);
+  });
+  customVersions().forEach(function(v){
+    if (state.docs[v.id]) row(v.id, v.name, v.id === cur ? t("当前", "current") : "", true);
+  });
+  var foot = document.createElement("div");
+  foot.className = "ver-foot";
+  var b1 = document.createElement("button");
+  b1.type = "button"; b1.className = "btn primary";
+  b1.textContent = t("+ 新建（复制当前）", "+ New (copy current)");
+  b1.addEventListener("click", function(){
+    if (createVersion()){ closeVersionMenu();
+      showToast(t("已新建版本，点「重命名」改成岗位名", "New version created — rename it after the role")); }
+  });
+  var b2 = document.createElement("button");
+  b2.type = "button"; b2.className = "btn";
+  b2.textContent = t("+ 空白新版本", "+ Blank version");
+  b2.addEventListener("click", function(){
+    if (createVersion(null, blankDoc())) closeVersionMenu();
+  });
+  foot.appendChild(b1);
+  foot.appendChild(b2);
+  menu.appendChild(foot);
+  var note = document.createElement("p");
+  note.className = "ver-note";
+  note.textContent = t("版本只存本浏览器；换设备前下载 HTML 或导出 JSON。",
+    "Versions live in this browser only; download HTML or export JSON before switching devices.");
+  menu.appendChild(note);
+}
+function toggleVersionMenu(){
+  var menu = el("ver-menu");
+  if (!menu) return;
+  if (menu.classList.contains("show")){ closeVersionMenu(); return; }
+  closeDlMenu();
+  renderVersionMenu();
+  menu.inert = false;
+  menu.classList.add("show");
+  el("btn-versions").setAttribute("aria-expanded", "true");
+}
+
+/* ---------------- Agent write diff + one-click undo ---------------- */
+function docLineMap(doc){
+  var lines = [];
+  if (!doc) return lines;
+  function push(path, value){
+    lines.push({ path: path, text: plainText(value).trim() });
+  }
+  push("name", doc.name);
+  push("meta", doc.meta);
+  summaryLinesOf(doc).forEach(function(l, i){ push("summary." + i, l); });
+  (doc.sections || []).forEach(function(sec, si){
+    push("sections." + si + ".title", sec.title);
+    (sec.entries || []).forEach(function(ent, ei){
+      var base = "sections." + si + ".entries." + ei;
+      push(base + ".title", ent.title);
+      push(base + ".date", ent.date);
+      push(base + ".sub", ent.sub);
+      (ent.bullets || []).forEach(function(b, bi){ push(base + ".bullets." + bi, b); });
+    });
+  });
+  return lines;
+}
+var diffState = { historyIndex: -1, timer: null, firstPath: null };
+function hideWriteDiff(){
+  var banner = el("diff-banner");
+  if (banner){ banner.classList.remove("show"); banner.inert = true; }
+  if (diffState.timer){ clearTimeout(diffState.timer); diffState.timer = null; }
+}
+function showWriteDiff(prevDoc, newDoc, label){
+  var banner = el("diff-banner");
+  if (!banner || !newDoc) return;
+  var oldMap = {};
+  docLineMap(prevDoc).forEach(function(l){ oldMap[l.path] = l.text; });
+  var newLines = docLineMap(newDoc);
+  var newMap = {};
+  var changed = [];
+  newLines.forEach(function(l){
+    newMap[l.path] = l.text;
+    if (l.text && oldMap[l.path] !== l.text) changed.push(l);
+  });
+  var deleted = [];
+  Object.keys(oldMap).forEach(function(path){
+    if (oldMap[path] && !newMap[path]) deleted.push(oldMap[path]);
+  });
+  if (!changed.length && !deleted.length){ hideWriteDiff(); return; }
+  diffState.historyIndex = historyIndex;
+  diffState.firstPath = changed.length ? changed[0].path : null;
+  /* 改动行绿底高亮，9 秒后淡出 */
+  var content = el("content");
+  if (content){
+    changed.forEach(function(l){
+      var node = content.querySelector('[data-path="' + l.path + '"]');
+      if (node) node.classList.add("diff-new");
+    });
+    setTimeout(function(){
+      content.querySelectorAll(".diff-new").forEach(function(n){ n.classList.remove("diff-new"); });
+    }, 9000);
+  }
+  banner.replaceChildren();
+  var head = document.createElement("div");
+  head.className = "diff-head";
+  var dot = document.createElement("span");
+  dot.className = "diff-dot";
+  head.appendChild(dot);
+  var title = document.createElement("span");
+  title.textContent = (label || t("Agent 已写入", "Agent wrote changes"))
+    + t(" · 改动 ", " · ") + changed.length + t(" 行", " lines changed")
+    + (deleted.length ? t(" · 删除 ", " · ") + deleted.length + t(" 行", " deleted") : "");
+  head.appendChild(title);
+  banner.appendChild(head);
+  var sub = document.createElement("div");
+  sub.className = "diff-sub";
+  sub.textContent = t("绿色底纹是刚改动的行；写错了可以一键撤销这次写入（Cmd+Z 也可以）。",
+    "Green lines are what just changed. Undo this write in one click (or Cmd+Z).");
+  banner.appendChild(sub);
+  if (deleted.length){
+    var ul = document.createElement("ul");
+    ul.className = "diff-del";
+    deleted.slice(0, 5).forEach(function(text){
+      var li = document.createElement("li");
+      li.textContent = text;
+      ul.appendChild(li);
+    });
+    if (deleted.length > 5){
+      var more = document.createElement("li");
+      more.textContent = t("…等共 ", "… ") + deleted.length + t(" 行", " lines total");
+      ul.appendChild(more);
+    }
+    banner.appendChild(ul);
+  }
+  var actions = document.createElement("div");
+  actions.className = "diff-actions";
+  function mkBtn(text, cls, fn){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn" + (cls ? " " + cls : "");
+    b.textContent = text;
+    b.addEventListener("click", fn);
+    actions.appendChild(b);
+    return b;
+  }
+  mkBtn(t("撤销这次写入", "Undo this write"), "primary", function(){
+    var snapJson = historyIndex >= 0 && historyStack[historyIndex]
+      ? JSON.stringify(historyStack[historyIndex]) : "";
+    if (historyIndex !== diffState.historyIndex
+        || JSON.stringify(snapshot()) !== snapJson){
+      showToast(t("写入后已有后续编辑，请用 Cmd+Z 逐步撤销",
+        "There are newer edits — undo step by step with Cmd+Z"));
+      return;
+    }
+    hideWriteDiff();
+    undo();
+    showToast(t("已撤销这次写入", "Write undone"));
+  });
+  if (diffState.firstPath){
+    mkBtn(t("查看改动", "View changes"), "", function(){
+      var node = el("content").querySelector('[data-path="' + diffState.firstPath + '"]');
+      if (node) node.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  }
+  mkBtn(t("关闭", "Close"), "", hideWriteDiff);
+  banner.appendChild(actions);
+  banner.inert = false;
+  banner.classList.add("show");
+  if (diffState.timer) clearTimeout(diffState.timer);
+  diffState.timer = setTimeout(hideWriteDiff, 45000);
+}
+
+/* ---------------- ATS plain-text preview ----------------
+   模拟招聘系统（ATS）从矢量 PDF 提取纯文本的顺序与识别结果：
+   联系方式能不能识别、板块标题认不认、断行/过长/待补警告。 */
+function atsAnalysis(doc){
+  var lines = [];
+  var name = plainText(doc.name).trim();
+  var meta = plainText(doc.meta).trim();
+  if (name) lines.push(name);
+  if (meta) lines.push(meta);
+  summaryLinesOf(doc).forEach(function(l){
+    var s = plainText(l).trim();
+    if (s) lines.push(s);
+  });
+  var sectionTitles = [];
+  var entriesNoDate = 0, longBullets = 0, bulletsNoNumber = 0, bulletCount = 0;
+  (doc.sections || []).forEach(function(sec){
+    var title = plainText(sec.title).trim();
+    if (title){ lines.push("", title); sectionTitles.push(title); }
+    (sec.entries || []).forEach(function(ent){
+      var tTitle = plainText(ent.title).trim();
+      var tDate = plainText(ent.date).trim();
+      if (tTitle || tDate){
+        lines.push([tTitle, tDate].filter(Boolean).join(" | "));
+        if (tTitle && !tDate) entriesNoDate++;
+      }
+      var sub = plainText(ent.sub).trim();
+      if (sub) lines.push(sub);
+      (ent.bullets || []).forEach(function(b){
+        var s = plainText(b).trim();
+        if (!s) return;
+        bulletCount++;
+        lines.push("- " + s);
+        if (s.length > 220) longBullets++;
+        if (!/\d/.test(s)) bulletsNoNumber++;
+      });
+    });
+  });
+  var text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  var checks = [];
+  function check(level, label, detail){
+    checks.push({ level: level, label: label, detail: detail || "" });
+  }
+  var headText = [name, meta].concat(summaryLinesOf(doc).map(function(l){
+    return plainText(l);
+  })).join(" ");
+  var email = headText.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  check(email ? "ok" : "bad",
+    email ? t("邮箱可识别：", "Email detected: ") + email[0]
+          : t("没识别到邮箱", "No email detected"),
+    email ? "" : t("把邮箱写进姓名下方的联系方式行，ATS 才能自动填联系人。",
+      "Put your email in the contact line under your name."));
+  var phoneMatch = headText.match(/\+?\d[\d\s().-]{6,}\d/g) || [];
+  var phone = phoneMatch.filter(function(p){
+    return p.replace(/\D/g, "").length >= 7;
+  })[0];
+  check(phone ? "ok" : "warn",
+    phone ? t("电话可识别：", "Phone detected: ") + phone.trim()
+          : t("没识别到电话号码", "No phone number detected"),
+    phone ? "" : t("联系方式行里加一个完整号码（可带 +86）。",
+      "Add a full phone number to the contact line."));
+  check(name ? "ok" : "bad",
+    name ? t("姓名在第一行，提取顺序正确", "Name is on the first line, extraction order is right")
+         : t("姓名为空", "Name is empty"));
+  var known = /education|experience|employment|work|project|skill|language|research|award|certificat|教育|经历|工作|实习|项目|技能|语言|研究|获奖|证书/i;
+  var knownCount = sectionTitles.filter(function(s){ return known.test(s); }).length;
+  check(sectionTitles.length && knownCount === sectionTitles.length ? "ok"
+        : knownCount ? "warn" : "bad",
+    t("板块标题 ", "Section titles: ") + knownCount + "/" + sectionTitles.length
+      + t(" 个是 ATS 常见词", " use standard ATS keywords"),
+    knownCount < sectionTitles.length
+      ? t("自定义标题（如「我的故事」）ATS 可能分错类，重要板块建议用 EDUCATION / EXPERIENCE / PROJECTS / SKILLS。",
+          "Custom titles may be misclassified; use EDUCATION / EXPERIENCE / PROJECTS / SKILLS for key sections.")
+      : "");
+  var todos = countTodo(doc);
+  check(todos ? "bad" : "ok",
+    todos ? t("还有 ", "") + todos + t(" 处 [待补] 没填，投递前必须清掉",
+            " placeholders left — clear them before submitting")
+          : t("没有 [待补]，内容完整", "No placeholders left"));
+  if (entriesNoDate){
+    check("warn", entriesNoDate + t(" 条经历没有日期", " entries have no date"),
+      t("ATS 按日期排经历顺序，缺日期容易被判为信息不全。",
+        "ATS sorts experience by date; missing dates look incomplete."));
+  }
+  if (longBullets){
+    check("warn", longBullets + t(" 条要点超过 220 字", " bullets exceed 220 characters"),
+      t("太长的要点提取时会断成多行、关键词被稀释，拆成两条更稳。",
+        "Very long bullets wrap and dilute keywords; split them."));
+  }
+  if (bulletCount && bulletsNoNumber === bulletCount){
+    check("warn", t("要点里一个数字都没有", "No numbers in any bullet"),
+      t("量化结果（规模、比例、时长）是 ATS 关键词匹配和人工筛选的共同加分项，缺的标 [待补] 去问真实数据，不要编。",
+        "Quantified results help both keyword matching and human screening. Mark gaps [待补] and get real numbers — never invent."));
+  }
+  var photo = photoOf(doc);
+  if (!photo.hidden && photo.src){
+    check("warn", t("带照片：ATS 会忽略图片", "Photo present: ATS ignores images"),
+      t("照片里的文字提取不到，重要信息别只放在照片上；部分地区投递建议无照片版。",
+        "Text inside the photo is invisible to ATS; some regions prefer no photo."));
+  }
+  if (/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(text)){
+    check("warn", t("正文里有 emoji / 特殊符号", "Emoji or special symbols in the text"),
+      t("部分 ATS 会把符号提取成乱码，投递版建议去掉。",
+        "Some ATS systems garble symbols; remove them for submission."));
+  }
+  var fill = 0;
+  try { fill = measure(); } catch (e) {}
+  if (fill > 100){
+    check("warn", t("占满率 ", "Page fill ") + fill + t("%，超出一页", "%, over one page"),
+      t("PDF 会整体缩小塞进一页，字号变小；先点「适配一页」收紧。",
+        "The PDF shrinks everything to fit; use Fit-one-page first."));
+  }
+  return { text: text, checks: checks };
+}
+function openAtsPreview(){
+  closeDlMenu();
+  var result = atsAnalysis(curDoc());
+  el("ats-title").textContent = t("ATS 纯文本预览", "ATS plain-text preview");
+  el("ats-sub").textContent = t(
+    "这是招聘系统从 PDF 里提取纯文本时大致看到的样子：顺序、联系方式识别和断行警告都在这里。PDF 带矢量文本层（可选中、可提取），招聘系统读的就是这一层。",
+    "Roughly what an ATS extracts from the PDF: order, contact detection, and wrap warnings. The PDF is vector text (selectable, extractable), not a screenshot.");
+  var list = el("ats-checks");
+  list.replaceChildren();
+  result.checks.forEach(function(c){
+    var li = document.createElement("li");
+    var ico = document.createElement("span");
+    ico.className = "ats-ico " + c.level;
+    ico.textContent = c.level === "ok" ? "✓" : c.level === "warn" ? "!" : "×";
+    li.appendChild(ico);
+    var body = document.createElement("span");
+    body.textContent = c.label + (c.detail ? " — " + c.detail : "");
+    li.appendChild(body);
+    list.appendChild(li);
+  });
+  el("ats-text").textContent = result.text;
+  el("ats-copy").textContent = t("复制纯文本", "Copy plain text");
+  el("ats-close").textContent = t("关闭", "Close");
+  el("ats-overlay").inert = false;
+  el("ats-overlay").classList.add("show");
+}
+function closeAtsPreview(){
+  var ov = el("ats-overlay");
+  if (!ov) return;
+  ov.classList.remove("show");
+  ov.inert = true;
+}
+
+/* ---------------- JD-targeted agent instruction ---------------- */
+function jdInstructionText(jd, oldResume){
+  jd = String(jd || "").trim();
+  oldResume = String(oldResume || "").trim();
+  if (isEn()){
+    var linesEn = [
+      "Help me tailor my resume to this job description, using this resume page.",
+      "Page link: (paste the link of the page you opened here)",
+      "",
+      "[Target JD]",
+      jd,
+      "",
+      "[My current resume]",
+      oldResume || "(not provided — interview me from scratch)",
+      "",
+      "Do this:",
+      "1. Compare the JD against my resume yourself: which required skills, tools, and quantified results are missing or weak. Do not dump a long analysis on me.",
+      "2. Ask me ONE key question at a time, at most 5 rounds, targeting the biggest gaps — dig for real numbers (scale, %, time saved, team size). I only answer questions.",
+      "3. Never invent numbers, dates, or contact details. Unknown = leave empty; the page marks [待补].",
+      "4. Then write it back, one of: (a) if you can run JS on the page, call window.ResumeTool.submitAnswers(answers) then window.ResumeTool.fitOnePage();",
+      "   (b) give me a fill-in link: the page link plus a #data= fragment — #data=<base64url of UTF-8 JSON answers>, or compressed via window.ResumeTool.encodeData(answers) if you can run it. Always #data=, never ?data=: the fragment is never sent to the server, so my resume never lands in server logs;",
+      "   (c) or output the answers JSON in a code block for me to import.",
+      "5. Show me only the finished resume and the remaining [待补] list.",
+      "",
+      "Answers JSON shape (field names unchanged, plain text, one bullet per line):",
+      "{basics:{name,chineseName,targetRole,targetIndustry,audience,city,phone,email,link,summary},education:[{school,degree,minor,period,courses,grades}],experience:[{organization,role,period,duties,results}],projects:[{name,role,period,duties,results}],skills:{core,tools,languages}}",
+      "Full spec is embedded in the page at #agent-manifest."
+    ];
+    return linesEn.join("\n");
+  }
+  var lines = [
+    "请帮我按这个 JD 定制简历，用这个简历页面。",
+    "本页链接：（把你打开这个页面的链接粘贴到这里）",
+    "",
+    "【目标 JD】",
+    jd,
+    "",
+    "【我的旧简历】",
+    oldResume || "（未提供——请从零采访我）",
+    "",
+    "请你这样做：",
+    "1. 你自己对比 JD 和旧简历：JD 要求的技能、工具、量化成果里，哪些缺失或写得弱。不要把长篇分析发给我。",
+    "2. 针对最大的差距，每次只问我 1 个关键追问，最多 5 轮，挖真实数字（规模、比例、节省时长、团队人数）。我只回答问题。",
+    "3. 绝不编造数字、日期、联系方式。不知道的留空，页面会标 [待补]。",
+    "4. 问完回填，三选一：(a) 能在页面执行 JS 就调用 window.ResumeTool.submitAnswers(answers)，再调用 window.ResumeTool.fitOnePage()；",
+    "   (b) 给我回填链接：本页链接后面加 #data= 片段——#data=<answers JSON 的 UTF-8 base64url>，能跑 JS 的话可用 window.ResumeTool.encodeData(answers) 压缩。必须用 #data=，不要用 ?data=：# 后面的内容不会发给服务器，我的简历不会进服务器日志；",
+    "   (c) 或者把 answers JSON 放在代码块里给我，我自己导入。",
+    "5. 最后只给我看成品和还剩的 [待补] 清单。",
+    "",
+    "answers JSON 格式（字段名不要改，纯文本，要点一行一条）：",
+    "{basics:{name,chineseName,targetRole,targetIndustry,audience,city,phone,email,link,summary},education:[{school,degree,minor,period,courses,grades}],experience:[{organization,role,period,duties,results}],projects:[{name,role,period,duties,results}],skills:{core,tools,languages}}",
+    "完整说明在页面内嵌的 #agent-manifest 里。"
+  ];
+  return lines.join("\n");
+}
+function copyJdInstruction(btn){
+  var jd = el("jd-text").value.trim();
+  if (!jd){
+    showToast(t("先把目标岗位的 JD 粘贴进来", "Paste the target JD first"));
+    el("jd-text").focus();
+    return;
+  }
+  copyText(jdInstructionText(jd, el("jd-old").value),
+    t("已复制专属采访指令，去发给你的 Agent 并补上本页链接",
+      "Tailored instruction copied — send it to your agent with this page's link"),
+    function(ok){
+      flashCopied(btn, ok);
+      var st = el("agent-status");
+      if (st && ok){
+        st.textContent = t("发给 Agent 后，它会对比 JD 差距、最多问你 5 个关键问题，再用 #data= 链接或直接回填生成简历。",
+          "Your agent will compare against the JD, ask at most 5 key questions, then fill the resume back via a #data= link or directly.");
+        st.className = "modal-status show ok";
+      }
+    });
+}
+function openAgentToJd(){
+  openAgent();
+  setTimeout(function(){
+    var box = el("jd-box");
+    if (box) box.scrollIntoView({ block: "center", behavior: "smooth" });
+    var ta = el("jd-text");
+    if (ta && window.innerWidth >= 768) ta.focus();
+  }, 80);
+}
+
+/* ---------------- [待补] click-to-fill popover ---------------- */
+var todoPopState = { path: null, occurrence: 0, label: "", lineText: "" };
+function getRichByPath(doc, path){
+  if (path.indexOf("summary.") === 0){
+    return summaryLinesOf(doc)[Number(path.slice(8))] || emptyRich();
+  }
+  var parts = path.split("."), obj = doc;
+  for (var i = 0; i < parts.length; i++){
+    if (obj == null) return emptyRich();
+    obj = obj[isNaN(parts[i]) ? parts[i] : Number(parts[i])];
+  }
+  return sanitizeRich(obj);
+}
+function closeTodoPopover(){
+  var pop = el("todo-pop");
+  if (!pop) return;
+  pop.classList.remove("show");
+  pop.inert = true;
+  todoPopState.path = null;
+}
+function openTodoPopover(mark){
+  var pop = el("todo-pop");
+  var line = mark.closest ? mark.closest("[data-path]") : null;
+  if (!pop || !line) return;
+  var path = line.getAttribute("data-path");
+  var marksInLine = Array.prototype.slice.call(line.querySelectorAll("mark"));
+  todoPopState.path = path;
+  todoPopState.occurrence = Math.max(0, marksInLine.indexOf(mark));
+  todoPopState.label = mark.textContent.replace(/^\[待补:\s*/, "").replace(/\]$/, "");
+  todoPopState.lineText = plainText(getRichByPath(curDoc(), path)).trim();
+  pop.replaceChildren();
+  var q = document.createElement("p");
+  q.className = "todo-q";
+  q.textContent = t("补上真实数据：", "Fill in the real data: ") + todoPopState.label;
+  pop.appendChild(q);
+  var ctx = document.createElement("p");
+  ctx.className = "todo-ctx";
+  ctx.textContent = todoPopState.lineText;
+  pop.appendChild(ctx);
+  var input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = t("数字或短句，如 提升 32% / 覆盖 3 个城市",
+    "A number or short phrase, e.g. +32% / 3 cities");
+  input.setAttribute("aria-label", t("待补内容", "Placeholder value"));
+  pop.appendChild(input);
+  var actions = document.createElement("div");
+  actions.className = "todo-actions";
+  function mkBtn(text, cls, fn){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn" + (cls ? " " + cls : "");
+    b.textContent = text;
+    b.addEventListener("click", fn);
+    actions.appendChild(b);
+    return b;
+  }
+  function fill(){
+    var value = input.value.trim();
+    if (!value){
+      showToast(t("先填真实内容，不要估数字", "Enter the real value — don't estimate"));
+      input.focus();
+      return;
+    }
+    if (fillTodoValue(todoPopState.path, todoPopState.occurrence, value)){
+      closeTodoPopover();
+      var left = countTodo(curDoc());
+      showToast(left
+        ? t("已填入，还剩 ", "Filled — ") + left + t(" 处待补", " placeholders left")
+        : t("已填入，待补清零", "Filled — no placeholders left"));
+    }
+  }
+  mkBtn(t("填入", "Fill in"), "primary", fill);
+  input.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ ev.preventDefault(); fill(); }
+    if (ev.key === "Escape") closeTodoPopover();
+  });
+  mkBtn(t("让 Agent 追问我", "Ask my agent"), "", function(){
+    var text = t("我的简历里有一处待补，帮我补上真实数据。\n所在行：",
+        "My resume has a placeholder to fill with real data.\nLine: ")
+      + todoPopState.lineText
+      + t("\n缺的是：", "\nMissing: ") + todoPopState.label
+      + t("\n请只问我 1 个关键问题帮我回忆真实数字，不要替我编；我回答后，把「[待补: ",
+          "\nAsk me ONE key question to recall the real number; never invent it. Then replace \"[待补: ")
+      + todoPopState.label
+      + t("]」替换成真实内容并回填页面（window.ResumeTool.submitAnswers，或 #data= 回填链接，不要用 ?data=）。",
+          "]\" with the real value and write it back (window.ResumeTool.submitAnswers, or a #data= link — never ?data=).");
+    copyText(text, t("已复制追问上下文，去发给你的 Agent",
+      "Follow-up context copied — send it to your agent"));
+    closeTodoPopover();
+  });
+  mkBtn(t("直接编辑", "Edit directly"), "", function(){
+    closeTodoPopover();
+    line.focus();
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(mark);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+    showToolbarFor(line);
+    positionToolbar();
+  });
+  pop.appendChild(actions);
+  pop.inert = false;
+  pop.classList.add("show");
+  var rect = mark.getBoundingClientRect();
+  var popW = pop.offsetWidth || 330, popH = pop.offsetHeight || 190;
+  var left = Math.min(Math.max(10, rect.left + rect.width / 2 - popW / 2),
+    window.innerWidth - popW - 10);
+  var top = rect.bottom + 10;
+  if (top + popH > window.innerHeight - 10) top = Math.max(10, rect.top - popH - 10);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+  if (window.innerWidth >= 768) setTimeout(function(){ input.focus(); }, 40);
+}
+function fillTodoValue(path, occurrence, value){
+  var doc = curDoc();
+  var rich = clone(getRichByPath(doc, path));
+  var seen = -1, done = false;
+  rich.runs.forEach(function(run){
+    if (done) return;
+    run.text = String(run.text).replace(/\[待补:[^\]]*\]/g, function(m){
+      seen++;
+      if (seen === occurrence){ done = true; return value; }
+      return m;
+    });
+  });
+  if (!done) return false;
+  commitHistory();
+  setByPath(doc, path, sanitizeRich(rich));
+  todoIndex = -1;
+  renderSheet();
+  commitHistory();
+  persist();
+  return true;
+}
+
+/* ---------------- vector-text PDF builder ----------------
+   把 paint() 记录的绘制操作（文字段/分割线/照片）写成真正的矢量
+   PDF：文字是 Tj 文本操作 + ToUnicode 映射，可选中、可提取、
+   ATS 能解析；不是截图。字体不嵌入字形程序（单文件装不下整套
+   中文字体），用 Identity-H CID 字体 + 实测字宽（W 数组），
+   阅读器以系统字体替代渲染，提取靠 ToUnicode 不受影响。 */
+function pdfRgb(hex){
+  var m = String(hex || "#111111").match(/^#([0-9a-f]{6})$/i);
+  if (!m) return "0 0 0";
+  var n = parseInt(m[1], 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+    .map(function(v){ return v.toFixed(3); }).join(" ");
+}
+function pdfNum(v){ return Math.round(v * 100) / 100; }
+function buildVectorPdf(ops, totalH, photoJpeg, fontKey, docName, backgroundJpeg){
+  var pageW = 595.28, pageH = 841.89; /* A4 pt */
+  var k = Math.min(pageW / A4_W, pageH / Math.max(totalH, 1));
+  var ox = (pageW - A4_W * k) / 2;
+  function X(x){ return pdfNum(ox + x * k); }
+  function Y(y){ return pdfNum(pageH - y * k); }
+  var serif = /times|georgia|garamond|songti|kaiti/.test(fontKey || "");
+  /* 收集字体变体与字形 */
+  var fonts = {}; /* key -> {name, chars:{ch:{cid,width}}, next} */
+  function fontForOp(op){
+    var key = (op.bold ? "b" : "") + (op.italic ? "i" : "") || "r";
+    if (!fonts[key]){
+      fonts[key] = {
+        key: key, bold: !!op.bold, italic: !!op.italic,
+        res: "F" + (Object.keys(fonts).length + 1),
+        base: (serif ? "ResumeSerif" : "ResumeSans")
+          + (op.bold && op.italic ? "-BoldItalic" : op.bold ? "-Bold"
+             : op.italic ? "-Italic" : ""),
+        chars: {}, next: 1
+      };
+    }
+    return fonts[key];
+  }
+  ops.forEach(function(op){
+    if (op.type !== "text") return;
+    var f = fontForOp(op);
+    Array.from(op.text).forEach(function(ch){
+      if (!f.chars[ch]){
+        f.chars[ch] = { cid: f.next++,
+          width: Math.max(120, Math.min(1600,
+            Math.round((op.charWidths && op.charWidths[ch]) || 600))) };
+      }
+    });
+  });
+  var alphas = {};
+  ops.forEach(function(op){
+    if (op.alpha != null && op.alpha < 1) alphas[op.alpha] = "GS" + Math.round(op.alpha * 100);
+  });
+  /* 内容流 */
+  var cs = [];
+  cs.push("1 1 1 rg 0 0 " + pageW + " " + pageH + " re f");
+  if (backgroundJpeg){
+    /* 版面层：与预览完全一致的高清栅格（照片/水印/字体都在里面）；
+       下面的矢量文本层负责选中、提取与 ATS 解析。单文件装不下整套
+       中文字体，未嵌入字体的纯矢量中文在不少阅读器里会变豆腐块，
+       所以用「版面层 + 文本层」的标准双层 PDF。 */
+    var bgScale = Math.min(pageW / backgroundJpeg.w, pageH / backgroundJpeg.h);
+    var bgW = pdfNum(backgroundJpeg.w * bgScale), bgH = pdfNum(backgroundJpeg.h * bgScale);
+    cs.push("q " + bgW + " 0 0 " + bgH + " " + pdfNum((pageW - bgW) / 2)
+      + " " + pdfNum(pageH - bgH) + " cm /Bg0 Do Q");
+  }
+  ops.forEach(function(op){
+    if (backgroundJpeg && op.type !== "text") return; /* 版面层已含线条/照片 */
+    if (op.skipTextLayer) return; /* 水印不进文本层，免得污染 ATS 提取 */
+    if (op.type === "rect"){
+      cs.push("q");
+      if (op.alpha != null && op.alpha < 1) cs.push("/" + alphas[op.alpha] + " gs");
+      cs.push(pdfRgb(op.color) + " rg "
+        + X(op.x) + " " + Y(op.y + op.h) + " "
+        + pdfNum(op.w * k) + " " + pdfNum(Math.max(op.h * k, 0.4)) + " re f");
+      cs.push("Q");
+    } else if (op.type === "photo"){
+      var px = X(op.x), pyTop = Y(op.y), size = pdfNum(op.size * k);
+      var py = pdfNum(pyTop - size);
+      if (op.placeholder || !photoJpeg){
+        /* 演示占位头像：矢量轮廓 */
+        var r = op.shape === "circle" ? size / 2 : pdfNum(10 * k);
+        cs.push("q " + pdfRgb("#e8ecee") + " rg");
+        cs.push(roundedRectPath(px, py, size, size, r) + " f");
+        cs.push(roundedRectPath(px, py, size, size, r) + " W n");
+        cs.push(pdfRgb("#aeb9c1") + " rg");
+        var cx = px + size / 2, cyHead = py + size * (1 - 34 / 92), rHead = size * 16 / 92;
+        cs.push(circlePath(cx, cyHead, rHead) + " f");
+        cs.push(circlePath(cx, py - size * 0.06, size * 28 / 92) + " f");
+        cs.push("Q");
+      } else {
+        var rr = op.shape === "circle" ? size / 2 : pdfNum(10 * k);
+        cs.push("q");
+        cs.push(roundedRectPath(px, py, size, size, rr) + " W n");
+        cs.push(size + " 0 0 " + size + " " + px + " " + py + " cm /Im0 Do");
+        cs.push("Q");
+      }
+    } else if (op.type === "text" && op.text){
+      var f = fontForOp(op);
+      var hex = Array.from(op.text).map(function(ch){
+        return f.chars[ch].cid.toString(16).padStart(4, "0");
+      }).join("");
+      var sizePt = pdfNum(op.sizePx * k);
+      cs.push("q");
+      if (op.alpha != null && op.alpha < 1) cs.push("/" + alphas[op.alpha] + " gs");
+      cs.push("BT /" + f.res + " " + sizePt + " Tf " + pdfRgb(op.color) + " rg"
+        + (backgroundJpeg ? " 3 Tr" : "")); /* 3 Tr = 不可见文本层 */
+      if (op.letterSpacingPx) cs.push(pdfNum(op.letterSpacingPx * k) + " Tc");
+      if (op.rotate){
+        var rad = op.rotate * Math.PI / 180;
+        var cos = pdfNum(Math.cos(rad)), sin = pdfNum(Math.sin(rad));
+        cs.push(cos + " " + sin + " " + (-sin) + " " + cos + " "
+          + X(op.x) + " " + Y(op.y) + " Tm");
+      } else {
+        cs.push("1 0 0 1 " + X(op.x) + " " + Y(op.y) + " Tm");
+      }
+      cs.push("<" + hex + "> Tj ET");
+      cs.push("Q");
+    }
+  });
+  function roundedRectPath(x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    var c = 0.5523 * r;
+    return [
+      pdfNum(x + r) + " " + pdfNum(y) + " m",
+      pdfNum(x + w - r) + " " + pdfNum(y) + " l",
+      pdfNum(x + w - r + c) + " " + pdfNum(y) + " " + pdfNum(x + w) + " "
+        + pdfNum(y + r - c) + " " + pdfNum(x + w) + " " + pdfNum(y + r) + " c",
+      pdfNum(x + w) + " " + pdfNum(y + h - r) + " l",
+      pdfNum(x + w) + " " + pdfNum(y + h - r + c) + " " + pdfNum(x + w - r + c) + " "
+        + pdfNum(y + h) + " " + pdfNum(x + w - r) + " " + pdfNum(y + h) + " c",
+      pdfNum(x + r) + " " + pdfNum(y + h) + " l",
+      pdfNum(x + r - c) + " " + pdfNum(y + h) + " " + pdfNum(x) + " "
+        + pdfNum(y + h - r + c) + " " + pdfNum(x) + " " + pdfNum(y + h - r) + " c",
+      pdfNum(x) + " " + pdfNum(y + r) + " l",
+      pdfNum(x) + " " + pdfNum(y + r - c) + " " + pdfNum(x + r - c) + " "
+        + pdfNum(y) + " " + pdfNum(x + r) + " " + pdfNum(y) + " c",
+      "h"
+    ].join("\n");
+  }
+  function circlePath(cx, cy, r){
+    var c = 0.5523 * r;
+    return [
+      pdfNum(cx + r) + " " + pdfNum(cy) + " m",
+      pdfNum(cx + r) + " " + pdfNum(cy + c) + " " + pdfNum(cx + c) + " "
+        + pdfNum(cy + r) + " " + pdfNum(cx) + " " + pdfNum(cy + r) + " c",
+      pdfNum(cx - c) + " " + pdfNum(cy + r) + " " + pdfNum(cx - r) + " "
+        + pdfNum(cy + c) + " " + pdfNum(cx - r) + " " + pdfNum(cy) + " c",
+      pdfNum(cx - r) + " " + pdfNum(cy - c) + " " + pdfNum(cx - c) + " "
+        + pdfNum(cy - r) + " " + pdfNum(cx) + " " + pdfNum(cy - r) + " c",
+      pdfNum(cx + c) + " " + pdfNum(cy - r) + " " + pdfNum(cx + r) + " "
+        + pdfNum(cy - c) + " " + pdfNum(cx + r) + " " + pdfNum(cy) + " c",
+      "h"
+    ].join("\n");
+  }
+  /* 对象组装 */
+  var enc = new TextEncoder();
+  var objects = []; /* index 0 unused; body: string | Uint8Array | {dict, stream} */
+  function addObj(body){ objects.push(body); return objects.length - 1; }
+  objects.push(null);
+  var catalogId = addObj("");
+  var pagesId = addObj("");
+  var pageId = addObj("");
+  var contentId = addObj({ dict: "", stream: enc.encode(cs.join("\n")) });
+  var fontRes = [];
+  Object.keys(fonts).forEach(function(key){
+    var f = fonts[key];
+    var entries = Object.keys(f.chars).map(function(ch){
+      return { ch: ch, cid: f.chars[ch].cid, width: f.chars[ch].width };
+    }).sort(function(a, b){ return a.cid - b.cid; });
+    var cmapLines = [
+      "/CIDInit /ProcSet findresource begin",
+      "12 dict begin",
+      "begincmap",
+      "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def",
+      "/CMapName /Adobe-Identity-UCS def",
+      "/CMapType 2 def",
+      "1 begincodespacerange",
+      "<0000> <FFFF>",
+      "endcodespacerange"
+    ];
+    for (var i = 0; i < entries.length; i += 100){
+      var chunk = entries.slice(i, i + 100);
+      cmapLines.push(chunk.length + " beginbfchar");
+      chunk.forEach(function(e){
+        var utf16 = "";
+        for (var j = 0; j < e.ch.length; j++){
+          utf16 += e.ch.charCodeAt(j).toString(16).padStart(4, "0");
+        }
+        cmapLines.push("<" + e.cid.toString(16).padStart(4, "0") + "> <" + utf16 + ">");
+      });
+      cmapLines.push("endbfchar");
+    }
+    cmapLines.push("endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end");
+    var toUnicodeId = addObj({ dict: "", stream: enc.encode(cmapLines.join("\n")) });
+    var widths = entries.map(function(e){ return e.cid + " [" + e.width + "]"; }).join(" ");
+    var descriptorId = addObj("<< /Type /FontDescriptor /FontName /" + f.base
+      + " /Flags " + (serif ? 34 : 32)
+      + " /FontBBox [-100 -300 1200 1000] /Ascent 880 /Descent -220"
+      + " /CapHeight 700 /StemV " + (f.bold ? 140 : 80)
+      + (f.italic ? " /ItalicAngle -12" : "") + " >>");
+    var cidFontId = addObj("<< /Type /Font /Subtype /CIDFontType2 /BaseFont /" + f.base
+      + " /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >>"
+      + " /FontDescriptor " + descriptorId + " 0 R /DW 1000 /W [" + widths + "] >>");
+    var fontId = addObj("<< /Type /Font /Subtype /Type0 /BaseFont /" + f.base
+      + " /Encoding /Identity-H /DescendantFonts [" + cidFontId + " 0 R]"
+      + " /ToUnicode " + toUnicodeId + " 0 R >>");
+    fontRes.push("/" + f.res + " " + fontId + " 0 R");
+  });
+  var gsRes = Object.keys(alphas).map(function(a){
+    var id = addObj("<< /Type /ExtGState /ca " + a + " /CA " + a + " >>");
+    return "/" + alphas[a] + " " + id + " 0 R";
+  });
+  var xobjectRes = "";
+  if (backgroundJpeg){
+    var bgId = addObj({
+      dict: "/Type /XObject /Subtype /Image /Width " + backgroundJpeg.w
+        + " /Height " + backgroundJpeg.h
+        + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode",
+      stream: backgroundJpeg.bytes
+    });
+    xobjectRes = " /XObject << /Bg0 " + bgId + " 0 R >>";
+  } else if (photoJpeg && photoJpeg.bytes){
+    var imgId = addObj({
+      dict: "/Type /XObject /Subtype /Image /Width " + photoJpeg.w
+        + " /Height " + photoJpeg.h
+        + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode",
+      stream: photoJpeg.bytes
+    });
+    xobjectRes = " /XObject << /Im0 " + imgId + " 0 R >>";
+  }
+  var title = String(docName || "Resume").trim() || "Resume";
+  var titleHex = "FEFF";
+  for (var ti = 0; ti < title.length; ti++){
+    titleHex += title.charCodeAt(ti).toString(16).padStart(4, "0");
+  }
+  var infoId = addObj("<< /Title <" + titleHex + "> /Producer (resume-tool) >>");
+  objects[catalogId] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
+  objects[pagesId] = "<< /Type /Pages /Kids [" + pageId + " 0 R] /Count 1 >>";
+  objects[pageId] = "<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 "
+    + pageW + " " + pageH + "] /Resources << /Font << " + fontRes.join(" ")
+    + " >>" + (gsRes.length ? " /ExtGState << " + gsRes.join(" ") + " >>" : "")
+    + xobjectRes + " >> /Contents " + contentId + " 0 R >>";
+  var chunks = [], offsets = [], length = 0;
+  function push(data){
+    var bytes = typeof data === "string" ? enc.encode(data) : data;
+    chunks.push(bytes);
+    length += bytes.length;
+  }
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  for (var id = 1; id < objects.length; id++){
+    offsets[id] = length;
+    push(id + " 0 obj\n");
+    var body = objects[id];
+    if (body && typeof body === "object" && body.stream){
+      push("<< " + (body.dict ? body.dict + " " : "")
+        + "/Length " + body.stream.length + " >>\nstream\n");
+      push(body.stream);
+      push("\nendstream");
+    } else {
+      push(String(body || ""));
+    }
+    push("\nendobj\n");
+  }
+  var xrefPos = length;
+  var xref = "xref\n0 " + objects.length + "\n0000000000 65535 f \n";
+  for (var xi = 1; xi < objects.length; xi++){
+    xref += String(offsets[xi]).padStart(10, "0") + " 00000 n \n";
+  }
+  push(xref + "trailer\n<< /Size " + objects.length + " /Root " + catalogId
+    + " 0 R /Info " + infoId + " 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF\n");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+/* ---------------- download PDF (vector text) ----------------
+   按当前版式逐行排版并记录绘制操作，写成双层 PDF：版面层与预览
+   完全一致，矢量文本层可选中、可提取、ATS 可解析（纯矢量中文未
+   嵌入字体会在不少阅读器变豆腐块）。失败回退纯栅格。 */
 function buildPdfFromJpeg(jpegBytes, imgW, imgH){
   var pageW = 595.28, pageH = 841.89; /* A4 pt */
   var scale = Math.min(pageW / imgW, pageH / imgH);
@@ -6600,6 +8037,22 @@ function renderSheetPdfInner(photoImg){
   var width = A4_W - margin * 2;
   var y = margin;
   var dryRun = false;
+  var pdfOps = []; /* 矢量 PDF 绘制操作（真实排版时记录，干跑不记） */
+  function recordText(text, x, baseline, sizePx, bold, italic, color, letterSpacingEm){
+    if (dryRun || !text) return;
+    var charWidths = {};
+    ctx.font = fontFor(sizePx, bold, italic);
+    Array.from(text).forEach(function(ch){
+      if (!(ch in charWidths)){
+        charWidths[ch] = ctx.measureText(ch).width / sizePx * 1000
+          + (letterSpacingEm ? letterSpacingEm * 1000 : 0);
+      }
+    });
+    pdfOps.push({ type: "text", text: text, x: x, y: baseline, sizePx: sizePx,
+      bold: !!bold, italic: !!italic, color: color,
+      letterSpacingPx: letterSpacingEm ? letterSpacingEm * sizePx : 0,
+      charWidths: charWidths });
+  }
 
   function fontFor(sizePx, bold, italic){
     return (italic ? "italic " : "") + (bold ? "700 " : "400 ")
@@ -6650,11 +8103,15 @@ function renderSheetPdfInner(photoImg){
           if (seg.mark){
             ctx.fillStyle = "#ffedd5";
             ctx.fillRect(x, baseline - opts.sizePx * 0.85, seg.width, opts.sizePx * 1.18);
+            pdfOps.push({ type: "rect", x: x, y: baseline - opts.sizePx * 0.85,
+              w: seg.width, h: opts.sizePx * 1.18, color: "#ffedd5" });
             ctx.fillStyle = "#9a3412";
           } else {
             ctx.fillStyle = seg.color || opts.color;
           }
           ctx.fillText(seg.text, x, baseline);
+          recordText(seg.text, x, baseline, opts.sizePx, seg.bold, seg.italic,
+            seg.mark ? "#9a3412" : (seg.color || opts.color), opts.letterSpacingEm);
         }
         x += seg.width;
       });
@@ -6667,11 +8124,26 @@ function renderSheetPdfInner(photoImg){
     if (dryRun) return;
     ctx.fillStyle = alpha != null ? hexToRgba(color, alpha) : color;
     ctx.fillRect(rx != null ? rx : margin, y, rw != null ? rw : width, 1);
+    pdfOps.push({ type: "rect", x: rx != null ? rx : margin, y: y,
+      w: rw != null ? rw : width, h: 1, color: color,
+      alpha: alpha != null ? alpha : 1 });
   }
   /* 照片绘制：与 DOM 同一套 cover 取景几何；空占位不进 PDF，隐藏则回收空间 */
   function drawPhoto(px, py){
     var photo = photoOf(doc);
     var size = photoSize(photo);
+    if (!dryRun){
+      var op = { type: "photo", x: px, y: py, size: size, shape: photo.shape,
+        placeholder: !(photo.src && photoImg) };
+      if (photo.src && photoImg){
+        var pp = { src: photo.src, shape: photo.shape, scale: photo.scale,
+          x: photo.x, y: photo.y, size: size,
+          w: photo.w > 0 ? photo.w : photoImg.naturalWidth,
+          h: photo.h > 0 ? photo.h : photoImg.naturalHeight };
+        op.geom = photoGeom(pp);
+      }
+      pdfOps.push(op);
+    }
     ctx.save();
     ctx.beginPath();
     var r = photo.shape === "circle" ? size / 2 : 10;
@@ -6795,11 +8267,15 @@ function renderSheetPdfInner(photoImg){
               if (r.mark){
                 ctx.fillStyle = "#ffedd5";
                 ctx.fillRect(dx, baseline - basePx * 0.8, rw, basePx * 1.1);
+                pdfOps.push({ type: "rect", x: dx, y: baseline - basePx * 0.8,
+                  w: rw, h: basePx * 1.1, color: "#ffedd5" });
                 ctx.fillStyle = "#9a3412";
               } else {
                 ctx.fillStyle = r.color || "#4b5563";
               }
               ctx.fillText(r.text, dx, baseline);
+              recordText(r.text, dx, baseline, basePx * 0.95, r.bold, r.italic,
+                r.mark ? "#9a3412" : (r.color || "#4b5563"), 0);
             }
             dx += rw;
           });
@@ -6817,6 +8293,7 @@ function renderSheetPdfInner(photoImg){
       entry.bullets.forEach(function(bullet, bi){
         y += bi === 0 ? 2 : s.itemGap;
         var top = y;
+        var opsBefore = pdfOps.length;
         drawLines(bullet, { sizePx: basePx, color: "#1f2937",
           x: margin + dotW, maxWidth: width - dotW });
         if (!dryRun){
@@ -6824,6 +8301,11 @@ function renderSheetPdfInner(photoImg){
           ctx.fillStyle = accent;
           var dotX = avoidBox(top, basePx * s.lineHeight, margin + dotW, width - dotW).x - dotW;
           ctx.fillText("•", dotX, top + basePx * 0.85);
+          /* 圆点插到要点文字之前记录，ATS 提取顺序才是「• 要点」 */
+          pdfOps.splice(opsBefore, 0, { type: "text", text: "•", x: dotX,
+            y: top + basePx * 0.85, sizePx: basePx, bold: false, italic: false,
+            color: accent, letterSpacingPx: 0,
+            charWidths: { "•": ctx.measureText("•").width / basePx * 1000 } });
         }
         if (ruleValue((entry.bulletRules || [])[bi], "bullet")){
           y += 4; rule(accent, null); y += 1;
@@ -6856,19 +8338,73 @@ function renderSheetPdfInner(photoImg){
         ctx.rotate(-24 * Math.PI / 180);
         ctx.fillText("演示数据 DEMO", 0, 8);
         ctx.restore();
+        var wmW = ctx.measureText("演示数据 DEMO").width + 3 * 9;
+        var wmWidths = {};
+        Array.from("演示数据 DEMO").forEach(function(ch){
+          wmWidths[ch] = ctx.measureText(ch).width / 34 * 1000 + 3 / 34 * 1000;
+        });
+        pdfOps.push({ type: "text", text: "演示数据 DEMO", x: wx - wmW / 2,
+          y: wy + 8, sizePx: 34, bold: true, italic: false, color: "#5b6670",
+          alpha: 0.15, rotate: 24, letterSpacingPx: 3, charWidths: wmWidths,
+          skipTextLayer: true });
       }
     }
     ctx.restore();
   }
   paint(false);
 
+  function rasterFallback(){
+    return new Promise(function(resolve, reject){
+      canvas.toBlob(function(blob){
+        if (!blob){ reject(new Error(t("图片编码失败", "Image encoding failed"))); return; }
+        blob.arrayBuffer().then(function(buf){
+          resolve(buildPdfFromJpeg(new Uint8Array(buf), canvas.width, canvas.height));
+        }, reject);
+      }, "image/jpeg", 0.92);
+    });
+  }
+  /* 双层 PDF：版面层栅格 + 矢量文本层（可选中/可提取/ATS 可解析）；
+     任何一步失败回退纯栅格，保证下载不中断 */
   return new Promise(function(resolve, reject){
     canvas.toBlob(function(blob){
       if (!blob){ reject(new Error(t("图片编码失败", "Image encoding failed"))); return; }
       blob.arrayBuffer().then(function(buf){
-        resolve(buildPdfFromJpeg(new Uint8Array(buf), canvas.width, canvas.height));
+        var bg = { bytes: new Uint8Array(buf), w: canvas.width, h: canvas.height };
+        try {
+          resolve(buildVectorPdf(pdfOps, totalH, null, s.font,
+            plainText(doc.name), bg));
+        } catch (e) {
+          resolve(buildPdfFromJpeg(bg.bytes, bg.w, bg.h));
+        }
       }, reject);
     }, "image/jpeg", 0.92);
+  });
+}
+/* 照片按取景几何裁成方形 JPEG 供矢量 PDF 嵌入 */
+function photoJpegForPdf(ops, photoImg){
+  var op = null;
+  for (var i = 0; i < ops.length; i++){
+    if (ops[i].type === "photo" && !ops[i].placeholder && ops[i].geom) op = ops[i];
+  }
+  if (!op || !photoImg) return Promise.resolve(null);
+  return new Promise(function(resolve){
+    try {
+      var px = 440;
+      var canvas = document.createElement("canvas");
+      canvas.width = px; canvas.height = px;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, px, px);
+      var k = px / op.size;
+      ctx.drawImage(photoImg, op.geom.left * k, op.geom.top * k,
+        op.geom.w * k, op.geom.h * k);
+      canvas.toBlob(function(blob){
+        if (!blob){ resolve(null); return; }
+        blob.arrayBuffer().then(function(buf){
+          resolve({ bytes: new Uint8Array(buf), w: px, h: px });
+        }, function(){ resolve(null); });
+      }, "image/jpeg", 0.92);
+    } catch (e) { resolve(null); }
   });
 }
 function pdfFilename(){
@@ -7134,6 +8670,61 @@ function initDom(){
   on("welcome-import", "click", openModal);
   on("welcome-interview", "click", openInterview);
   on("welcome-help", "click", openHelp);
+  /* 多版本 / JD / ATS / 待补气泡 / #data= */
+  on("btn-versions", "click", function(ev){
+    ev.stopPropagation();
+    toggleVersionMenu();
+  });
+  on("welcome-jd", "click", openAgentToJd);
+  on("jd-copy", "click", function(){ copyJdInstruction(el("jd-copy")); });
+  on("agent-copy-link", "click", function(){
+    copyText(makeDataFragment(),
+      t("已复制 #data= 回填链接片段，接到本页链接后面即可打开当前版",
+        "#data= fragment copied — append it to this page's link"),
+      function(ok){
+        flashCopied(el("agent-copy-link"), ok);
+        var st = el("agent-status");
+        if (st && ok){
+          st.textContent = t("把片段接到本页链接后面发出去，对方打开就是当前版简历；# 后面的内容不发服务器、不进日志。",
+            "Append the fragment to this page's link; opening it shows this version. Content after # never reaches the server or its logs.");
+          st.className = "modal-status show ok";
+        }
+      });
+  });
+  on("dl-ats", "click", openAtsPreview);
+  on("ats-close", "click", closeAtsPreview);
+  on("ats-copy", "click", function(){
+    copyText(el("ats-text").textContent,
+      t("已复制 ATS 纯文本", "ATS plain text copied"));
+  });
+  el("ats-overlay").addEventListener("mousedown", function(ev){
+    if (ev.target === el("ats-overlay")) closeAtsPreview();
+  });
+  el("content").addEventListener("click", function(ev){
+    var mark = ev.target.closest ? ev.target.closest("mark") : null;
+    if (!mark) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    openTodoPopover(mark);
+  }, true);
+  document.addEventListener("mousedown", function(ev){
+    var wrap = document.querySelector(".ver-wrap");
+    if (wrap && !wrap.contains(ev.target)) closeVersionMenu();
+    var pop = el("todo-pop");
+    if (pop && pop.classList.contains("show") && !pop.contains(ev.target)
+        && !(ev.target.closest && ev.target.closest("mark"))){
+      closeTodoPopover();
+    }
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key !== "Escape") return;
+    closeVersionMenu();
+    closeTodoPopover();
+    closeAtsPreview();
+  });
+  window.addEventListener("hashchange", function(){
+    if (/[#&]data=/.test(window.location.hash || "")) handleUrlParams();
+  });
   on("help-close", "click", closeHelp);
   el("feedback-overlay").addEventListener("mousedown", function(ev){
     if (ev.target === el("feedback-overlay")) closeFeedback();
@@ -7191,6 +8782,9 @@ function initDom(){
     if (el("agent-overlay").classList.contains("show")) openAgent();
     if (el("help-overlay").classList.contains("show")) renderHelp();
     if (el("feedback-overlay").classList.contains("show")) renderFeedback();
+    if (el("ats-overlay").classList.contains("show")) openAtsPreview();
+    closeVersionMenu();
+    closeTodoPopover();
     syncModalActions();
     applyI18n();
     showToast(isEn() ? "English" : "中文");
@@ -7403,6 +8997,17 @@ function initDom(){
     closeFeedback();
     closePhotoPopover();
     el("paste-text").value = "";
+    el("jd-text").value = "";
+    el("jd-old").value = "";
+    closeAtsPreview();
+    el("ats-checks").replaceChildren();
+    el("ats-text").textContent = "";
+    hideWriteDiff();
+    el("diff-banner").replaceChildren();
+    closeTodoPopover();
+    el("todo-pop").replaceChildren();
+    closeVersionMenu();
+    el("ver-menu").replaceChildren();
     el("modal-overlay").classList.remove("show");
     el("modal-overlay").inert = true;
     el("toast").classList.remove("show");
@@ -8043,13 +9648,14 @@ function initDom(){
     new ResizeObserver(onResize).observe(el("wrap"));
   }
 
-  /* ?agent=1 打开 Agent 面板；?data=<base64url JSON> 预填生成采访版 */
+  /* ?agent=1 打开 Agent 面板；#data=<编码 JSON> 预填（旧 ?data= 兼容） */
   handleUrlParams();
 
   /* 首次打开先看三条路引导卡，不叠导览；关掉引导卡后下次打开再自动导览
      （带参数直达 Agent/数据的打开不打扰） */
   if (!state.settings.tourSeen && state.settings.welcomeDismissed
-      && !/[?&](agent|data)=/.test(window.location.search)){
+      && !/[?&](agent|data)=/.test(window.location.search)
+      && !/[#&]data=/.test(window.location.hash || "")){
     setTimeout(startTour, 500);
   }
 }
@@ -8068,7 +9674,13 @@ if (typeof window !== "undefined"){
     answersToDoc: answersToDoc, agentInstructionText: agentInstructionText,
     agentPromptText: agentPromptText, answersExampleText: answersExampleText,
     photoSize: photoSize, photoPos: photoPos,
-    buildOssHtml: buildOssHtml
+    buildOssHtml: buildOssHtml,
+    encodeDataPayload: encodeDataPayload, decodeDataPayload: decodeDataPayload,
+    makeDataFragment: makeDataFragment, atsAnalysis: atsAnalysis,
+    jdInstructionText: jdInstructionText, buildVectorPdf: buildVectorPdf,
+    createVersion: createVersion, copyVersion: copyVersion,
+    renameVersion: renameVersion, deleteVersion: deleteVersion,
+    fillTodoValue: fillTodoValue, docLineMap: docLineMap
   };
 }
 if (typeof document !== "undefined" && document.getElementById && document.getElementById("content")){
