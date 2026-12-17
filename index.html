@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -300,11 +300,39 @@
   .r-meta{display:block;margin-top:4px;color:#4b5563;border-radius:0;padding-bottom:9px}
   .r-summary{display:block;margin-top:10px}
   /* ---------- photo slot beside the name ---------- */
-  .r-header{display:flex;gap:18px;align-items:flex-start}
+  .r-header{display:flex;gap:18px;align-items:flex-start;position:relative}
   .r-header-text{flex:1;min-width:0}
+  .r-header.pos-center{flex-direction:column;align-items:center;text-align:center;gap:12px}
+  .r-header.pos-center .r-header-text{width:100%}
+  .r-header.pos-center .r-name,.r-header.pos-center .r-meta,
+  .r-header.pos-center .r-summary{text-align:center}
+  .r-photo .ph-move,.r-photo .ph-resize{
+    position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:7px;color:#fff;
+    background:rgba(17,22,26,.62);opacity:0;transition:opacity .16s var(--ease);
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .r-photo .ph-move{left:5px;top:5px;cursor:move}
+  .r-photo .ph-resize{right:5px;bottom:5px;cursor:nwse-resize}
+  .r-photo:hover .ph-move,.r-photo:hover .ph-resize,
+  .r-photo:focus-visible .ph-move,.r-photo:focus-visible .ph-resize,
+  .r-photo.is-moving .ph-move,.r-photo.is-resizing .ph-resize{opacity:1}
+  @media (hover:none){.r-photo .ph-move,.r-photo .ph-resize{opacity:.8}}
+  .r-photo.is-moving{box-shadow:0 10px 28px rgba(10,18,25,.35);z-index:5}
+  .photo-snap-guide{
+    position:absolute;top:-6px;bottom:-6px;width:0;z-index:4;pointer-events:none;
+    border-left:2px dashed rgba(17,17,17,.35);
+  }
+  .photo-snap-guide.on{border-left:2px solid var(--sheet-accent,#111111)}
+  .photo-snap-guide span{
+    position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    background:#1c2429;color:#f4f7f8;font-size:10.5px;line-height:1;
+    padding:4px 7px;border-radius:6px;opacity:.55;
+  }
+  .photo-snap-guide.on span{opacity:1}
   .r-photo{
     position:relative;flex:0 0 auto;width:92px;height:92px;border-radius:10px;
-    overflow:hidden;background:#eef1f3;cursor:pointer;outline:none;
+    overflow:hidden;background:#eef1f3;cursor:pointer;outline:none;touch-action:none;
     transition:box-shadow .18s var(--ease),border-color .18s,background .18s;
   }
   .r-photo.is-circle{border-radius:50%}
@@ -337,7 +365,7 @@
   .photo-ctl-btn:active{transform:scale(.95)}
   .photo-ctl-btn[aria-pressed="false"]{color:var(--dim)}
   .photo-popover{
-    position:fixed;z-index:95;width:228px;max-width:calc(100vw - 16px);
+    position:fixed;z-index:95;width:252px;max-width:calc(100vw - 16px);
     background:var(--surface);color:var(--text);border:1px solid var(--border);
     border-radius:14px;box-shadow:0 14px 40px rgba(15,25,35,.26);padding:12px;
     opacity:0;visibility:hidden;pointer-events:none;
@@ -353,6 +381,11 @@
   .photo-popover .ph-zoom input[type=range]{flex:1;min-width:0;accent-color:var(--accent);margin:0;cursor:pointer}
   .photo-popover .btn{padding:6px 10px;font-size:12.5px}
   .photo-popover .btn.danger{color:#b91c1c}
+  .photo-popover .ph-pos-row{display:flex;gap:6px;margin-top:10px}
+  .photo-popover .ph-pos-row .btn{flex:1;justify-content:center}
+  .photo-popover .ph-pos-row .btn[aria-pressed="true"]{
+    background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+  .photo-popover .ph-size-val{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
   @media (prefers-color-scheme:dark){.photo-popover .btn.danger{color:#fca5a5}}
   .r-section-title{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
     padding-bottom:3px;border-radius:0}
@@ -477,6 +510,111 @@
   .agent-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   @media (max-width:640px){.iv-grid{grid-template-columns:1fr}}
 
+  /* ---------- welcome: three paths ---------- */
+  .welcome{max-width:1600px;margin:14px auto 0;padding:0 14px}
+  .welcome[hidden]{display:none}
+  .welcome-inner{
+    position:relative;border:1px solid var(--border);background:var(--surface);
+    border-radius:16px;padding:16px 18px 14px;
+    box-shadow:0 6px 24px rgba(15,25,35,.08);
+  }
+  .welcome h2{font-size:17px;line-height:1.35;margin:0 36px 4px 0}
+  .welcome .welcome-sub{font-size:13.5px;line-height:1.65;color:var(--dim);margin:0 36px 14px 0}
+  .welcome-close{
+    position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:8px;
+    background:transparent;color:var(--dim);display:inline-flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s,transform .15s var(--ease);
+  }
+  .welcome-close:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+  .welcome-close:active{transform:scale(.9)}
+  .welcome-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .welcome-path{
+    display:flex;flex-direction:column;gap:6px;border:1px solid var(--border);
+    border-radius:12px;padding:13px 14px;min-width:0;
+  }
+  .welcome-path.recommended{border-color:var(--accent);
+    box-shadow:0 0 0 1px var(--accent) inset}
+  .welcome-path .path-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .welcome-path .path-num{
+    width:22px;height:22px;border-radius:50%;flex-shrink:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent);color:var(--on-accent);font-size:12.5px;font-weight:700;
+  }
+  .welcome-path h3{font-size:15px;margin:0;line-height:1.35}
+  .welcome-path .path-badge{
+    font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:99px;
+    background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);
+  }
+  .welcome-path p{font-size:13px;line-height:1.7;color:var(--dim);margin:0;flex:1}
+  .welcome-path .path-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .welcome-foot{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:13px;line-height:1.65;color:var(--dim);margin:13px 0 0;
+  }
+  .welcome-foot .spacer{flex:1}
+  .link-btn{border:0;background:transparent;color:var(--text);font-size:13px;font-weight:600;
+    padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+  .link-btn:hover{opacity:.72}
+  .btn.copied{background:#047857;border-color:#047857;color:#fff}
+  @media (max-width:860px){
+    .welcome-paths{grid-template-columns:1fr;gap:8px}
+    .welcome-inner{padding:13px 14px 11px}
+    .welcome h2{font-size:16px}
+    .welcome .welcome-sub{margin-bottom:10px}
+    .welcome-path{padding:10px 12px;gap:4px}
+    .welcome-path p{line-height:1.55}
+    .welcome-foot{margin-top:10px;padding-bottom:52px}
+  }
+
+  /* ---------- agent panel steps + help ---------- */
+  .agent-steps{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.75}
+  .agent-steps li{margin:2px 0}
+  .agent-note{
+    border:1px solid var(--border);border-radius:10px;padding:10px 13px;
+    font-size:13px;line-height:1.7;color:var(--dim);margin:12px 0 0;
+  }
+  .agent-note b{color:var(--text)}
+  .agent-details{margin-top:12px}
+  .agent-details summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}
+  .agent-details .agent-pre{margin-top:8px}
+  .help-list{margin:0}
+  .help-list dt{font-size:14.5px;font-weight:700;margin:16px 0 4px;line-height:1.45}
+  .help-list dt:first-child{margin-top:2px}
+  .help-list dd{font-size:13.5px;line-height:1.75;color:var(--dim);margin:0}
+  .help-list dd b{color:var(--text)}
+  .help-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+  /* ---------- download feedback card ---------- */
+  .feedback-card{max-width:440px}
+  .feedback-rating{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+  .feedback-rating button{
+    border:1px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:12px;padding:13px 10px;font-size:15px;font-weight:700;
+    transition:background .15s,color .15s,border-color .15s,transform .15s var(--ease);
+  }
+  .feedback-rating button:hover{border-color:var(--dim);transform:translateY(-1px)}
+  .feedback-rating button:active{transform:scale(.97)}
+  .feedback-rating button[aria-pressed="true"]{
+    background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .feedback-tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .feedback-tags button{
+    border:1px solid var(--border);background:var(--surface);color:var(--dim);
+    border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;
+    transition:background .15s,color .15s,border-color .15s,transform .15s var(--ease);
+  }
+  .feedback-tags button:hover{color:var(--text);border-color:var(--dim)}
+  .feedback-tags button:active{transform:scale(.95)}
+  .feedback-tags button[aria-pressed="true"]{
+    background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .feedback-card textarea{
+    width:100%;min-height:64px;resize:vertical;border:1px solid var(--border);
+    border-radius:10px;background:var(--bg);color:var(--text);
+    padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.6;margin-top:12px;
+  }
+  .feedback-thanks{text-align:center;padding:18px 0 8px}
+  .feedback-thanks .big{font-size:30px;line-height:1;margin-bottom:10px}
+  .feedback-thanks p{font-size:15px;font-weight:700;margin:0}
+
   /* ---------- first-open tour ---------- */
   body.tour-open{overflow:hidden}
   .tour-overlay{position:fixed;inset:0;z-index:130}
@@ -557,13 +695,14 @@
     .sheet{box-shadow:none !important;width:210mm !important;min-height:297mm !important;margin:0 !important;animation:none !important}
     .editable{box-shadow:none !important;background:transparent !important}
     .editable:empty::before{display:none !important}
-    .r-photo.is-empty,.r-photo .ph-overlay{display:none !important}
+    .r-photo.is-empty,.r-photo .ph-overlay,.r-photo .ph-move,.r-photo .ph-resize,
+    .photo-snap-guide{display:none !important}
     .r-photo{cursor:default;box-shadow:none !important}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 <noscript><style>
-  header.top,aside.controls,.divider,.dock,.float-toolbar,.modal-overlay,.tour-overlay{display:none !important}
+  header.top,aside.controls,.divider,.dock,.float-toolbar,.modal-overlay,.tour-overlay,.welcome,.blank-guide{display:none !important}
   .layout{padding-top:14px}
   #wrap{justify-content:center}
   .sheet{width:min(794px,calc(100vw - 28px));min-height:auto}
@@ -595,6 +734,7 @@
     <div class="top-actions">
       <button type="button" class="ibtn" id="btn-interview" aria-label="采访生成简历" data-tip="采访"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="8.5" y1="21" x2="15.5" y2="21"/></svg></button>
       <button type="button" class="ibtn" id="btn-agent" aria-label="Agent 连接说明" data-tip="Agent"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="8" width="15" height="11" rx="2.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.6" r="1.1"/><circle cx="9.2" cy="13" r=".5" fill="currentColor"/><circle cx="14.8" cy="13" r=".5" fill="currentColor"/><path d="M9.5 16.4h5"/></svg></button>
+      <button type="button" class="ibtn" id="btn-help" aria-label="帮助：卡住了看这里" data-tip="帮助"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.7"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg></button>
       <button type="button" class="ibtn" id="btn-fit" aria-label="一键适配一页" data-tip="适配一页"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9.5L19.5 8v13H5Z"/><path d="M14.5 3v5h5"/><path d="M12.25 9v2.2"/><path d="m9.9 10.2 2.35 2.1 2.35-2.1"/><path d="M12.25 17v-2.2"/><path d="m9.9 15.8 2.35-2.1 2.35 2.1"/></svg></button>
       <button type="button" class="ibtn tip-end" id="btn-copy" aria-label="复制为 Markdown" data-tip="复制 Markdown"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 3h9A1.5 1.5 0 0 1 14.5 4.5V5"/></svg></button>
       <div class="dl-wrap">
@@ -613,13 +753,45 @@
     </div>
   </div>
 </header>
+<section class="welcome no-print" id="welcome" aria-labelledby="welcome-title" hidden>
+  <div class="welcome-inner">
+    <button type="button" class="welcome-close" id="welcome-close" aria-label="关闭引导"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="welcome-title">做简历，三条路，任选一条</h2>
+    <p class="welcome-sub">从这三条路里选一条做你自己的；示例版（虚构人物 Alex Chen，带演示水印）可以先看版面效果，不要拿去投递。</p>
+    <div class="welcome-paths">
+      <div class="welcome-path recommended">
+        <div class="path-head"><span class="path-num" aria-hidden="true">1</span><h3>让 AI Agent 采访你</h3><span class="path-badge">推荐</span></div>
+        <p>把本页链接发给你的 Agent，它会先问目标岗位，再逐题采访你并自动填好——你只回答问题，不用打字填表。</p>
+        <div class="path-actions">
+          <button type="button" class="btn primary" id="welcome-copy-agent">复制给 Agent 的话</button>
+          <button type="button" class="btn" id="welcome-open-agent">看 Agent 面板</button>
+        </div>
+      </div>
+      <div class="welcome-path">
+        <div class="path-head"><span class="path-num" aria-hidden="true">2</span><h3>导入已有简历</h3></div>
+        <p>已有 PDF / Word？点导入，文件只在本机浏览器解析、不上传，立刻变成现在这个可编辑版式。</p>
+        <div class="path-actions">
+          <button type="button" class="btn" id="welcome-import">导入简历</button>
+        </div>
+      </div>
+      <div class="welcome-path">
+        <div class="path-head"><span class="path-num" aria-hidden="true">3</span><h3>自己答题生成</h3></div>
+        <p>没有现成简历？点采访，回答几个问题就生成一份；缺的信息会标成 [待补]，不会替你编数字。</p>
+        <div class="path-actions">
+          <button type="button" class="btn" id="welcome-interview">开始采访</button>
+        </div>
+      </div>
+    </div>
+    <p class="welcome-foot"><span>不知道选哪条？有 Agent 选 1，有旧简历选 2，什么都没有选 3。简历内容只存本浏览器、不上传；只有你主动发送下载反馈时，才上传评分、标签和留言，不含简历内容。</span><span class="spacer"></span><button type="button" class="link-btn" id="welcome-help">卡住了？看常见问题</button><button type="button" class="link-btn" id="welcome-dismiss">知道了，关闭</button></p>
+  </div>
+</section>
 <div class="blank-guide no-print" id="blank-guide" hidden>
   <div class="blank-guide-inner">
-    <b>空白简历</b><span>导入你自己的 PDF / Word，或走采访 / Agent——你只回答问题，整理和回填交给 Agent。点示例版可看版面效果。</span>
+    <b>这是空白版，还没有内容</b><span>选一条路开始：1 把链接发给 Agent 让它采访你（推荐，你只回答问题）；2 导入已有 PDF / Word；3 点采访自己答题。也可以直接点纸面上的灰字逐项填。</span>
     <span class="spacer"></span>
-    <button type="button" class="btn" id="guide-import">导入 PDF / Word</button>
-    <button type="button" class="btn" id="guide-interview">采访</button>
-    <button type="button" class="btn primary" id="guide-agent">Agent 连接</button>
+    <button type="button" class="btn primary" id="guide-agent">1 复制给 Agent 的话</button>
+    <button type="button" class="btn" id="guide-import">2 导入 PDF / Word</button>
+    <button type="button" class="btn" id="guide-interview">3 采访答题</button>
   </div>
 </div>
 <noscript><div style="max-width:794px;margin:14px auto 0;padding:0 14px;font-size:13px;line-height:1.6;color:var(--dim)">脚本未启用，正在显示示例版（Alex Chen，演示数据）。启用脚本后可切换空白版 / 示例版、编辑与下载。</div></noscript>
@@ -723,6 +895,7 @@
       <span class="small">支持 .docx / .pdf / .json · 扫描件 PDF 没有文字层，无法解析</span>
     </div>
     <input type="file" id="file-input" accept=".docx,.pdf,.json,application/pdf,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" />
+    <p class="sub" style="margin:10px 0 0">导入失败别慌：扫描版 PDF 没有文字层、读不出来，改用下方粘贴纯文本；旧版 .doc 请先另存为 .docx 再导入。</p>
     <div class="or-line">或粘贴纯文本</div>
     <textarea id="paste-text" aria-label="粘贴简历纯文本"
       placeholder="把简历文字粘贴到这里：第一行作姓名，全大写短行作板块标题，• 或 - 开头作要点，带日期的行作经历头。"></textarea>
@@ -746,17 +919,49 @@
 
 <div class="modal-overlay no-print" id="agent-overlay" inert>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="agent-title">
-    <h2 id="agent-title">Agent 连接</h2>
-    <p class="sub">默认路径：让你的 AI Agent 来采访你——它先确认目标岗位/行业/投递对象，再定制问题；你只回答问题、只看效果，Agent 整理、回填、调版式。把下面这段指令发给 Agent 即可；页面内嵌的机器可读说明在 <code>#agent-manifest</code>（JSON），Agent 读到就知道要问什么、怎么回填。</p>
-    <pre class="agent-pre" id="agent-instruction"></pre>
+    <h2 id="agent-title">让 Agent 采访你（推荐）</h2>
+    <p class="sub">你只回答问题、只看效果，Agent 负责提问、整理、回填和调版式。按这四步走：</p>
+    <ol class="agent-steps">
+      <li>点下面「复制给 Agent 的话」。</li>
+      <li>把这段话发给你的 Agent，并补上本页链接（如果你就是在和 Agent 的对话里打开本页的，直接发这段话就行）。</li>
+      <li>回答 Agent 的问题：它会先问目标岗位，再逐题采访你。</li>
+      <li>采访完回到本页看成品——Agent 会直接把简历填进这个页面，你不用打字填表。</li>
+    </ol>
+    <pre class="agent-pre" id="agent-prompt"></pre>
     <div class="agent-row">
-      <button type="button" class="btn primary" id="agent-copy">复制给 Agent 的指令</button>
-      <button type="button" class="btn" id="agent-export-json">导出当前版 JSON</button>
+      <button type="button" class="btn primary" id="agent-copy">复制给 Agent 的话</button>
+      <button type="button" class="btn" id="agent-copy-full">复制完整指令</button>
+    </div>
+    <p class="agent-note"><b>Agent 打不开网页怎么办？</b>直接回填需要 Agent 能打开网页或执行脚本。如果你的 AI 只是纯聊天机器人、打不开链接，就走兜底：点「复制 JSON 示例格式」发给它，让它采访完按这个格式生成 answers JSON，你再点「导入 JSON」选这个文件，简历一样生成。</p>
+    <div class="agent-row">
+      <button type="button" class="btn" id="agent-copy-example">复制 JSON 示例格式</button>
       <button type="button" class="btn" id="agent-import-json">导入 JSON</button>
+      <button type="button" class="btn" id="agent-export-json">导出当前版 JSON</button>
       <input type="file" id="agent-json-input" accept=".json,application/json" style="display:none" />
       <button type="button" class="btn" id="agent-close">关闭</button>
     </div>
+    <details class="agent-details">
+      <summary>完整指令与页面内嵌说明（给能读页面的 Agent）</summary>
+      <p class="sub" style="margin:8px 0 0">页面内嵌的机器可读说明在 <code>#agent-manifest</code>（JSON），Agent 读到就知道要问什么、怎么回填。下面是完整指令全文：</p>
+      <pre class="agent-pre" id="agent-instruction"></pre>
+    </details>
     <p class="modal-status" id="agent-status" role="alert"></p>
+  </div>
+</div>
+
+<div class="modal-overlay no-print" id="feedback-overlay" inert>
+  <div class="modal feedback-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+    <div id="feedback-body"></div>
+  </div>
+</div>
+<div class="modal-overlay no-print" id="help-overlay" inert>
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <h2 id="help-title">帮助：卡住了看这里</h2>
+    <div id="help-body"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="help-tour">重新看导览</button>
+      <button type="button" class="btn primary" id="help-close">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -1184,7 +1389,7 @@
      },
      "photo": {
       "type": "string",
-      "description": "Optional. Owner-provided photo as a data URL (data:image/jpeg|png|webp|gif;base64,...), ideally compressed to <=600px / <=~650KB. Stored only in the browser localStorage / exported file, never uploaded. Omit if the owner has not provided one; never invent or fetch a face. The owner can upload, crop, reshape (rounded square / circle), delete, or hide the photo slot in the editor."
+      "description": "Optional. Owner-provided photo as a data URL (data:image/jpeg|png|webp|gif;base64,...), ideally compressed to <=600px / <=~650KB. Stored only in the browser localStorage / exported file, never uploaded. Omit if the owner has not provided one; never invent or fetch a face. The owner can upload, crop, reshape (rounded square / circle), drag to reposition (left/center/right) or resize (60-140px), delete, or hide the photo slot in the editor."
      }
     }
    },
@@ -1287,7 +1492,7 @@
  },
  "resumeSchema": {
   "type": "object",
-  "description": "A resume document (export/import JSON, getResume/setResume). Sections are generic: each section has a title (rename freely; sections can be added/removed/reordered in the editor) and entries (multiple per section), each entry has title/date/sub/bullets — no field is tied to a specific kind of experience. Default skeleton sections: EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES. Text fields are plain strings or structured rich text {runs:[{text,bold?,italic?,color?}]}; only bold/italic/#rrggbb color marks survive sanitization. summary is a string or an array of rich-text lines. Divider rules are booleans (nameRule/metaRule/summaryRules/section.rule/entry.rule/entry.subRule/entry.bulletRules). photo is the optional photo slot beside the name: {src: data URL or null, hidden: boolean (true reclaims the space, e.g. for ATS), shape: \"rounded\" | \"circle\", scale: 1-2.5 zoom, x/y: 0-100 framing position, w/h: source pixels}. Only data:image/jpeg|png|webp|gif;base64 sources survive sanitization (size-capped); external URLs are dropped.",
+  "description": "A resume document (export/import JSON, getResume/setResume). Sections are generic: each section has a title (rename freely; sections can be added/removed/reordered in the editor) and entries (multiple per section), each entry has title/date/sub/bullets — no field is tied to a specific kind of experience. Default skeleton sections: EDUCATION / EXPERIENCE / PROJECTS / SKILLS & LANGUAGES. Text fields are plain strings or structured rich text {runs:[{text,bold?,italic?,color?}]}; only bold/italic/#rrggbb color marks survive sanitization. summary is a string or an array of rich-text lines. Divider rules are booleans (nameRule/metaRule/summaryRules/section.rule/entry.rule/entry.subRule/entry.bulletRules). photo is the optional photo slot in the header: {src: data URL or null, hidden: boolean (true reclaims the space, e.g. for ATS), shape: \"rounded\" | \"circle\", scale: 1-2.5 zoom, x/y: 0-100 framing position, w/h: source pixels, pos: \"right\" (beside name, default) | \"left\" | \"center\" (above name), size: 60-140 px edge}. Only data:image/jpeg|png|webp|gif;base64 sources survive sanitization (size-capped); external URLs are dropped.",
   "properties": {
    "name": {
     "oneOf": [
@@ -1334,7 +1539,7 @@
    },
    "photo": {
      "type": "object",
-     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop. Stored locally only, never uploaded.",
+     "description": "Optional photo slot beside the name. src is a data URL (data:image/jpeg|png|webp|gif;base64,...) or null for the empty upload placeholder; hidden=true hides the slot and reclaims the layout space; shape is rounded (default) or circle; scale/x/y frame the crop; pos is right (default) / left / center; size is 60-140px. Stored locally only, never uploaded.",
      "properties": {
       "src": { "type": ["string", "null"] },
       "hidden": { "type": "boolean" },
@@ -1720,7 +1925,7 @@
    "label": "采访版"
   }
  ],
- "privacy": "Everything runs locally in this file. No network requests. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere.",
+ "privacy": "Resume content runs locally in this file and is never uploaded. The only network request is optional download feedback: if the owner chooses to send it, rating/tags/note (no resume content, name, or contact details) POST to the same-origin /resume/feedback; offline or file:// feedback queues in localStorage and retries later. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere.",
  "license": "MIT",
  "interviewGuidance": {
   "en": "The questions below are only a generic skeleton (Basics / Education / Experience / Projects / Skills). Do NOT read them out as a fixed questionnaire. First confirm with the owner: target role, industry, and who will read this resume. Then tailor the interview to that job — ask about the metrics, tools, scope, and experiences that matter for it, skip what does not, and adjust follow-up questions as answers come in. Sections can be added, removed, or renamed to fit the target.",
@@ -1795,7 +2000,7 @@ var DEFAULT_SETTINGS = {
   version: "example", fontPt: 10, lineHeight: 1.38, sectionGap: 16,
   titleGap: 7, itemGap: 3, pageMargin: 52, accent: "#111111", serif: false, font: "helvetica",
   sidebarCollapsed: false, sidebarWidth: DEFAULT_SIDEBAR_W, zoom: null, lang: "zh",
-  tourSeen: false
+  tourSeen: false, welcomeDismissed: false
 };
 var LAYOUT_KEYS = ["fontPt","lineHeight","sectionGap","titleGap","itemGap","pageMargin","accent","font"];
 
@@ -1963,8 +2168,11 @@ function setSummaryLines(doc, lines){
   doc.summary = (lines || []).filter(function(l){ return !richIsEmpty(l); });
 }
 /* ---------------- photo slot ----------------
-   照片位在姓名区右侧（方形圆角默认，可切圆形），每版 doc 各一份：
-   {src, placeholder, hidden, shape, scale, x, y, w, h, set}。
+   照片位在姓名区（方形圆角默认，可切圆形），每版 doc 各一份：
+   {src, placeholder, hidden, shape, scale, x, y, w, h, pos, size, set}。
+   pos: right（姓名旁，默认）/ left（姓名左侧）/ center（居中上方）；
+   size: 边长 60–140px（默认 92）。拖左上把手换位置（吸附左/中/右），
+   拖右下角或滑杆调大小，拖照片本身调取景。
    src 只收 data:image/(jpeg|png|webp|gif);base64（限长），外链一律丢弃；
    上传时在本机压缩成 data URL，随 state 存 localStorage，不上传服务器。
    placeholder:"demo" 是示例版的人像轮廓占位；空占位只在编辑时显示，
@@ -1973,7 +2181,15 @@ var PHOTO_SIZE = 92;
 var PHOTO_MAX_CHARS = 900000;
 function defaultPhoto(placeholder){
   return { src: null, placeholder: placeholder || null, hidden: false,
-    shape: "rounded", scale: 1, x: 50, y: 50, w: 0, h: 0, set: false };
+    shape: "rounded", scale: 1, x: 50, y: 50, w: 0, h: 0,
+    pos: "right", size: PHOTO_SIZE, set: false };
+}
+function photoSize(photo){
+  var n = Number(photo && photo.size);
+  return isFinite(n) && n > 0 ? Math.min(140, Math.max(60, Math.round(n))) : PHOTO_SIZE;
+}
+function photoPos(photo){
+  return photo && (photo.pos === "left" || photo.pos === "center") ? photo.pos : "right";
 }
 function validPhotoSrc(v){
   return typeof v === "string" && v.length <= PHOTO_MAX_CHARS
@@ -1999,6 +2215,8 @@ function sanitizePhoto(v){
   out.y = num(v.y, 0, 100, 50);
   out.w = Math.round(num(v.w, 0, 20000, 0));
   out.h = Math.round(num(v.h, 0, 20000, 0));
+  out.pos = (v.pos === "left" || v.pos === "center") ? v.pos : "right";
+  out.size = Math.round(num(v.size, 60, 140, PHOTO_SIZE));
   out.set = !!v.set || !!out.src;
   return out;
 }
@@ -2006,15 +2224,16 @@ function photoOf(doc){
   if (!doc.photo || typeof doc.photo !== "object") doc.photo = defaultPhoto();
   return doc.photo;
 }
-/* cover 取景几何：返回图片在 92x92 框内的绘制尺寸与偏移，
+/* cover 取景几何：返回图片在 size×size 框内的绘制尺寸与偏移，
    DOM 渲染与 PDF canvas 共用同一套数，保证所见即所得。 */
 function photoGeom(photo){
+  var size = photoSize(photo);
   var iw = photo.w > 0 ? photo.w : 600, ih = photo.h > 0 ? photo.h : 600;
-  var k = Math.max(PHOTO_SIZE / iw, PHOTO_SIZE / ih) * (photo.scale || 1);
+  var k = Math.max(size / iw, size / ih) * (photo.scale || 1);
   var w = iw * k, h = ih * k;
-  return { w: w, h: h,
-    left: (PHOTO_SIZE - w) * (photo.x / 100),
-    top: (PHOTO_SIZE - h) * (photo.y / 100) };
+  return { w: w, h: h, size: size,
+    left: (size - w) * (photo.x / 100),
+    top: (size - h) * (photo.y / 100) };
 }
 function applyPhotoImgStyle(img, photo){
   var g = photoGeom(photo);
@@ -2192,7 +2411,12 @@ function normalize(raw, fallback){
   }
   var legacy = raw.schemaVersion !== 2;
   takeDocs(raw.docs, legacy);
-  if (out.docs.blank && isBlankDoc(out.docs.blank)) out.docs.blank = blankDoc();
+  if (out.docs.blank && isBlankDoc(out.docs.blank)){
+    /* 骨架重置但保留照片位设置（位置/大小/形状/隐藏是用户版面选择） */
+    var blankPhoto = out.docs.blank.photo;
+    out.docs.blank = blankDoc();
+    if (blankPhoto) out.docs.blank.photo = blankPhoto;
+  }
   /* 旧版示例是 AA BB CC DD 占位：本地存的旧示例换成虚构模拟人物版，
      用户自己改过的示例（姓名/邮箱已不是占位）不动。 */
   if (out.docs.example &&
@@ -2226,6 +2450,7 @@ function normalize(raw, fallback){
     if (typeof rs.sidebarCollapsed === "boolean") s.sidebarCollapsed = rs.sidebarCollapsed;
     if (rs.lang === "zh" || rs.lang === "en") s.lang = rs.lang;
     if (typeof rs.tourSeen === "boolean") s.tourSeen = rs.tourSeen;
+    if (typeof rs.welcomeDismissed === "boolean") s.welcomeDismissed = rs.welcomeDismissed;
     var w = Number(rs.sidebarWidth);
     if (rs.sidebarWidth !== undefined && isFinite(w)){
       s.sidebarWidth = Math.min(420, Math.max(180, w));
@@ -2414,7 +2639,69 @@ var I18N_EN = {
   "未知错误": "Unknown error",
   "黑色": "Black", "深青": "Teal", "陶土": "Terracotta", "深绿": "Forest",
   "紫": "Purple", "金": "Gold", "墨色": "Ink", "陶土红": "Terracotta red",
-  "金棕": "Bronze", "正红": "Red"
+  "金棕": "Bronze", "正红": "Red",
+  "帮助": "Help", "帮助：卡住了看这里": "Help: stuck? Start here",
+  "做简历，三条路，任选一条": "Three ways to make your resume — pick one",
+  "从这三条路里选一条做你自己的；示例版（虚构人物 Alex Chen，带演示水印）可以先看版面效果，不要拿去投递。":
+    "Below is the Example version (fictional Alex Chen, with a demo watermark) so you can see the layout. To make your own, start with one of these three paths:",
+  "让 AI Agent 采访你": "Let your AI agent interview you", "推荐": "Recommended",
+  "把本页链接发给你的 Agent，它会先问目标岗位，再逐题采访你并自动填好——你只回答问题，不用打字填表。":
+    "Send this page's link to your agent. It asks about the target role first, then interviews you question by question and fills everything in — you only answer, no form-filling.",
+  "复制给 Agent 的话": "Copy the message for your agent",
+  "看 Agent 面板": "Open the Agent panel",
+  "导入已有简历": "Import an existing resume",
+  "已有 PDF / Word？点导入，文件只在本机浏览器解析、不上传，立刻变成现在这个可编辑版式。":
+    "Already have a PDF / Word resume? Import it — the file is parsed locally in your browser, never uploaded, and becomes this editable layout.",
+  "自己答题生成": "Answer questions yourself",
+  "没有现成简历？点采访，回答几个问题就生成一份；缺的信息会标成 [待补]，不会替你编数字。":
+    "No resume yet? Tap Interview and answer a few questions. Gaps become [待补] placeholders — nothing is invented for you.",
+  "开始采访": "Start interview",
+  "不知道选哪条？有 Agent 选 1，有旧简历选 2，什么都没有选 3。简历内容只存本浏览器、不上传；只有你主动发送下载反馈时，才上传评分、标签和留言，不含简历内容。":
+    "Not sure? Agent → 1, old resume → 2, starting from zero → 3. Resume content stays in this browser, never uploaded; only feedback you choose to send after downloading (rating, tags, note — no resume content) is uploaded.",
+  "卡住了？看常见问题": "Stuck? See common questions",
+  "知道了，关闭": "Got it, close", "关闭引导": "Close guide",
+  "这是空白版，还没有内容": "This is the Blank version — no content yet",
+  "选一条路开始：1 把链接发给 Agent 让它采访你（推荐，你只回答问题）；2 导入已有 PDF / Word；3 点采访自己答题。也可以直接点纸面上的灰字逐项填。":
+    "Pick a path: 1 send the link to your agent and let it interview you (recommended — you only answer); 2 import a PDF / Word resume; 3 answer the Interview questions. Or click the grey text on the page and fill it in directly.",
+  "1 复制给 Agent 的话": "1 Copy the agent message",
+  "2 导入 PDF / Word": "2 Import PDF / Word",
+  "3 采访答题": "3 Interview",
+  "导入失败别慌：扫描版 PDF 没有文字层、读不出来，改用下方粘贴纯文本；旧版 .doc 请先另存为 .docx 再导入。":
+    "Import failed? Scanned PDFs have no text layer to read — paste plain text below instead. Save old .doc files as .docx first.",
+  "让 Agent 采访你（推荐）": "Let your agent interview you (recommended)",
+  "你只回答问题、只看效果，Agent 负责提问、整理、回填和调版式。按这四步走：":
+    "You only answer and review; the agent asks, organizes, fills in, and tunes the layout. Four steps:",
+  "点下面「复制给 Agent 的话」。": "Copy the message below.",
+  "把这段话发给你的 Agent，并补上本页链接（如果你就是在和 Agent 的对话里打开本页的，直接发这段话就行）。":
+    "Send it to your agent and add this page's link (if you opened this page inside the agent chat, just send the message).",
+  "回答 Agent 的问题：它会先问目标岗位，再逐题采访你。":
+    "Answer its questions: target role first, then one question at a time.",
+  "采访完回到本页看成品——Agent 会直接把简历填进这个页面，你不用打字填表。":
+    "Come back to this page for the result — the agent fills the resume in here directly. No form-filling.",
+  "复制完整指令": "Copy full instruction",
+  "Agent 打不开网页怎么办？": "What if your agent can't open web pages? ",
+  "直接回填需要 Agent 能打开网页或执行脚本。如果你的 AI 只是纯聊天机器人、打不开链接，就走兜底：点「复制 JSON 示例格式」发给它，让它采访完按这个格式生成 answers JSON，你再点「导入 JSON」选这个文件，简历一样生成。":
+    "Direct fill-in needs an agent that can open pages or run scripts. If yours is chat-only, use the fallback: copy the JSON example format, send it over, have it produce an answers JSON after the interview, then import that file here — same result.",
+  "复制 JSON 示例格式": "Copy JSON example format",
+  "完整指令与页面内嵌说明（给能读页面的 Agent）":
+    "Full instruction and embedded spec (for agents that can read the page)",
+  "页面内嵌的机器可读说明在": "The machine-readable spec is embedded in",
+  "（JSON），Agent 读到就知道要问什么、怎么回填。下面是完整指令全文：":
+    " (JSON) — the agent reads it to know what to ask and how to submit. Full instruction below:",
+  "你的姓名（点这里填）": "Your name (click to fill)",
+  "一句话简介：你是谁、擅长什么、想找什么工作（可留空）":
+    "One-line summary: who you are, what you're good at, what you want (optional)",
+  "学校名称": "School name", "公司 — 职位": "Company — Role",
+  "项目名称": "Project name", "技能类别（可留空）": "Skill category (optional)",
+  "起止年月，如 2021 – 2024": "Dates, e.g. 2021 – 2024",
+  "点这里写：主修课程 / 成绩 / 校园经历，一行一条":
+    "Click to write: courses / grades / campus experience, one per line",
+  "点这里写：你做了什么、结果如何，最好带数字":
+    "Click to write: what you did and the result, with numbers if you have them",
+  "点这里写：项目做了什么、你的角色、成果":
+    "Click to write: what the project did, your role, the outcome",
+  "点这里写：工具 / 技能 / 语言，一行一类":
+    "Click to write: tools / skills / languages, one category per line"
 };
 var I18N_ZH = {};
 Object.keys(I18N_EN).forEach(function(k){
@@ -2465,7 +2752,7 @@ function applyI18n(){
     langBtn.setAttribute("aria-pressed", String(isEn()));
   }
   document.title = i18nText(document.title);
-  var skip = "#content, #static-docs, #agent-manifest, #agent-instruction, #interview-body, #tour-overlay, script, style";
+  var skip = "#content, #static-docs, #agent-manifest, #agent-instruction, #agent-prompt, #interview-body, #tour-overlay, #help-overlay, #feedback-overlay, script, style";
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   var nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -2673,18 +2960,22 @@ function editableDom(value, label, cls, style, path, kind, si, ei, bi, placehold
 
 /* 照片位 DOM：有照片显示照片，示例版显示人像轮廓占位，
    空占位是虚线上传框（打印/PDF 不占位）；hidden 时整位不渲染。 */
-function buildPhotoEl(doc){
+function buildPhotoEl(doc, opts){
   var photo = photoOf(doc);
   if (photo.hidden) return null;
   var frame = document.createElement("div");
   frame.className = "r-photo" + (photo.shape === "circle" ? " is-circle" : "");
   frame.dataset.photo = "1";
+  frame.dataset.pos = photoPos(photo);
+  frame.style.width = photoSize(photo) + "px";
+  frame.style.height = photoSize(photo) + "px";
   frame.setAttribute("role", "button");
   frame.setAttribute("tabindex", "0");
   if (photo.src){
     frame.classList.add("has-photo");
     frame.setAttribute("aria-label", t("简历照片，点击调整", "Resume photo, click to adjust"));
-    frame.title = t("拖动调整取景 · 点击更换/隐藏", "Drag to frame · click to replace or hide");
+    frame.title = t("拖照片调取景 · 拖左上把手换位置 · 拖右下角调大小 · 点击更换/隐藏",
+      "Drag photo to frame · drag top-left grip to move · drag corner to resize · click to replace/hide");
     var img = document.createElement("img");
     img.src = photo.src;
     img.alt = t("简历照片", "Resume photo");
@@ -2721,6 +3012,20 @@ function buildPhotoEl(doc){
     sub.textContent = t("点击或拖放", "Click or drop");
     frame.appendChild(sub);
   }
+  if (opts && opts.interactive){
+    var move = document.createElement("span");
+    move.className = "ph-move";
+    move.setAttribute("aria-hidden", "true");
+    move.title = t("拖动换位置（左 / 中 / 右吸附）", "Drag to move (snaps left / center / right)");
+    move.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+    frame.appendChild(move);
+    var resize = document.createElement("span");
+    resize.className = "ph-resize";
+    resize.setAttribute("aria-hidden", "true");
+    resize.title = t("拖动调大小（60–140px）", "Drag to resize (60–140px)");
+    resize.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 9v11H9"/><path d="m20 20-7-7"/></svg>';
+    frame.appendChild(resize);
+  }
   return frame;
 }
 
@@ -2738,26 +3043,40 @@ function buildDocFragment(doc, s, opts){
     nameStyle.borderBottom = "1px solid " + accent;
     nameStyle.paddingBottom = "6px";
   }
+  var skeleton = !!(opts && opts.skeleton);
   headerText.appendChild(editableDom(doc.name, "姓名", "r-name", nameStyle, "name", "name",
-    null, null, null, "姓名"));
+    null, null, null, skeleton ? "你的姓名（点这里填）" : "姓名"));
   var metaStyle = { fontSize: (s.fontPt * 0.95) + "pt" };
   if (ruleValue(doc.metaRule, "meta")){
     metaStyle.borderBottom = "1px solid " + hexToRgba(accent, 0.45);
   }
   headerText.appendChild(editableDom(doc.meta, "联系方式行", "r-meta", metaStyle, "meta", "meta",
     null, null, null, "目标岗位 · 城市 · 电话 · 邮箱"));
-  summaryLinesOf(doc).forEach(function(line, idx){
+  var summaryLines = summaryLinesOf(doc);
+  if (skeleton && !summaryLines.length) summaryLines = [emptyRich()];
+  summaryLines.forEach(function(line, idx){
     var style = {};
     if (ruleValue((doc.summaryRules || [])[idx], "summary")){
       style.borderBottom = "1px solid " + accent;
       style.paddingBottom = "6px";
     }
     headerText.appendChild(editableDom(line, "简介", "r-summary", style,
-      "summary." + idx, "summary", null, null, idx, "简介"));
+      "summary." + idx, "summary", null, null, idx,
+      skeleton ? "一句话简介：你是谁、擅长什么、想找什么工作（可留空）" : "简介"));
   });
-  header.appendChild(headerText);
-  var photoEl = buildPhotoEl(doc);
-  if (photoEl) header.appendChild(photoEl);
+  var photoEl = buildPhotoEl(doc, opts);
+  if (photoEl){
+    header.classList.add("pos-" + photoPos(photoOf(doc)));
+    if (photoPos(photoOf(doc)) === "right"){
+      header.appendChild(headerText);
+      header.appendChild(photoEl);
+    } else {
+      header.appendChild(photoEl);
+      header.appendChild(headerText);
+    }
+  } else {
+    header.appendChild(headerText);
+  }
   frag.appendChild(header);
   doc.sections.forEach(function(section, si){
     var secEl = document.createElement("section");
@@ -2785,12 +3104,15 @@ function buildDocFragment(doc, s, opts){
           head.style.borderBottom = "1px solid " + accent;
           head.style.paddingBottom = "4px";
         }
+        var titlePh = ["学校名称", "公司 — 职位", "项目名称", "技能类别（可留空）"][si];
         head.appendChild(editableDom(entry.title, "条目标题", "r-entry-title",
           { fontSize: (s.fontPt * 1.02) + "pt" },
-          "sections." + si + ".entries." + ei + ".title", "entry", si, ei, null, "条目标题"));
+          "sections." + si + ".entries." + ei + ".title", "entry", si, ei, null,
+          skeleton && titlePh ? titlePh : "条目标题"));
         head.appendChild(editableDom(entry.date, "日期", "r-entry-date",
           { fontSize: (s.fontPt * 0.95) + "pt" },
-          "sections." + si + ".entries." + ei + ".date", "entry", si, ei, null, "日期"));
+          "sections." + si + ".entries." + ei + ".date", "entry", si, ei, null,
+          skeleton ? "起止年月，如 2021 – 2024" : "日期"));
         entryEl.appendChild(head);
       }
       if (!richIsEmpty(entry.sub)){
@@ -2818,8 +3140,14 @@ function buildDocFragment(doc, s, opts){
         dot.style.color = accent;
         dot.textContent = "•";
         li.appendChild(dot);
+        var bulletPh = [
+          "点这里写：主修课程 / 成绩 / 校园经历，一行一条",
+          "点这里写：你做了什么、结果如何，最好带数字",
+          "点这里写：项目做了什么、你的角色、成果",
+          "点这里写：工具 / 技能 / 语言，一行一类"][si];
         li.appendChild(editableDom(bullet, "要点 " + (bi + 1), "", null,
-          "sections." + si + ".entries." + ei + ".bullets." + bi, "bullet", si, ei, bi, "要点"));
+          "sections." + si + ".entries." + ei + ".bullets." + bi, "bullet", si, ei, bi,
+          skeleton && bulletPh ? bulletPh : "要点"));
         ul.appendChild(li);
       });
       entryEl.appendChild(ul);
@@ -2840,9 +3168,12 @@ function renderSheet(){
   sheet.style.setProperty("--sheet-accent", accent);
   hideToolbar(); /* 先清当前行：销毁聚焦元素时同步派发的 focusout 不能按旧路径回写 */
   sheet.classList.toggle("is-example", s.version === "example"); /* 水印只随示例版 */
-  el("content").replaceChildren(buildDocFragment(doc, s, { skeleton: s.version === "blank" }));
+  el("content").replaceChildren(buildDocFragment(doc, s,
+    { skeleton: s.version === "blank", interactive: true }));
   var guide = el("blank-guide");
-  if (guide) guide.hidden = !(s.version === "blank" && isBlankDoc(doc));
+  /* 欢迎卡还在时不叠空白引导条，关掉欢迎卡后才出现 */
+  if (guide) guide.hidden = !(s.version === "blank" && isBlankDoc(doc)
+    && state.settings.welcomeDismissed);
   updateTabs();
   updateCounts();
   syncPhotoControls();
@@ -3108,6 +3439,17 @@ function renderControls(){
   tourLabel.textContent = t("导览", "Tour");
   tourBtn.appendChild(tourLabel);
   tourRow.appendChild(tourBtn);
+  var helpBtn = document.createElement("button");
+  helpBtn.type = "button";
+  helpBtn.className = "tour-entry";
+  helpBtn.id = "btn-help-side";
+  helpBtn.setAttribute("aria-label", t("帮助：卡住了看这里", "Help: stuck? Start here"));
+  helpBtn.dataset.tip = t("帮助", "Help");
+  helpBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.7"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>';
+  var helpLabel = document.createElement("span");
+  helpLabel.textContent = t("帮助", "Help");
+  helpBtn.appendChild(helpLabel);
+  tourRow.appendChild(helpBtn);
   box.appendChild(tourRow);
 }
 
@@ -3247,8 +3589,10 @@ function openPhotoPopover(anchor){
   var hint = document.createElement("p");
   hint.className = "ph-hint";
   hint.textContent = photo.src
-    ? t("拖动照片调整取景，滑杆缩放。只存本机浏览器，不上传。", "Drag the photo to frame it; use the slider to zoom. Stored only in this browser.")
-    : t("演示占位图。换成自己的照片后只存本机浏览器，不上传；投 ATS 时可隐藏整位。", "Demo placeholder. Your photo stays in this browser, never uploaded; hide the slot for ATS.");
+    ? t("拖照片本身调取景，拖左上把手换位置（左/中/右吸附），拖右下角或下方滑杆调大小。只存本机浏览器，不上传。",
+        "Drag the photo to frame it, the top-left grip to move it (snaps left/center/right), the corner or slider to resize. Stored only in this browser.")
+    : t("演示占位图。拖左上把手可换位置（左/中/右），拖右下角调大小。换成自己的照片后只存本机浏览器，不上传；投 ATS 时可隐藏整位。",
+        "Demo placeholder. Drag the top-left grip to move it, the corner to resize. Your photo stays in this browser, never uploaded; hide the slot for ATS.");
   pop.appendChild(hint);
   var row = document.createElement("div");
   row.className = "ph-row";
@@ -3266,6 +3610,39 @@ function openPhotoPopover(anchor){
   popBtn(t("隐藏照片位", "Hide slot"), "hide");
   if (photo.src || photo.placeholder) popBtn(t("删除", "Delete"), "delete", "danger");
   pop.appendChild(row);
+  var posRow = document.createElement("div");
+  posRow.className = "ph-pos-row";
+  posRow.setAttribute("role", "group");
+  posRow.setAttribute("aria-label", t("照片位置", "Photo position"));
+  [["left", t("左侧", "Left")], ["center", t("居中", "Center")],
+   ["right", t("右侧", "Right")]].forEach(function(pair){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.dataset.photoPop = "pos-" + pair[0];
+    b.setAttribute("aria-pressed", String(photoPos(photo) === pair[0]));
+    b.textContent = pair[1];
+    posRow.appendChild(b);
+  });
+  pop.appendChild(posRow);
+  var sizeRow = document.createElement("div");
+  sizeRow.className = "ph-zoom";
+  var sizeLab = document.createElement("span");
+  sizeLab.textContent = t("大小", "Size");
+  sizeRow.appendChild(sizeLab);
+  var sizeInput = document.createElement("input");
+  sizeInput.type = "range";
+  sizeInput.min = "60"; sizeInput.max = "140"; sizeInput.step = "1";
+  sizeInput.value = String(photoSize(photo));
+  sizeInput.setAttribute("aria-label", t("照片大小（60–140px）", "Photo size (60–140px)"));
+  sizeInput.id = "photo-size";
+  sizeRow.appendChild(sizeInput);
+  var sizeVal = document.createElement("span");
+  sizeVal.className = "ph-size-val";
+  sizeVal.id = "photo-size-val";
+  sizeVal.textContent = photoSize(photo) + "px";
+  sizeRow.appendChild(sizeVal);
+  pop.appendChild(sizeRow);
   if (photo.src){
     var zoomRow = document.createElement("div");
     zoomRow.className = "ph-zoom";
@@ -3605,7 +3982,7 @@ function lineOp(act){
     } else if (ctx.kind === "summary"){
       var lines = summaryLines();
       if (!Array.isArray(doc.summaryRules)) doc.summaryRules = [];
-      var lat = ctx.bi + (after ? 1 : 0);
+      var lat = Math.min(ctx.bi + (after ? 1 : 0), lines.length);
       lines.splice(lat, 0, richFromText(t("新段落", "New paragraph")));
       doc.summaryRules.splice(lat, 0, false);
       setSummary(lines);
@@ -4957,6 +5334,7 @@ function downloadJSON(){
   a.click();
   a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  showFeedback("json");
 }
 /* 开源版导出（MIT）：文件本身已无真实人物数据，导出即当前文件——
    只剥掉导入版/采访版与空白/示例的编辑痕迹，回到示例版（默认打开，
@@ -4985,13 +5363,15 @@ function buildOssHtml(){
   });
   var guide = q("#blank-guide");
   if (guide) guide.hidden = true;
-  ["#interview-body", "#interview-actions", "#agent-instruction",
-   "#agent-status", "#interview-status", "#modal-status", "#toast",
+  var welcome = q("#welcome");
+  if (welcome) welcome.hidden = false;
+  ["#interview-body", "#interview-actions", "#agent-instruction", "#agent-prompt",
+   "#agent-status", "#interview-status", "#modal-status", "#toast", "#help-body", "#feedback-body",
    "#photo-popover"].forEach(function(sel){
     var node = q(sel);
     if (node) node.replaceChildren();
   });
-  ["#interview-overlay", "#agent-overlay", "#modal-overlay", "#float-toolbar", "#photo-popover"]
+  ["#interview-overlay", "#agent-overlay", "#modal-overlay", "#help-overlay", "#feedback-overlay", "#float-toolbar", "#photo-popover"]
     .forEach(function(sel){
       var node = q(sel);
       if (node){ node.classList.remove("show"); node.setAttribute("inert", ""); }
@@ -5041,6 +5421,7 @@ function buildOssHtml(){
   };
   ossState.settings.version = "example";
   ossState.settings.tourSeen = false;
+  ossState.settings.welcomeDismissed = false;
   var html = "<!doctype html>\n" + root.outerHTML;
   var payload = JSON.stringify(ossState).replace(/</g, "\\u003c");
   html = html.replace(/var EMBEDDED = .*?; \/\*__EMBEDDED__\*\//,
@@ -5067,9 +5448,17 @@ function downloadOssHtml(){
   a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
   showToast(t("开源版已导出：示例版（虚构模拟人物，带演示数据水印）+ 空白板、无真实人物数据，默认打开示例版（MIT）", "Open-source version exported: Example (fictional person, demo watermark) + Blank, no real personal data, opens on Example (MIT)"));
+  showFeedback("html");
 }
-function copyText(text, doneMsg){
-  function done(){ showToast(doneMsg || t("已复制", "Copied")); }
+function copyText(text, doneMsg, onDone){
+  function done(){
+    showToast(doneMsg || t("已复制", "Copied"));
+    if (onDone) onDone(true);
+  }
+  function fail(){
+    showToast(t("复制失败，请选中文字手动复制", "Copy failed — select the text and copy manually"));
+    if (onDone) onDone(false);
+  }
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
   } else fallback();
@@ -5079,10 +5468,347 @@ function copyText(text, doneMsg){
     ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
     ta.remove();
-    done();
+    if (ok) done(); else fail();
   }
+}
+/* 复制成功后按钮短暂变绿打勾，让用户确信复制到了 */
+function flashCopied(btn, ok){
+  if (!btn || !ok) return;
+  if (btn.dataset.flashTimer) clearTimeout(Number(btn.dataset.flashTimer));
+  if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+  btn.textContent = t("✓ 已复制，去发给 Agent", "✓ Copied — send it to your agent");
+  btn.classList.add("copied");
+  btn.dataset.flashTimer = String(setTimeout(function(){
+    btn.textContent = btn.dataset.origLabel;
+    btn.classList.remove("copied");
+    delete btn.dataset.origLabel;
+    delete btn.dataset.flashTimer;
+  }, 2400));
+}
+function copyAgentPrompt(btn){
+  copyText(agentPromptText(),
+    t("已复制，去发给你的 Agent 并补上本页链接", "Copied — send it to your agent with this page's link"),
+    function(ok){ flashCopied(btn, ok); });
+}
+
+/* 发给 Agent 的话：用户复制后发给自己的 Agent，补上本页链接即可。
+   不自动塞当前地址：本地文件/内嵌打开时地址没有意义，链接由用户补。 */
+function agentPromptText(){
+  if (typeof isEn === "function" && isEn()){
+    return [
+      "Please help me make my resume with this page:",
+      "Page link: (paste the link of the page you opened here; skip this if you can already open the page)",
+      "Please: 1) open the link and read the embedded spec (#agent-manifest);",
+      "2) first ask me the target role, industry, and who will read this resume;",
+      "3) then interview me one question at a time — I only answer questions, do not make me fill in a form;",
+      "4) when done, fill the answers back into the page to generate the resume and fit it to one page;",
+      "5) finally show me only the finished resume and the remaining [待补] list.",
+      "Never invent numbers, dates, or contact details; leave gaps as [待补].",
+      "If you cannot open web pages, generate an answers JSON in the format from the page spec and give it to me to import."
+    ].join("\n");
+  }
+  return [
+    "请帮我做简历，用这个页面：",
+    "本页链接：（把你打开这个页面的链接粘贴到这里；如果你已经能打开这个页面，就不用补）",
+    "请你：1）先打开链接，读页面内嵌的说明（#agent-manifest）；",
+    "2）先问我目标岗位、行业和投递对象；",
+    "3）再逐题采访我，一次一题——我只回答问题，不要让我打字填表；",
+    "4）问完把答案回填进页面生成简历，并适配成一页；",
+    "5）最后只给我看成品和还缺的 [待补] 清单。",
+    "不要编造数字、日期和联系方式，缺的就留 [待补]。",
+    "如果你打不开网页，就按页面说明里的 answers 格式生成一份 JSON 给我，我自己导入。"
+  ].join("\n");
+}
+/* 纯聊天 Agent 兜底：answers JSON 示例格式（字段名不要改） */
+function answersExampleText(){
+  var en = typeof isEn === "function" && isEn();
+  var obj = {
+    basics: {
+      name: en ? "Your name" : "你的姓名",
+      targetRole: en ? "Target role" : "目标岗位",
+      targetIndustry: en ? "Target industry" : "目标行业",
+      audience: en ? "Who will read this" : "投递对象",
+      city: en ? "City" : "城市", phone: "", email: "", link: "",
+      summary: en ? "One-line summary" : "一句话简介"
+    },
+    education: [{ school: en ? "School" : "学校", degree: en ? "Degree / major" : "学位 / 专业",
+      period: "2021 – 2025", courses: en ? "Course 1\nCourse 2" : "课程一\n课程二", grades: "" }],
+    experience: [{ organization: en ? "Company" : "公司", role: en ? "Role" : "职位",
+      period: "2023 – Present",
+      duties: en ? "What you did, one per line" : "你做了什么，一行一条",
+      results: en ? "Results with numbers, one per line" : "成果，最好带数字，一行一条" }],
+    projects: [{ name: en ? "Project" : "项目", role: en ? "Your role" : "你的角色",
+      period: "2024", duties: "", results: "" }],
+    skills: { core: en ? "Core skills" : "核心技能", tools: en ? "Tools" : "工具",
+      languages: en ? "Languages" : "语言" }
+  };
+  return JSON.stringify(obj, null, 2);
+}
+
+/* ---------------- download feedback ----------------
+   每次下载完成弹反馈卡。发送 POST 同源相对路径 /resume/feedback
+   （部署版 CSP connect-src 'self' 放行；不写死域名）。只发
+   {rating,tags,text,version,ts}，不含任何简历内容/姓名/联系方式。
+   失败或 file:// 打开时存 localStorage 队列，下次联网自动重试，
+   只给温和提示，不报错吓人。 */
+var FEEDBACK_QUEUE_KEY = "resume-editor-html:feedback-queue:v1";
+var FEEDBACK_TAGS = [
+  ["Agent填写顺", "Agent filled it smoothly"],
+  ["版面好看", "Layout looks good"],
+  ["导入失败", "Import failed"],
+  ["不知道怎么用", "Didn't know how to use it"],
+  ["照片不好调", "Photo hard to adjust"],
+  ["下载有问题", "Download problem"]
+];
+var feedbackState = { format: "", rating: "", tags: {}, sending: false, timer: null };
+function feedbackQueue(){
+  try {
+    var raw = window.localStorage.getItem(FEEDBACK_QUEUE_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(function(x){ return x && typeof x === "object"; }) : [];
+  } catch (e) { return []; }
+}
+function saveFeedbackQueue(arr){
+  try { window.localStorage.setItem(FEEDBACK_QUEUE_KEY, JSON.stringify(arr.slice(-20))); }
+  catch (e) {}
+}
+function postFeedback(payload){
+  if (typeof fetch !== "function") return Promise.reject(new Error("no fetch"));
+  if (window.location && window.location.protocol === "file:"){
+    return Promise.reject(new Error("file protocol"));
+  }
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : null;
+  return fetch("/resume/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res){
+    if (timer) clearTimeout(timer);
+    if (!res.ok) throw new Error("feedback " + res.status);
+    return true;
+  }, function(err){
+    if (timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function flushFeedbackQueue(){
+  var queue = feedbackQueue();
+  if (!queue.length) return;
+  if (window.location && window.location.protocol === "file:") return;
+  var item = queue[0];
+  postFeedback(item).then(function(){
+    saveFeedbackQueue(feedbackQueue().slice(1));
+    flushFeedbackQueue();
+  }).catch(function(){ /* 留在队列里，下次再试 */ });
+}
+function closeFeedback(){
+  var ov = el("feedback-overlay");
+  if (!ov) return;
+  if (feedbackState.timer) clearTimeout(feedbackState.timer);
+  ov.classList.remove("show");
+  ov.inert = true;
+}
+function showFeedback(format){
+  feedbackState = { format: format || "", rating: "", tags: {}, sending: false, timer: null };
+  renderFeedback();
+  el("feedback-overlay").inert = false;
+  el("feedback-overlay").classList.add("show");
+}
+function renderFeedback(){
+  var body = el("feedback-body");
+  if (!body) return;
+  body.replaceChildren();
+  var title = document.createElement("h2");
+  title.id = "feedback-title";
+  title.textContent = t("简历下载好了", "Your resume is downloaded");
+  body.appendChild(title);
+  var sub = document.createElement("p");
+  sub.className = "sub";
+  sub.style.marginBottom = "0";
+  sub.textContent = t("用着怎么样？点一下就行，帮我们把它做得更好用。",
+    "How was it? One tap helps us make it better.");
+  body.appendChild(sub);
+  var ratingRow = document.createElement("div");
+  ratingRow.className = "feedback-rating";
+  [["好用", t("好用", "Works well")], ["不好用", t("不好用", "Not great")]].forEach(function(pair){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.dataset.feedbackRating = pair[0];
+    b.setAttribute("aria-pressed", String(feedbackState.rating === pair[0]));
+    b.textContent = pair[1];
+    ratingRow.appendChild(b);
+  });
+  body.appendChild(ratingRow);
+  var tagsRow = document.createElement("div");
+  tagsRow.className = "feedback-tags";
+  FEEDBACK_TAGS.forEach(function(pair){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.dataset.feedbackTag = pair[0];
+    b.setAttribute("aria-pressed", String(!!feedbackState.tags[pair[0]]));
+    b.textContent = t(pair[0], pair[1]);
+    tagsRow.appendChild(b);
+  });
+  body.appendChild(tagsRow);
+  var text = document.createElement("textarea");
+  text.id = "feedback-text";
+  text.maxLength = 300;
+  text.setAttribute("aria-label", t("一句话反馈（可不填）", "One-line feedback (optional)"));
+  text.placeholder = t("一句话说说哪里好、哪里卡（可不填；不要填姓名、电话等个人信息）",
+    "One line on what worked or got stuck (optional; no name/phone or other personal info)");
+  body.appendChild(text);
+  var status = document.createElement("p");
+  status.className = "modal-status";
+  status.id = "feedback-status";
+  status.setAttribute("role", "alert");
+  body.appendChild(status);
+  var actions = document.createElement("div");
+  actions.className = "modal-actions";
+  var skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "btn";
+  skip.id = "feedback-skip";
+  skip.textContent = t("跳过", "Skip");
+  actions.appendChild(skip);
+  var send = document.createElement("button");
+  send.type = "button";
+  send.className = "btn primary";
+  send.id = "feedback-send";
+  send.textContent = t("发送反馈", "Send feedback");
+  actions.appendChild(send);
+  body.appendChild(actions);
+}
+function feedbackThanks(message){
+  var body = el("feedback-body");
+  if (!body) return;
+  body.replaceChildren();
+  var box = document.createElement("div");
+  box.className = "feedback-thanks";
+  var big = document.createElement("div");
+  big.className = "big";
+  big.textContent = "✓";
+  box.appendChild(big);
+  var p = document.createElement("p");
+  p.textContent = message;
+  box.appendChild(p);
+  body.appendChild(box);
+  feedbackState.timer = setTimeout(closeFeedback, 1500);
+}
+function sendFeedback(){
+  if (feedbackState.sending) return;
+  var status = el("feedback-status");
+  if (!feedbackState.rating){
+    if (status){
+      status.textContent = t("先点一下「好用」或「不好用」就行。",
+        "Tap “Works well” or “Not great” first.");
+      status.className = "modal-status show error";
+    }
+    return;
+  }
+  var textEl = el("feedback-text");
+  var payload = {
+    rating: feedbackState.rating,
+    tags: Object.keys(feedbackState.tags).filter(function(k){ return feedbackState.tags[k]; }),
+    text: textEl ? String(textEl.value || "").trim().slice(0, 300) : "",
+    version: "2/" + (feedbackState.format || "download"),
+    ts: Date.now()
+  };
+  feedbackState.sending = true;
+  var sendBtn = el("feedback-send");
+  if (sendBtn) sendBtn.disabled = true;
+  postFeedback(payload).then(function(){
+    feedbackThanks(t("谢谢反馈！", "Thanks for the feedback!"));
+    flushFeedbackQueue();
+  }).catch(function(){
+    var queue = feedbackQueue();
+    queue.push(payload);
+    saveFeedbackQueue(queue);
+    feedbackThanks(t("谢谢！这次没发出去，已先存在本机，下次联网时自动重试。",
+      "Thanks! It didn't send this time — saved on this device and will retry when you're back online."));
+  });
+}
+
+/* ---------------- help panel ----------------
+   常见卡点兜底：三条路、Agent 用不上、导入失败、保存/换设备、
+   照片、[待补]、占满率红条、水印、下载选哪种。中英随界面语言。 */
+function renderHelp(){
+  var body = el("help-body");
+  if (!body) return;
+  el("help-title").textContent = t("帮助：卡住了看这里", "Help: stuck? Start here");
+  el("help-close").textContent = t("关闭", "Close");
+  el("help-tour").textContent = t("重新看导览", "Replay tour");
+  body.replaceChildren();
+  var dl = document.createElement("dl");
+  dl.className = "help-list";
+  function item(title, text, actions){
+    var dt = document.createElement("dt");
+    dt.textContent = title;
+    dl.appendChild(dt);
+    var dd = document.createElement("dd");
+    dd.textContent = text;
+    if (actions && actions.length){
+      var row = document.createElement("div");
+      row.className = "help-actions";
+      actions.forEach(function(pair){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn" + (pair[2] ? " primary" : "");
+        b.dataset.helpAct = pair[0];
+        b.textContent = pair[1];
+        row.appendChild(b);
+      });
+      dd.appendChild(row);
+    }
+    dl.appendChild(dd);
+  }
+  item(t("三条路怎么选？", "Which of the three paths?"),
+    t("有能打开网页的 AI Agent，选 1：复制「给 Agent 的话」发给它，它采访你并自动填好，你只回答问题。有旧简历，选 2：导入 PDF / Word。什么都没有，选 3：点采访自己答题。示例版（Alex Chen，带演示水印）只是看版面效果，不要拿去投递。",
+      "Have an agent that can open web pages? Path 1: copy the agent message and send it over — it interviews you and fills everything in. Have an old resume? Path 2: import PDF / Word. Starting from zero? Path 3: answer the Interview questions. The Example version (Alex Chen, demo watermark) only shows the layout — never submit it."),
+    [["copy-agent", t("复制给 Agent 的话", "Copy the agent message"), true],
+     ["import", t("导入简历", "Import resume")],
+     ["interview", t("开始采访", "Start interview")]]);
+  item(t("Agent 用不上、打不开链接怎么办？", "My agent can't open the link. Now what?"),
+    t("直接回填需要 Agent 能打开网页或执行脚本。纯聊天机器人打不开链接时走兜底：把「JSON 示例格式」发给它，让它采访完按这个格式生成 answers JSON（字段名不要改），你回到 Agent 面板点「导入 JSON」选这个文件，简历一样生成。也可以让 Agent 把答案编码成带 ?data= 的链接，你点开就是填好的简历。",
+      "Direct fill-in needs an agent that can open pages or run scripts. For a chat-only AI, use the fallback: send it the JSON example format, have it produce an answers JSON after the interview (field names unchanged), then import that file from the Agent panel. Or have it encode answers into a ?data= link — opening it shows the finished resume."),
+    [["copy-example", t("复制 JSON 示例格式", "Copy JSON example format")],
+     ["agent", t("打开 Agent 面板", "Open the Agent panel")]]);
+  item(t("导入失败怎么办？", "Import failed?"),
+    t("扫描版或图片型 PDF 没有文字层，读不出来——把简历文字复制出来，在导入框下方粘贴纯文本导入。旧版 .doc 先另存为 .docx。文件只在本机浏览器解析，不上传；解析结果结构不对时，直接点纸面文字改，或走采访 / Agent 重新生成。",
+      "Scanned or image PDFs have no text layer to read — copy the resume text and paste it into the import box instead. Save old .doc as .docx first. Files are parsed locally, never uploaded. If the structure looks wrong, click the text on the page to fix it, or regenerate via Interview / Agent."),
+    [["import", t("打开导入", "Open import")]]);
+  item(t("填完保存了吗？换设备怎么办？", "Is it saved? What about another device?"),
+    t("编辑会自动存在本浏览器（localStorage），关掉页面再打开还在；但服务器不存简历数据（只有你主动发送的下载反馈会上传，且不含简历内容），换浏览器、换设备或清浏览器数据就没了。换设备前：点下载菜单导出 JSON（备份/迁移）或 HTML（离线打开继续编辑），到新设备再导入 JSON。投递用 PDF。",
+      "Edits auto-save in this browser (localStorage) and survive reopening the page — but nothing is stored on a server, so another browser/device or cleared browser data means it's gone. Before switching devices, export JSON (backup/transfer) or HTML (opens offline, stays editable) from the download menu, then import the JSON on the new device. Submit the PDF."),
+    [["download-json", t("导出 JSON 备份", "Export JSON backup")]]);
+  item(t("照片怎么加、怎么挪？", "How do I add or move the photo?"),
+    t("点姓名旁的照片位上传（只存本机，不上传），也可以把图片拖进去。照片可拖动调大小和位置：拖左上把手换位置（左 / 中 / 右吸附，拖动时有吸附线），拖右下角或点开照片用滑杆调大小（60–140px），拖照片本身调取景，方形/圆形可切。投外企或 ATS 不想带照片时，点照片选「隐藏照片位」，版面会自动回收空间。",
+      "Click the photo slot beside the name to upload (stored locally only), or drop an image onto it. The photo can be dragged to resize and reposition: top-left grip moves it (snaps left / center / right, with guide lines), bottom-right corner or the slider resizes it (60–140px), dragging the photo itself frames the crop, and square/circle can be switched. For ATS submissions, hide the slot and the layout reclaims the space."));
+  item(t("[待补] 是什么意思？", "What does [待补] mean?"),
+    t("橙色 [待补: …] 是缺真实数据的地方——系统不会替你编数字。点顶栏的三角待补按钮可以逐个定位，补上真实内容即可；投递前把 [待补] 全部清掉。",
+      "Orange [待补: …] marks missing real data — nothing is invented for you. The triangle button in the top bar jumps to each one. Fill in the real content and clear all of them before submitting."));
+  item(t("顶栏的条变红了是什么意思？", "What does the red bar at the top mean?"),
+    t("那是占满率：黄色是内容偏少，绿色 85–90% 是目标，橙色是偏满，出现红色段就是超出一页了。点「适配一页」按钮会自动压进一页；还超就删减要点或调小字号、行高（左侧滑杆）。",
+      "That's the page-fill meter: yellow = too empty, green 85–90% = target, orange = getting full, a red segment = over one page. The Fit-one-page button compresses it automatically; if still over, trim bullets or reduce size/spacing with the sidebar sliders."));
+  item(t("下载选哪种？", "Which download should I pick?"),
+    t("投递选 PDF（一页 A4，所见即所得）。想离线继续编辑选 HTML。备份或换设备选 JSON。复制 Markdown 适合粘贴到其他工具里改。",
+      "PDF for submitting (one A4 page, what you see is what you get). HTML to keep editing offline. JSON for backup or moving devices. Copy as Markdown to paste into other tools."));
+  body.appendChild(dl);
+}
+function openHelp(){
+  renderHelp();
+  el("help-overlay").inert = false;
+  el("help-overlay").classList.add("show");
+}
+function closeHelp(){
+  var ov = el("help-overlay");
+  if (!ov) return;
+  ov.classList.remove("show");
+  ov.inert = true;
 }
 
 /* 给 Agent 的指令：第一行就是宗旨。 */
@@ -5138,6 +5864,7 @@ function agentInstructionText(){
   return lines.join("\n");
 }
 function openAgent(){
+  el("agent-prompt").textContent = agentPromptText();
   el("agent-instruction").textContent = agentInstructionText();
   el("agent-status").className = "modal-status";
   el("agent-status").textContent = "";
@@ -5676,6 +6403,10 @@ function renderSheetPdfInner(photoImg){
     lines.forEach(function(line){
       var baseline = y + opts.sizePx * 0.85;
       var x = opts.x;
+      if (opts.align === "center"){
+        var lineW = line.reduce(function(a, seg){ return a + seg.width; }, 0);
+        x = opts.x + Math.max(0, (opts.maxWidth - lineW) / 2);
+      }
       try { ctx.letterSpacing = opts.letterSpacingEm ? (opts.letterSpacingEm * opts.sizePx) + "px" : "0px"; } catch (e) {}
       line.forEach(function(seg){
         if (!dryRun){
@@ -5704,33 +6435,35 @@ function renderSheetPdfInner(photoImg){
   /* 照片绘制：与 DOM 同一套 cover 取景几何；空占位不进 PDF，隐藏则回收空间 */
   function drawPhoto(px, py){
     var photo = photoOf(doc);
+    var size = photoSize(photo);
     ctx.save();
     ctx.beginPath();
-    var r = photo.shape === "circle" ? PHOTO_SIZE / 2 : 10;
+    var r = photo.shape === "circle" ? size / 2 : 10;
     ctx.moveTo(px + r, py);
-    ctx.arcTo(px + PHOTO_SIZE, py, px + PHOTO_SIZE, py + PHOTO_SIZE, r);
-    ctx.arcTo(px + PHOTO_SIZE, py + PHOTO_SIZE, px, py + PHOTO_SIZE, r);
-    ctx.arcTo(px, py + PHOTO_SIZE, px, py, r);
-    ctx.arcTo(px, py, px + PHOTO_SIZE, py, r);
+    ctx.arcTo(px + size, py, px + size, py + size, r);
+    ctx.arcTo(px + size, py + size, px, py + size, r);
+    ctx.arcTo(px, py + size, px, py, r);
+    ctx.arcTo(px, py, px + size, py, r);
     ctx.closePath();
     ctx.clip();
     if (photo.src && photoImg){
       var p2 = { src: photo.src, shape: photo.shape, scale: photo.scale,
-        x: photo.x, y: photo.y,
+        x: photo.x, y: photo.y, size: size,
         w: photo.w > 0 ? photo.w : photoImg.naturalWidth,
         h: photo.h > 0 ? photo.h : photoImg.naturalHeight };
       var g = photoGeom(p2);
       ctx.drawImage(photoImg, px + g.left, py + g.top, g.w, g.h);
     } else {
-      /* 示例演示占位头像：人像轮廓 */
+      /* 示例演示占位头像：人像轮廓（按 size 等比） */
+      var k = size / 92;
       ctx.fillStyle = "#e8ecee";
-      ctx.fillRect(px, py, PHOTO_SIZE, PHOTO_SIZE);
+      ctx.fillRect(px, py, size, size);
       ctx.fillStyle = "#aeb9c1";
       ctx.beginPath();
-      ctx.arc(px + 46, py + 34, 16, 0, Math.PI * 2);
+      ctx.arc(px + 46 * k, py + 34 * k, 16 * k, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.ellipse(px + 46, py + 92, 28, 28, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(px + 46 * k, py + size, 28 * k, 28 * k, 0, Math.PI, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -5739,33 +6472,46 @@ function renderSheetPdfInner(photoImg){
     dryRun = dry;
     y = margin;
 
-  /* 姓名区 + 照片位：有照片/演示占位时文字列收窄，空占位与隐藏时全宽 */
+  /* 姓名区 + 照片位：pos 决定照片在左/中/右，size 决定边长；
+     空占位与隐藏时文字全宽（版面回收），与 DOM 同一套版面 */
   var headerPhoto = photoOf(doc);
   var showPhoto = !headerPhoto.hidden && (!!headerPhoto.src || headerPhoto.placeholder === "demo");
+  var pSize = photoSize(headerPhoto);
+  var pPos = showPhoto ? photoPos(headerPhoto) : "right";
   var headerTop = y;
-  var textW = showPhoto ? width - PHOTO_SIZE - 18 : width;
+  var textX = margin, textW = width, textAlign = null;
+  if (showPhoto && pPos === "left"){ textX = margin + pSize + 18; textW = width - pSize - 18; }
+  else if (showPhoto && pPos === "right"){ textW = width - pSize - 18; }
+  else if (showPhoto && pPos === "center"){
+    textAlign = "center";
+    if (!dryRun) drawPhoto(margin + (width - pSize) / 2, headerTop);
+    y = headerTop + pSize + 12;
+  }
   drawLines(doc.name, { sizePx: basePx * 1.9, color: accent, bold: true,
-    lineHeightPx: basePx * 1.9 * 1.15, x: margin, maxWidth: textW, letterSpacingEm: 0.01 });
-  if (ruleValue(doc.nameRule, "name")){ y += 6; rule(accent, null, margin, textW); y += 1; }
+    lineHeightPx: basePx * 1.9 * 1.15, x: textX, maxWidth: textW,
+    align: textAlign, letterSpacingEm: 0.01 });
+  if (ruleValue(doc.nameRule, "name")){ y += 6; rule(accent, null, textX, textW); y += 1; }
   /* 联系方式 + 直线（可关） */
   y += 4;
-  drawLines(doc.meta, { sizePx: basePx * 0.95, color: "#4b5563", x: margin, maxWidth: textW });
+  drawLines(doc.meta, { sizePx: basePx * 0.95, color: "#4b5563",
+    x: textX, maxWidth: textW, align: textAlign });
   y += 9;
-  if (ruleValue(doc.metaRule, "meta")) rule(accent, 0.45, margin, textW);
+  if (ruleValue(doc.metaRule, "meta")) rule(accent, 0.45, textX, textW);
   y += 1;
   /* 简介 */
   if (summaryLinesOf(doc).length){
     summaryLinesOf(doc).forEach(function(line, idx){
       y += idx === 0 ? 10 : 0;
-      drawLines(line, { sizePx: basePx, color: "#1f2937", x: margin, maxWidth: textW });
+      drawLines(line, { sizePx: basePx, color: "#1f2937",
+        x: textX, maxWidth: textW, align: textAlign });
       if (ruleValue((doc.summaryRules || [])[idx], "summary")){
-        y += 6; rule(accent, null, margin, textW); y += 1;
+        y += 6; rule(accent, null, textX, textW); y += 1;
       }
     });
   }
-  if (showPhoto){
-    if (!dryRun) drawPhoto(margin + width - PHOTO_SIZE, headerTop);
-    y = Math.max(y, headerTop + PHOTO_SIZE);
+  if (showPhoto && pPos !== "center"){
+    if (!dryRun) drawPhoto(pPos === "left" ? margin : margin + width - pSize, headerTop);
+    y = Math.max(y, headerTop + pSize);
   }
   doc.sections.forEach(function(section){
     y += s.sectionGap;
@@ -5904,6 +6650,7 @@ function downloadPdf(){
     a.click();
     a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    showFeedback("pdf");
   }).catch(function(err){
     showToast(t("PDF 生成失败", "PDF generation failed") + (err && err.message ? ": " + err.message : "")
       + t("，可改用下载 HTML 后在浏览器打开再打印", "; download HTML and print from the browser instead"));
@@ -5920,28 +6667,28 @@ function downloadPdf(){
 var TOUR_STEPS = [
   { targets: [".seg"],
     titleZh: "示例版与空白版", titleEn: "Example & Blank",
-    bodyZh: "默认打开的是虚构人物 Alex Chen 的示例版（带演示水印），先看版面效果；点空白图标，换成你自己的空白简历。",
-    bodyEn: "You start on the Example version — a fictional Alex Chen with a demo watermark — to see the layout. Tap the blank icon for your own empty resume." },
+    bodyZh: "默认打开的是虚构人物 Alex Chen 的示例版（带演示水印），先看版面效果；点空白图标换成你自己的。页面上方引导卡有三条路，选一条开始；卡住点 ? 帮助。",
+    bodyEn: "You start on the Example version — a fictional Alex Chen with a demo watermark — to see the layout. Tap the blank icon for your own. The guide card above lists three paths; stuck anytime, tap ? for help." },
   { targets: ["#btn-import"],
     titleZh: "导入简历", titleEn: "Import your resume",
-    bodyZh: "点最右边的胶囊，导入 PDF、Word 或 JSON，也可以粘贴纯文本。文件只在本机浏览器解析，不上传。",
-    bodyEn: "Use the capsule at the far right to import a PDF, Word, or JSON file, or paste plain text. Files are parsed locally, never uploaded." },
+    bodyZh: "有旧简历走这条：点最右边的胶囊导入 PDF、Word 或 JSON。文件只在本机浏览器解析，不上传。扫描版 PDF 读不出文字时，改粘贴纯文本。",
+    bodyEn: "Have an old resume? Use the capsule at the far right to import PDF, Word, or JSON. Files are parsed locally, never uploaded. Scanned PDFs can't be read — paste plain text instead." },
   { targets: ["#btn-interview"],
     titleZh: "采访生成", titleEn: "Interview",
     bodyZh: "没有现成简历？回答几个问题就生成采访版。缺的信息会标成 [待补]，不会替你编数字。",
     bodyEn: "No resume yet? Answer a few questions to generate one. Gaps become [待补] placeholders — nothing is invented for you." },
   { targets: ["#btn-agent"],
-    titleZh: "Agent 连接", titleEn: "Agent",
-    bodyZh: "把指令发给你的 AI Agent：它先确认目标岗位，再采访你、整理并回填——你只回答问题、看效果。",
-    bodyEn: "Send the instruction to your AI agent: it confirms the target role, interviews you, then organizes and fills everything in. You only answer and review." },
+    titleZh: "Agent 采访（推荐）", titleEn: "Agent interview (recommended)",
+    bodyZh: "推荐走这条：点机器人图标，复制「给 Agent 的话」发给你的 Agent（补上本页链接），然后只回答它的问题。它采访完会把简历填回这个页面，你回来就能看成品。Agent 打不开网页时，面板里有 JSON 兜底导入。",
+    bodyEn: "The recommended path: tap the robot icon, copy the agent message, send it to your agent with this page's link, then just answer its questions. It fills the resume back into this page — come back and review. If your agent can't open pages, the panel has a JSON fallback." },
   { targets: ["#btn-fit", "#controls"],
     titleZh: "版式与适配一页", titleEn: "Layout & fit one page",
-    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体；姓名旁是照片位，点击上传自己的照片（只存本机），侧栏可隐藏。点这个按钮，一键把内容压进一页（占满 85–90%）。",
-    bodyEn: "The sliders tune size, spacing, margins, color, and font. The photo slot beside the name takes your own photo (stored locally only) and can be hidden from the sidebar. This button fits everything onto one page (85–90% full)." },
+    bodyZh: "左侧滑杆调字号、行高、边距、颜色和字体。照片位点击上传（只存本机），可拖动换位置（左/中/右吸附）、拖角或滑杆调大小，拖照片本身调取景，也可隐藏。点这个按钮一键适配一页（占满 85–90%）。",
+    bodyEn: "The sliders tune size, spacing, margins, color, and font. Click the photo slot to upload (local only); drag it to reposition (snaps left/center/right) or resize, drag the photo itself to frame it, or hide it. This button fits everything onto one page (85–90% full)." },
   { targets: ["#btn-download"],
     titleZh: "下载", titleEn: "Download",
-    bodyZh: "满意后从这里导出 PDF、HTML 或 JSON。HTML 版可以离线打开，继续编辑。",
-    bodyEn: "When it looks right, export PDF, HTML, or JSON here. The HTML version opens offline and stays editable." }
+    bodyZh: "满意后从这里导出：投递用 PDF，离线继续编辑用 HTML。简历数据只存本浏览器，换设备前先导出 JSON 备份，再到新设备导入。",
+    bodyEn: "Export here when it looks right: PDF to submit, HTML to keep editing offline. Resume data lives only in this browser — export JSON before switching devices, then import it there." }
 ];
 var tourState = { open: false, index: 0, lastFocus: null, swapTimer: null, hideTimer: null };
 function tourTargets(step){
@@ -6107,6 +6854,8 @@ function initDom(){
   renderControls();
   applySidebar();
   renderSheet();
+  var welcomeEl = el("welcome");
+  if (welcomeEl) welcomeEl.hidden = !!state.settings.welcomeDismissed;
   applyI18n();
   commitHistory();
   updateUndoButtons();
@@ -6119,9 +6868,72 @@ function initDom(){
   on("tab-interview", "click", function(){ if (state.docs.interview) switchVersion("interview"); });
   on("btn-interview", "click", openInterview);
   on("btn-agent", "click", openAgent);
+  on("btn-help", "click", openHelp);
   on("guide-import", "click", openModal);
   on("guide-interview", "click", openInterview);
-  on("guide-agent", "click", openAgent);
+  on("guide-agent", "click", function(){ copyAgentPrompt(el("guide-agent")); });
+  /* 首屏引导卡：三条路 + 关闭后不再自动出现（? 帮助里随时能看） */
+  function dismissWelcome(){
+    state.settings.welcomeDismissed = true;
+    var w = el("welcome");
+    if (w) w.hidden = true;
+    persist();
+    renderSheet();
+  }
+  on("welcome-close", "click", dismissWelcome);
+  on("welcome-dismiss", "click", dismissWelcome);
+  on("welcome-copy-agent", "click", function(){ copyAgentPrompt(el("welcome-copy-agent")); });
+  on("welcome-open-agent", "click", openAgent);
+  on("welcome-import", "click", openModal);
+  on("welcome-interview", "click", openInterview);
+  on("welcome-help", "click", openHelp);
+  on("help-close", "click", closeHelp);
+  el("feedback-overlay").addEventListener("mousedown", function(ev){
+    if (ev.target === el("feedback-overlay")) closeFeedback();
+  });
+  el("feedback-body").addEventListener("click", function(ev){
+    var ratingBtn = ev.target.closest ? ev.target.closest("[data-feedback-rating]") : null;
+    if (ratingBtn){
+      feedbackState.rating = ratingBtn.getAttribute("data-feedback-rating");
+      el("feedback-body").querySelectorAll("[data-feedback-rating]").forEach(function(b){
+        b.setAttribute("aria-pressed", String(b === ratingBtn));
+      });
+      var st = el("feedback-status");
+      if (st) st.className = "modal-status";
+      return;
+    }
+    var tagBtn = ev.target.closest ? ev.target.closest("[data-feedback-tag]") : null;
+    if (tagBtn){
+      var tag = tagBtn.getAttribute("data-feedback-tag");
+      feedbackState.tags[tag] = !feedbackState.tags[tag];
+      tagBtn.setAttribute("aria-pressed", String(!!feedbackState.tags[tag]));
+      return;
+    }
+    if (ev.target.id === "feedback-skip") closeFeedback();
+    else if (ev.target.id === "feedback-send") sendFeedback();
+  });
+  flushFeedbackQueue();
+  on("help-tour", "click", function(){ closeHelp(); startTour(); });
+  el("help-overlay").addEventListener("mousedown", function(ev){
+    if (ev.target === el("help-overlay")) closeHelp();
+  });
+  el("help-body").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-help-act]") : null;
+    if (!btn) return;
+    var act = btn.getAttribute("data-help-act");
+    if (act === "copy-agent"){ copyAgentPrompt(btn); return; }
+    if (act === "copy-example"){
+      copyText(answersExampleText(),
+        t("已复制 JSON 示例格式，发给你的 Agent", "JSON example copied — send it to your agent"),
+        function(ok){ flashCopied(btn, ok); });
+      return;
+    }
+    closeHelp();
+    if (act === "import") openModal();
+    else if (act === "interview") openInterview();
+    else if (act === "agent") openAgent();
+    else if (act === "download-json") downloadJSON();
+  });
   on("btn-lang", "click", function(){
     state.settings.lang = isEn() ? "zh" : "en";
     persist();
@@ -6130,6 +6942,8 @@ function initDom(){
     applyI18n();
     if (el("interview-overlay").classList.contains("show")) renderInterviewStep();
     if (el("agent-overlay").classList.contains("show")) openAgent();
+    if (el("help-overlay").classList.contains("show")) renderHelp();
+    if (el("feedback-overlay").classList.contains("show")) renderFeedback();
     syncModalActions();
     applyI18n();
     showToast(isEn() ? "English" : "中文");
@@ -6293,6 +7107,8 @@ function initDom(){
        导出的文件只带 state（简历与设置），不带采访草稿 DOM。 */
     if (el("interview-overlay").classList.contains("show")) closeInterview();
     closeAgent();
+    closeHelp();
+    closeFeedback();
     closePhotoPopover();
     el("paste-text").value = "";
     el("modal-overlay").classList.remove("show");
@@ -6328,7 +7144,7 @@ function initDom(){
     a.click();
     a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-
+    showFeedback("html");
   });
 
   /* 版式控件 */
@@ -6351,6 +7167,7 @@ function initDom(){
   });
   el("controls").addEventListener("click", function(ev){
     if (ev.target.closest && ev.target.closest("#btn-tour")){ startTour(); return; }
+    if (ev.target.closest && ev.target.closest("#btn-help-side")){ openHelp(); return; }
     var photoBtn = ev.target.closest ? ev.target.closest("[data-photo-act]") : null;
     if (photoBtn){
       var act = photoBtn.getAttribute("data-photo-act");
@@ -6389,50 +7206,147 @@ function initDom(){
   });
   contentEl.addEventListener("keydown", function(ev){
     var frame = photoFrameOf(ev);
-    if (!frame || (ev.key !== "Enter" && ev.key !== " ")) return;
-    ev.preventDefault();
-    activatePhoto(frame);
+    if (!frame) return;
+    if (ev.key === "Enter" || ev.key === " "){
+      ev.preventDefault();
+      activatePhoto(frame);
+      return;
+    }
+    /* 键盘也能挪照片：←/→ 换吸附位，+/- 调大小 */
+    var order = ["left", "center", "right"];
+    var photo = photoOf(curDoc());
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight"){
+      ev.preventDefault();
+      var idx = order.indexOf(photoPos(photo));
+      idx = Math.min(2, Math.max(0, idx + (ev.key === "ArrowRight" ? 1 : -1)));
+      commitPhotoChange(function(p){ p.pos = order[idx]; });
+    } else if (ev.key === "+" || ev.key === "=" || ev.key === "-"){
+      ev.preventDefault();
+      var delta = ev.key === "-" ? -6 : 6;
+      commitPhotoChange(function(p){
+        p.size = Math.min(140, Math.max(60, photoSize(p) + delta));
+      });
+    }
   });
+  /* 三种拖法：拖照片本身=取景；拖左上把手=换位置（吸附左/中/右，
+     显示吸附线）；拖右下角=调大小。空占位/演示图整框拖动=换位置。 */
+  function photoSnapZone(header, clientX){
+    var r = header.getBoundingClientRect();
+    var ratio = r.width > 0 ? (clientX - r.left) / r.width : 0.5;
+    return ratio < 1 / 3 ? "left" : ratio > 2 / 3 ? "right" : "center";
+  }
+  function showSnapGuides(header, zone){
+    hideSnapGuides(header);
+    var scale = effectiveScale() || 1;
+    var w = header.offsetWidth;
+    [["left", 0, t("左侧", "Left")],
+     ["center", w / 2, t("居中", "Center")],
+     ["right", w, t("右侧", "Right")]].forEach(function(cfg){
+      var guide = document.createElement("div");
+      guide.className = "photo-snap-guide no-print" + (cfg[0] === zone ? " on" : "");
+      guide.style.left = cfg[1] + "px";
+      var lab = document.createElement("span");
+      lab.textContent = cfg[2];
+      guide.appendChild(lab);
+      header.appendChild(guide);
+    });
+    header.dataset.snapZone = zone;
+    void scale;
+  }
+  function hideSnapGuides(header){
+    if (!header) return;
+    header.querySelectorAll(".photo-snap-guide").forEach(function(g){ g.remove(); });
+    delete header.dataset.snapZone;
+  }
   contentEl.addEventListener("pointerdown", function(ev){
     var frame = photoFrameOf(ev);
     if (!frame) return;
     var photo = photoOf(curDoc());
-    if (!photo.src) return;
-    photoDrag = { frame: frame, startX: ev.clientX, startY: ev.clientY,
-      photoX: photo.x, photoY: photo.y, moved: false, pointerId: ev.pointerId };
+    var mode = "frame";
+    if (ev.target.closest && ev.target.closest(".ph-resize")) mode = "resize";
+    else if (ev.target.closest && ev.target.closest(".ph-move")) mode = "move";
+    else if (!photo.src) mode = "move";
+    photoDrag = { frame: frame, mode: mode, startX: ev.clientX, startY: ev.clientY,
+      photoX: photo.x, photoY: photo.y, startSize: photoSize(photo),
+      startPos: photoPos(photo), moved: false, pointerId: ev.pointerId };
     try { frame.setPointerCapture(ev.pointerId); } catch (e) {}
   });
   contentEl.addEventListener("pointermove", function(ev){
     if (!photoDrag || ev.pointerId !== photoDrag.pointerId) return;
     var dx = ev.clientX - photoDrag.startX, dy = ev.clientY - photoDrag.startY;
-    if (!photoDrag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    if (!photoDrag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    if (!photoDrag.moved) commitHistory();
     photoDrag.moved = true;
     closePhotoPopover();
     var photo = photoOf(curDoc());
-    var g = photoGeom(photo);
     var scale = effectiveScale() || 1;
-    if (g.w > PHOTO_SIZE){
-      photo.x = Math.min(100, Math.max(0,
-        photoDrag.photoX - (dx / scale) / (g.w - PHOTO_SIZE) * 100));
+    var frame = photoDrag.frame;
+    if (photoDrag.mode === "move"){
+      frame.classList.add("is-moving");
+      frame.style.transform = "translate(" + (dx / scale) + "px," + (dy / scale) + "px)";
+      var header = frame.closest(".r-header");
+      if (header) showSnapGuides(header, photoSnapZone(header, ev.clientX));
+    } else if (photoDrag.mode === "resize"){
+      frame.classList.add("is-resizing");
+      var delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      photo.size = Math.min(140, Math.max(60,
+        Math.round(photoDrag.startSize + delta / scale)));
+      photo.set = true;
+      frame.style.width = photo.size + "px";
+      frame.style.height = photo.size + "px";
+      var rimg = frame.querySelector("img");
+      if (rimg) applyPhotoImgStyle(rimg, photo);
+      measure();
+      persistSoon();
+    } else {
+      var g = photoGeom(photo);
+      var size = photoSize(photo);
+      if (g.w > size){
+        photo.x = Math.min(100, Math.max(0,
+          photoDrag.photoX - (dx / scale) / (g.w - size) * 100));
+      }
+      if (g.h > size){
+        photo.y = Math.min(100, Math.max(0,
+          photoDrag.photoY - (dy / scale) / (g.h - size) * 100));
+      }
+      var img = frame.querySelector("img");
+      if (img) applyPhotoImgStyle(img, photo);
+      persistSoon();
     }
-    if (g.h > PHOTO_SIZE){
-      photo.y = Math.min(100, Math.max(0,
-        photoDrag.photoY - (dy / scale) / (g.h - PHOTO_SIZE) * 100));
-    }
-    var img = photoDrag.frame.querySelector("img");
-    if (img) applyPhotoImgStyle(img, photo);
-    persistSoon();
     ev.preventDefault();
   });
   function endPhotoDrag(ev){
     if (!photoDrag || (ev.pointerId !== undefined && ev.pointerId !== photoDrag.pointerId)) return;
-    if (photoDrag.moved){
-      photoSuppressClickUntil = Date.now() + 350;
-      photoOf(curDoc()).set = true;
+    var drag = photoDrag;
+    photoDrag = null;
+    if (!drag.moved) return;
+    photoSuppressClickUntil = Date.now() + 350;
+    var photo = photoOf(curDoc());
+    photo.set = true;
+    if (drag.mode === "move"){
+      var header = drag.frame.closest(".r-header");
+      var zone = header && header.dataset.snapZone
+        ? header.dataset.snapZone : drag.startPos;
+      hideSnapGuides(header);
+      drag.frame.classList.remove("is-moving");
+      drag.frame.style.transform = "";
+      photo.pos = zone;
+      renderSheet();
+      commitHistory();
+      persist();
+      showToast(zone === "left" ? t("照片已移到左侧", "Photo moved to the left")
+        : zone === "center" ? t("照片已移到居中上方", "Photo moved to top center")
+        : t("照片已移到右侧（姓名旁）", "Photo moved to the right, beside the name"));
+    } else if (drag.mode === "resize"){
+      drag.frame.classList.remove("is-resizing");
+      renderSheet();
+      commitHistory();
+      persist();
+      showToast(t("照片大小 ", "Photo size ") + photoSize(photo) + "px");
+    } else {
       commitHistory();
       persist();
     }
-    photoDrag = null;
   }
   contentEl.addEventListener("pointerup", endPhotoDrag);
   contentEl.addEventListener("pointercancel", endPhotoDrag);
@@ -6472,18 +7386,42 @@ function initDom(){
     else if (act === "shape") togglePhotoShape();
     else if (act === "hide") togglePhotoHidden();
     else if (act === "delete") deletePhoto();
+    else if (act.indexOf("pos-") === 0){
+      var pos = act.slice(4);
+      commitPhotoChange(function(p){ p.pos = pos; });
+      showToast(pos === "left" ? t("照片已移到左侧", "Photo moved to the left")
+        : pos === "center" ? t("照片已移到居中上方", "Photo moved to top center")
+        : t("照片已移到右侧（姓名旁）", "Photo moved to the right, beside the name"));
+    }
   });
   photoPop.addEventListener("input", function(ev){
-    if (ev.target.id !== "photo-zoom") return;
     var photo = photoOf(curDoc());
-    photo.scale = Math.min(2.5, Math.max(1, Number(ev.target.value) || 1));
-    photo.set = true;
-    var frame = el("content").querySelector("[data-photo] img");
-    if (frame) applyPhotoImgStyle(frame, photo);
-    persistSoon();
+    if (ev.target.id === "photo-zoom"){
+      photo.scale = Math.min(2.5, Math.max(1, Number(ev.target.value) || 1));
+      photo.set = true;
+      var img = el("content").querySelector("[data-photo] img");
+      if (img) applyPhotoImgStyle(img, photo);
+      persistSoon();
+    } else if (ev.target.id === "photo-size"){
+      photo.size = Math.min(140, Math.max(60, Math.round(Number(ev.target.value) || 92)));
+      photo.set = true;
+      var frame = el("content").querySelector("[data-photo]");
+      if (frame){
+        frame.style.width = photo.size + "px";
+        frame.style.height = photo.size + "px";
+        var pimg = frame.querySelector("img");
+        if (pimg) applyPhotoImgStyle(pimg, photo);
+      }
+      var val = el("photo-size-val");
+      if (val) val.textContent = photo.size + "px";
+      measure();
+      persistSoon();
+    }
   });
   photoPop.addEventListener("change", function(ev){
-    if (ev.target.id === "photo-zoom"){ commitHistory(); persist(); }
+    if (ev.target.id === "photo-zoom" || ev.target.id === "photo-size"){
+      commitHistory(); persist();
+    }
   });
   document.addEventListener("mousedown", function(ev){
     if (!photoPop.classList.contains("show")) return;
@@ -6653,10 +7591,25 @@ function initDom(){
     if (ev.key !== "Escape") return;
     if (el("interview-overlay").classList.contains("show")) closeInterview();
     if (el("agent-overlay").classList.contains("show")) closeAgent();
+    if (el("help-overlay").classList.contains("show")) closeHelp();
+    if (el("feedback-overlay").classList.contains("show")) closeFeedback();
   });
   on("agent-close", "click", closeAgent);
   on("agent-copy", "click", function(){
-    copyText(agentInstructionText(), t("已复制给 Agent 的指令", "Agent instruction copied"));
+    copyAgentPrompt(el("agent-copy"));
+    var st = el("agent-status");
+    st.textContent = t("复制后发给你的 Agent，并补上本页链接；然后回答它的问题，回来本页看成品。",
+      "Send it to your agent with this page's link, answer its questions, then come back here for the result.");
+    st.className = "modal-status show ok";
+  });
+  on("agent-copy-full", "click", function(){
+    copyText(agentInstructionText(), t("已复制完整指令", "Full instruction copied"),
+      function(ok){ flashCopied(el("agent-copy-full"), ok); });
+  });
+  on("agent-copy-example", "click", function(){
+    copyText(answersExampleText(),
+      t("已复制 JSON 示例格式，发给你的 Agent", "JSON example copied — send it to your agent"),
+      function(ok){ flashCopied(el("agent-copy-example"), ok); });
   });
   on("agent-export-json", "click", downloadJSON);
   on("agent-import-json", "click", function(){ el("agent-json-input").click(); });
@@ -6773,8 +7726,10 @@ function initDom(){
   /* ?agent=1 打开 Agent 面板；?data=<base64url JSON> 预填生成采访版 */
   handleUrlParams();
 
-  /* 首次打开自动导览（带参数直达 Agent/数据的打开不打扰，下次再看） */
-  if (!state.settings.tourSeen && !/[?&](agent|data)=/.test(window.location.search)){
+  /* 首次打开先看三条路引导卡，不叠导览；关掉引导卡后下次打开再自动导览
+     （带参数直达 Agent/数据的打开不打扰） */
+  if (!state.settings.tourSeen && state.settings.welcomeDismissed
+      && !/[?&](agent|data)=/.test(window.location.search)){
     setTimeout(startTour, 500);
   }
 }
@@ -6791,6 +7746,8 @@ if (typeof window !== "undefined"){
     sanitizePhoto: sanitizePhoto, defaultPhoto: defaultPhoto, photoGeom: photoGeom,
     refreshStaticDocs: refreshStaticDocs, ResumeTool: ResumeTool,
     answersToDoc: answersToDoc, agentInstructionText: agentInstructionText,
+    agentPromptText: agentPromptText, answersExampleText: answersExampleText,
+    photoSize: photoSize, photoPos: photoPos,
     buildOssHtml: buildOssHtml
   };
 }
