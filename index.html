@@ -325,6 +325,24 @@
   }
   .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s var(--ease),transform .25s var(--ease)}
 
+  /* 导出体检：右下角一行提示（待补/超页/联系方式），只提示不阻断 */
+  .export-health{
+    position:fixed;right:14px;z-index:44;max-width:min(92vw,520px);
+    bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background:color-mix(in srgb,var(--surface) 92%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--border);border-radius:999px;padding:7px 13px;
+    box-shadow:0 8px 26px rgba(15,25,35,.16);
+    font-size:12px;line-height:1.45;color:var(--dim);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+  }
+  .export-health .warn{color:#b45309;font-weight:650}
+  @media (prefers-color-scheme:dark){.export-health .warn{color:#fcd34d}}
+  @media (max-width:640px){
+    .export-health{right:8px;left:8px;text-align:center;
+      bottom:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
   /* ---------- A4 sheet ---------- */
   #wrap{display:flex;justify-content:safe center;overflow-x:auto;padding:2px 0 6px}
   .sheet-wrap{position:relative;flex:0 0 auto}
@@ -714,8 +732,9 @@
     font-size:13px;line-height:1.7;color:var(--dim);margin:12px 0 0;
   }
   .agent-note b{color:var(--text)}
-  .agent-details{margin-top:12px}
-  .agent-details summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}
+  .agent-details{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+  .agent-details summary{cursor:pointer;font-size:13px;font-weight:600;padding:5px 0;list-style-position:outside}
+  .agent-details summary:hover{color:var(--dim)}
   .agent-details .agent-pre{margin-top:8px}
   .help-list{margin:0}
   .help-list dt{font-size:14.5px;font-weight:700;margin:16px 0 4px;line-height:1.45}
@@ -877,7 +896,7 @@
   .todo-pop input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
   .todo-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
   .todo-actions .btn{border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
-  .jd-box{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+  .jd-box{margin-top:8px;padding-top:2px}
   .jd-box h3{margin:0 0 4px;font-size:14.5px;font-weight:650}
   .jd-box .sub{margin-bottom:10px}
   .jd-box label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 5px}
@@ -930,7 +949,7 @@
   }
 </style>
 <noscript><style>
-  header.top,aside.controls,.divider,.dock,.float-toolbar,.modal-overlay,.tour-overlay,.welcome,.blank-guide,.layout::before{display:none !important}
+  header.top,aside.controls,.divider,.dock,.float-toolbar,.modal-overlay,.tour-overlay,.welcome,.blank-guide,.export-health,.layout::before{display:none !important}
   .layout{padding-top:14px}
   #wrap{justify-content:center}
   .sheet{width:min(794px,calc(100vw - 28px));min-height:auto}
@@ -1070,6 +1089,7 @@
   <button type="button" class="ibtn tip-up" id="zoom-fit-width" aria-label="适配宽度" data-tip="适配宽度"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4.5 4L8 16"/><path d="m16 8 4.5 4L16 16"/><line x1="3.5" y1="12" x2="20.5" y2="12"/></svg></button>
 </div>
 <div class="toast no-print" id="toast" role="alert"></div>
+<div class="export-health no-print" id="export-health" role="status"></div>
 
 <div class="float-toolbar no-print" id="float-toolbar" role="toolbar" aria-label="行工具条" inert>
   <div class="ft-row">
@@ -1171,44 +1191,53 @@
 <div class="modal-overlay no-print" id="agent-overlay" inert>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="agent-title">
     <h2 id="agent-title">让 Agent 采访你（推荐）</h2>
-    <p class="sub">你只回答问题、只看效果，Agent 负责提问、整理、回填和调版式。按这四步走：</p>
-    <ol class="agent-steps">
-      <li>点下面「复制给 Agent 的话」。</li>
-      <li>把这段话发给你的 Agent，并补上本页链接（如果你就是在和 Agent 的对话里打开本页的，直接发这段话就行）。</li>
-      <li>回答 Agent 的问题：它会先问目标岗位，再逐题采访你。</li>
-      <li>采访完回到本页看成品——Agent 会直接把简历填进这个页面，你不用打字填表。</li>
-    </ol>
-    <pre class="agent-pre" id="agent-prompt"></pre>
+    <p class="sub">复制下面这句话发给你的 Agent（在线打开时已附干净的本页链接，不含简历数据），然后只回答它的问题，回来本页看成品。</p>
     <div class="agent-row">
       <button type="button" class="btn primary" id="agent-copy">复制给 Agent 的话</button>
-      <button type="button" class="btn" id="agent-copy-full">复制完整指令</button>
     </div>
-    <div class="jd-box" id="jd-box">
-      <h3>有目标岗位？贴 JD，让 Agent 按 JD 追问</h3>
-      <p class="sub">把 JD（和可选的旧简历）贴进来，一键复制专属采访指令：Agent 会自己对比差距、每次只问 1 个关键问题（最多 5 轮）挖量化成果，再用 #data= 回填链接生成简历。# 后面的内容不会发给服务器，简历不进服务器日志。JD 和旧简历只存在这个输入框里，不保存、不上传。</p>
-      <label for="jd-text">目标岗位 JD</label>
-      <textarea id="jd-text" placeholder="粘贴职位描述：职责、要求、加分项……"></textarea>
-      <label for="jd-old">旧简历文本（可选）</label>
-      <textarea id="jd-old" class="jd-old" placeholder="可选：粘贴旧简历纯文本，Agent 会对比 JD 找差距；没有就留空，它会从零采访你。"></textarea>
+    <details class="agent-details" id="agent-prompt-details">
+      <summary>预览将复制的话</summary>
+      <pre class="agent-pre" id="agent-prompt"></pre>
+    </details>
+    <details class="agent-details" id="agent-jd-details">
+      <summary>有目标 JD？展开贴 JD 定制</summary>
+      <div class="jd-box" id="jd-box">
+        <p class="sub">贴 JD（和可选的旧简历），复制专属采访指令：Agent 对比差距、每次只问 1 个关键问题（最多 5 轮），再用 #data= 回填。JD 和旧简历只留在这个输入框，不保存、不上传；复制出的指令会包含你贴的 JD 和旧简历，发给 Agent 前请确认。</p>
+        <label for="jd-text">目标岗位 JD</label>
+        <textarea id="jd-text" placeholder="粘贴职位描述：职责、要求、加分项……"></textarea>
+        <label for="jd-old">旧简历文本（可选）</label>
+        <textarea id="jd-old" class="jd-old" placeholder="可选：粘贴旧简历纯文本，Agent 会对比 JD 找差距；没有就留空，它会从零采访你。"></textarea>
+        <div class="agent-row">
+          <button type="button" class="btn primary" id="jd-copy">复制 JD 专属采访指令</button>
+        </div>
+      </div>
+    </details>
+    <details class="agent-details" id="agent-fallback-details">
+      <summary>Agent 打不开网页？JSON 兜底</summary>
+      <p class="agent-note">纯聊天 Agent 走兜底：复制 JSON 示例格式发给它，采访完按格式生成 answers JSON，你再导入，简历一样生成。</p>
       <div class="agent-row">
-        <button type="button" class="btn primary" id="jd-copy">复制 JD 专属采访指令</button>
+        <button type="button" class="btn" id="agent-copy-example">复制 JSON 示例格式</button>
+        <button type="button" class="btn" id="agent-import-json">导入 JSON</button>
+        <button type="button" class="btn" id="agent-export-json">导出当前版 JSON</button>
+        <input type="file" id="agent-json-input" accept=".json,application/json" style="display:none" />
+      </div>
+      <p class="agent-note">回填链接含当前版全部内容（含联系方式与照片），只发给可信的人；# 后面的内容不发服务器、不进日志。</p>
+      <div class="agent-row">
         <button type="button" class="btn" id="agent-copy-link">复制当前版 #data= 回填链接</button>
       </div>
-    </div>
-    <p class="agent-note"><b>Agent 打不开网页怎么办？</b>直接回填需要 Agent 能打开网页或执行脚本。如果你的 AI 只是纯聊天机器人、打不开链接，就走兜底：点「复制 JSON 示例格式」发给它，让它采访完按这个格式生成 answers JSON，你再点「导入 JSON」选这个文件，简历一样生成。</p>
-    <div class="agent-row">
-      <button type="button" class="btn" id="agent-copy-example">复制 JSON 示例格式</button>
-      <button type="button" class="btn" id="agent-import-json">导入 JSON</button>
-      <button type="button" class="btn" id="agent-export-json">导出当前版 JSON</button>
-      <input type="file" id="agent-json-input" accept=".json,application/json" style="display:none" />
-      <button type="button" class="btn" id="agent-close">关闭</button>
-    </div>
-    <details class="agent-details">
+    </details>
+    <details class="agent-details" id="agent-full-details">
       <summary>完整指令与页面内嵌说明（给能读页面的 Agent）</summary>
-      <p class="sub" style="margin:8px 0 0">页面内嵌的机器可读说明在 <code>#agent-manifest</code>（JSON），Agent 读到就知道要问什么、怎么回填。下面是完整指令全文：</p>
+      <p class="sub" style="margin:8px 0 0">机器可读说明在 <code>#agent-manifest</code>（JSON），Agent 读到就知道要问什么、怎么回填。</p>
+      <div class="agent-row">
+        <button type="button" class="btn" id="agent-copy-full">复制完整指令</button>
+      </div>
       <pre class="agent-pre" id="agent-instruction"></pre>
     </details>
     <p class="modal-status" id="agent-status" role="alert"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="agent-close">关闭</button>
+    </div>
   </div>
 </div>
 
@@ -3117,7 +3146,21 @@ var I18N_EN = {
     "Optional: paste your current resume as plain text so the agent can compare it against the JD; leave empty to be interviewed from scratch.",
   "复制 JD 专属采访指令": "Copy JD-tailored instruction",
   "复制当前版 #data= 回填链接": "Copy #data= link for this version",
-  "复制纯文本": "Copy plain text"
+  "复制纯文本": "Copy plain text",
+  "复制下面这句话发给你的 Agent（在线打开时已附干净的本页链接，不含简历数据），然后只回答它的问题，回来本页看成品。":
+    "Copy the message below and send it to your agent (when opened online it already includes a clean link to this page, with no resume data), then just answer its questions and come back here for the result.",
+  "预览将复制的话": "Preview the message",
+  "有目标 JD？展开贴 JD 定制": "Have a target JD? Expand to tailor",
+  "贴 JD（和可选的旧简历），复制专属采访指令：Agent 对比差距、每次只问 1 个关键问题（最多 5 轮），再用 #data= 回填。JD 和旧简历只留在这个输入框，不保存、不上传；复制出的指令会包含你贴的 JD 和旧简历，发给 Agent 前请确认。":
+    "Paste the JD (and optionally your old resume) and copy a tailored instruction: your agent compares the gap, asks one key question at a time (max 5 rounds), then fills back via #data=. The JD and old resume stay in these boxes — not saved, not uploaded; the copied instruction will contain what you pasted, so check before sending.",
+  "Agent 打不开网页？JSON 兜底": "Agent can't open web pages? JSON fallback",
+  "纯聊天 Agent 走兜底：复制 JSON 示例格式发给它，采访完按格式生成 answers JSON，你再导入，简历一样生成。":
+    "For a chat-only agent: copy the JSON example format, have it produce an answers JSON after the interview, then import it here — same result.",
+  "回填链接含当前版全部内容（含联系方式与照片），只发给可信的人；# 后面的内容不发服务器、不进日志。":
+    "The fill-in link contains this whole version (including contact details and photo) — only send it to people you trust. Content after # never reaches the server or its logs.",
+  "机器可读说明在": "The machine-readable spec is in",
+  "（JSON），Agent 读到就知道要问什么、怎么回填。":
+    " (JSON) — the agent reads it to know what to ask and how to submit."
 };
 var I18N_ZH = {};
 Object.keys(I18N_EN).forEach(function(k){
@@ -3670,6 +3713,54 @@ function updateTabs(){
   resetBtn.setAttribute("aria-label", i18nText(resetLabel));
 }
 
+/* 导出体检（右下角一行）：待补数 / 超页 / 联系方式缺失，只提示不阻断 */
+function contactGaps(doc){
+  var head = [plainText(doc.name), plainText(doc.meta)]
+    .concat(summaryLinesOf(doc).map(function(l){ return plainText(l); })).join(" ");
+  var gaps = [];
+  if (!plainText(doc.name).trim()) gaps.push(t("姓名", "name"));
+  if (!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(head))
+    gaps.push(t("邮箱", "email"));
+  var phones = (head.match(/\+?\d[\d\s().-]{6,}\d/g) || [])
+    .filter(function(x){ return x.replace(/\D/g, "").length >= 7; });
+  if (!phones.length) gaps.push(t("电话", "phone"));
+  return gaps;
+}
+var exportHealthText = "";
+function updateExportHealth(fill){
+  var box = el("export-health");
+  if (!box || !curDoc()) return;
+  if (typeof fill !== "number"){
+    var content = el("content");
+    fill = content ? Math.round(((state.settings.pageMargin + content.offsetHeight) / A4_H) * 100) : 0;
+  }
+  var todo = countTodo(curDoc());
+  var gaps = contactGaps(curDoc());
+  var warn = [];
+  if (todo) warn.push(t("待补 ", "") + todo + t(" 处", " placeholders"));
+  if (fill > 100) warn.push(t("超出一页（占满 ", "over one page (fill ") + fill + "%）");
+  if (gaps.length) warn.push(t("联系方式缺", "contact missing: ") + gaps.join(t("、", ", ")));
+  var plain = warn.length
+    ? t("导出体检：", "Export check: ") + warn.join(" · ")
+    : t("导出体检：无待补 · 占满 ", "Export check: no placeholders · fill ") + fill
+      + t("% · 联系方式齐全", "% · contact complete");
+  if (plain === exportHealthText) return;
+  exportHealthText = plain;
+  box.replaceChildren();
+  box.appendChild(document.createTextNode(t("导出体检：", "Export check: ")));
+  if (warn.length){
+    var w = document.createElement("span");
+    w.className = "warn";
+    w.textContent = warn.join(" · ");
+    box.appendChild(w);
+  } else {
+    box.appendChild(document.createTextNode(
+      t("无待补 · 占满 ", "no placeholders · fill ") + fill
+      + t("% · 联系方式齐全", "% · contact complete")));
+  }
+  box.setAttribute("aria-label", plain);
+  box.title = plain;
+}
 function updateCounts(){
   var todo = countTodo(curDoc());
   var btn = el("btn-todo");
@@ -3722,6 +3813,7 @@ function measure(){
   slider.style.setProperty("--zoom-fill",
     (Math.min(150, Math.max(50, Number(slider.value) || 100)) - 50) + "%");
   positionToolbar();
+  updateExportHealth(fill);
   return fill;
 }
 
@@ -5895,6 +5987,9 @@ function buildOssHtml(){
   if (sheetEl){ sheetEl.classList.remove("switching"); sheetEl.classList.add("is-example"); }
   var menu = q("#dl-menu");
   if (menu){ menu.classList.remove("show"); menu.setAttribute("inert", ""); }
+  var health = q("#export-health");
+  if (health){ health.replaceChildren(); health.removeAttribute("title"); health.removeAttribute("aria-label"); }
+  root.querySelectorAll("details.agent-details").forEach(function(d){ d.removeAttribute("open"); });
   /* manifest：版本为空白/示例/导入/采访，许可证 MIT */
   var manifestNode = q("#agent-manifest");
   if (manifestNode){
@@ -5986,19 +6081,33 @@ function flashCopied(btn, ok){
     delete btn.dataset.flashTimer;
   }, 2400));
 }
+/* 干净的本页链接：只取 origin+path，剥掉查询串与 #data= 等片段，
+   绝不把简历数据带进复制出的指令；file:// 等离线打开不复制本地路径。 */
+function cleanPageLink(){
+  try {
+    var loc = window.location;
+    if (loc && (loc.protocol === "http:" || loc.protocol === "https:") && loc.origin && loc.pathname){
+      return loc.origin + loc.pathname;
+    }
+  } catch (e) {}
+  return null;
+}
 function copyAgentPrompt(btn){
   copyText(agentPromptText(),
-    t("已复制，去发给你的 Agent 并补上本页链接", "Copied — send it to your agent with this page's link"),
+    cleanPageLink()
+      ? t("已复制（含本页链接），去发给你的 Agent", "Copied (with this page's link) — send it to your agent")
+      : t("已复制，去发给你的 Agent 并补上本页链接", "Copied — send it to your agent with this page's link"),
     function(ok){ flashCopied(btn, ok); });
 }
 
-/* 发给 Agent 的话：用户复制后发给自己的 Agent，补上本页链接即可。
-   不自动塞当前地址：本地文件/内嵌打开时地址没有意义，链接由用户补。 */
+/* 发给 Agent 的话：在线打开时自动附干净链接（origin+path，无数据片段）；
+   离线/file:// 打开不复制本地路径，留占位让用户补。 */
 function agentPromptText(){
   if (typeof isEn === "function" && isEn()){
     return [
       "Please help me make my resume with this page:",
-      "Page link: (paste the link of the page you opened here; skip this if you can already open the page)",
+      cleanPageLink() ? "Page link: " + cleanPageLink()
+        : "Page link: (paste the link of the page you opened here; skip this if you can already open the page)",
       "Please: 1) open the link and read the embedded spec (#agent-manifest);",
       "2) first ask me the target role, industry, and who will read this resume — if I paste a JD, compare it against my resume, ask one key question at a time (max 5 rounds) to dig out quantified results;",
       "3) then interview me one question at a time — I only answer questions, do not make me fill in a form;",
@@ -6010,7 +6119,8 @@ function agentPromptText(){
   }
   return [
     "请帮我做简历，用这个页面：",
-    "本页链接：（把你打开这个页面的链接粘贴到这里；如果你已经能打开这个页面，就不用补）",
+    cleanPageLink() ? "本页链接：" + cleanPageLink()
+      : "本页链接：（把你打开这个页面的链接粘贴到这里；如果你已经能打开这个页面，就不用补）",
     "请你：1）先打开链接，读页面内嵌的说明（#agent-manifest）；",
     "2）先问我目标岗位、行业和投递对象；如果我贴了 JD，先对比 JD 和我的旧简历找差距，每次只问 1 个关键追问（最多 5 轮）挖量化成果；",
     "3）再逐题采访我，一次一题——我只回答问题，不要让我打字填表；",
@@ -6332,6 +6442,7 @@ function agentInstructionText(){
     lines.push("Principle: the owner only answers questions and sees the result; the agent does everything else — confirm the target, tailor the interview, fill in, and tune the layout. The owner never fills forms or touches layout controls.");
     lines.push("");
     lines.push("This is a single-file resume editor. Your task: interview the owner and generate a one-page A4 resume (the “interview” version).");
+    if (cleanPageLink()) lines.push("Page link: " + cleanPageLink());
     lines.push("");
     lines.push("How:");
     lines.push("1. First confirm the target: target role, industry, and who will read this resume. Everything else follows from that.");
@@ -6357,6 +6468,7 @@ function agentInstructionText(){
   lines.push("宗旨：人只回答问题、只看效果，Agent 全包——你先确认目标，再因地制宜定制访谈，自己整理、回填、调版式，最后只把成品和待补清单给 owner 过目。owner 不需要填表、不需要调版式。");
   lines.push("");
   lines.push("这是一个单文件简历编辑工具。你的任务：采访 owner，把答案结构化后回填进这个页面，生成一页 A4 简历「采访版」。");
+  if (cleanPageLink()) lines.push("本页链接：" + cleanPageLink());
   lines.push("");
   lines.push("怎么做：");
   lines.push("1. 先向 owner 确认目标：目标岗位、行业、投递对象（投给谁看）。后面问什么全由目标决定。");
@@ -6379,6 +6491,8 @@ function agentInstructionText(){
   return lines.join("\n");
 }
 function openAgent(){
+  ["agent-prompt-details", "agent-jd-details", "agent-fallback-details", "agent-full-details"]
+    .forEach(function(id){ var d = el(id); if (d) d.open = false; });
   el("agent-prompt").textContent = agentPromptText();
   el("agent-instruction").textContent = agentInstructionText();
   el("agent-status").className = "modal-status";
@@ -7181,7 +7295,7 @@ function jdInstructionText(jd, oldResume){
   if (isEn()){
     var linesEn = [
       "Help me tailor my resume to this job description, using this resume page.",
-      "Page link: (paste the link of the page you opened here)",
+      cleanPageLink() ? "Page link: " + cleanPageLink() : "Page link: (paste the link of the page you opened here)",
       "",
       "[Target JD]",
       jd,
@@ -7206,7 +7320,7 @@ function jdInstructionText(jd, oldResume){
   }
   var lines = [
     "请帮我按这个 JD 定制简历，用这个简历页面。",
-    "本页链接：（把你打开这个页面的链接粘贴到这里）",
+    cleanPageLink() ? "本页链接：" + cleanPageLink() : "本页链接：（把你打开这个页面的链接粘贴到这里）",
     "",
     "【目标 JD】",
     jd,
@@ -7237,8 +7351,11 @@ function copyJdInstruction(btn){
     return;
   }
   copyText(jdInstructionText(jd, el("jd-old").value),
-    t("已复制专属采访指令，去发给你的 Agent 并补上本页链接",
-      "Tailored instruction copied — send it to your agent with this page's link"),
+    cleanPageLink()
+      ? t("已复制专属采访指令（含本页链接与你贴的 JD），去发给你的 Agent",
+          "Tailored instruction copied (with page link and your JD) — send it to your agent")
+      : t("已复制专属采访指令，去发给你的 Agent 并补上本页链接",
+          "Tailored instruction copied — send it to your agent with this page's link"),
     function(ok){
       flashCopied(btn, ok);
       var st = el("agent-status");
@@ -7251,6 +7368,8 @@ function copyJdInstruction(btn){
 }
 function openAgentToJd(){
   openAgent();
+  var jdDetails = el("agent-jd-details");
+  if (jdDetails) jdDetails.open = true;
   setTimeout(function(){
     var box = el("jd-box");
     if (box) box.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -8797,6 +8916,8 @@ function initDom(){
     if (el("feedback-overlay").classList.contains("show")) renderFeedback();
     if (el("ats-overlay").classList.contains("show")) openAtsPreview();
     closeTodoPopover();
+    exportHealthText = "";
+    updateExportHealth();
     syncModalActions();
     applyI18n();
     showToast(isEn() ? "English" : "中文");
@@ -9534,8 +9655,11 @@ function initDom(){
   on("agent-copy", "click", function(){
     copyAgentPrompt(el("agent-copy"));
     var st = el("agent-status");
-    st.textContent = t("复制后发给你的 Agent，并补上本页链接；然后回答它的问题，回来本页看成品。",
-      "Send it to your agent with this page's link, answer its questions, then come back here for the result.");
+    st.textContent = cleanPageLink()
+      ? t("已含本页链接，直接发给你的 Agent；然后回答它的问题，回来本页看成品。",
+          "Page link included — send it to your agent, answer its questions, then come back here.")
+      : t("复制后发给你的 Agent，并补上本页链接；然后回答它的问题，回来本页看成品。",
+          "Send it to your agent with this page's link, answer its questions, then come back here for the result.");
     st.className = "modal-status show ok";
   });
   on("agent-copy-full", "click", function(){
