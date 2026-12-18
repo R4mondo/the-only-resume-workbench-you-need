@@ -167,7 +167,7 @@
   /* download dropdown */
   .dl-wrap{position:relative}
   .dl-menu{
-    position:absolute;right:0;top:calc(100% + 8px);z-index:90;min-width:152px;
+    position:absolute;right:0;top:calc(100% + 8px);z-index:90;min-width:266px;max-width:calc(100vw - 16px);
     background:var(--surface);border:1px solid var(--border);border-radius:12px;
     box-shadow:0 12px 34px rgba(15,25,35,.22);padding:5px;
     opacity:0;visibility:hidden;transform:translateY(-5px) scale(.96);transform-origin:top right;
@@ -181,6 +181,14 @@
   }
   .dl-menu button:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
   .dl-menu button:active{transform:scale(.97)}
+  .dl-menu button.dl-primary{font-weight:650}
+  .dl-hint{font-size:11.5px;line-height:1.55;color:var(--dim);padding:0 10px 7px 35px;white-space:nowrap}
+  .dl-sep{border-top:1px solid var(--border);margin:5px 4px}
+  @media (max-width:640px){
+    /* 移动端下载按钮不在右缘，菜单改 fixed 右对齐防溢出左屏 */
+    .dl-menu{position:fixed;right:10px;left:auto;
+      top:calc(var(--topbar-h) + env(safe-area-inset-top,0px) + 6px)}
+  }
 
   /* ---------- layout / sidebar ---------- */
   .layout{position:relative;max-width:1600px;margin:0 auto;padding:16px 14px 84px;display:flex;flex-direction:column;gap:0}
@@ -345,6 +353,7 @@
   .editable:focus{box-shadow:0 0 0 1.5px rgba(17,17,17,.65);background:rgba(17,17,17,.04)}
   .editable.line-selected{box-shadow:0 0 0 1.5px var(--sheet-accent,#111111);background:rgba(17,17,17,.05)}
   .editable mark{background:#ffedd5;color:#9a3412;border-radius:2px;padding:0 1px}
+  #content a.print-link{color:inherit;text-decoration:none}
   .editable mark.flash{outline:2px solid #f59e0b;outline-offset:1px}
   .editable:empty{min-height:1em}
   .editable:empty::before{content:attr(data-placeholder);color:#9aa5ad;pointer-events:none}
@@ -893,19 +902,30 @@
     .diff-banner,.todo-pop,.editable.diff-new{transition:none}
   }
   @media print{
-    .no-print{display:none !important}
-    body{background:#fff !important;background-image:none !important;padding:0 !important}
+    /* 主路径「标准矢量 PDF」：浏览器原生打印另存，文字是真矢量、
+       可选中可提取，ATS 按标准文本解析；只留简历纸面（示例水印保留），
+       工具栏/侧栏/引导/弹层全隐藏。 */
+    .no-print,header.top,aside.controls,.divider,.dock,.welcome,.blank-guide,
+    .float-toolbar,.photo-popover,.tour-overlay,.modal-overlay,.toast,
+    .diff-banner,.todo-pop,#static-docs{display:none !important}
+    html,body{background:#fff !important;background-image:none !important;
+      padding:0 !important;margin:0 !important}
     .layout{padding:0 !important;margin:0 !important;max-width:none !important;display:block !important}
     .layout::before{display:none !important}
+    main.stage{display:block !important}
     #wrap{display:block !important;overflow:visible !important;padding:0 !important}
     .sheet-wrap{height:auto !important;width:auto !important;margin:0 !important}
     .sheet-scale{transform:none !important}
-    .sheet{box-shadow:none !important;width:210mm !important;min-height:297mm !important;margin:0 !important;animation:none !important}
+    /* 296.5mm 防个别浏览器把恰好 297mm 溢成空白第二页 */
+    .sheet{box-shadow:none !important;width:210mm !important;min-height:296.5mm !important;margin:0 !important;animation:none !important}
     .editable{box-shadow:none !important;background:transparent !important}
+    .editable.diff-new{background:transparent !important;box-shadow:none !important}
     .editable:empty::before{display:none !important}
     .r-photo.is-empty,.r-photo .ph-overlay,.r-photo .ph-move,.r-photo .ph-resize,
     .photo-snap-guide{display:none !important}
     .r-photo{cursor:default;box-shadow:none !important}
+    .r-section-title{break-after:avoid}
+    .r-entry-head,li.r-bullet{break-inside:avoid}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
@@ -948,11 +968,14 @@
       <div class="dl-wrap">
         <button type="button" class="ibtn tip-end" id="btn-download" aria-label="下载" aria-haspopup="menu" aria-expanded="false" data-tip="下载"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 19.5h16"/></svg></button>
         <div class="dl-menu" id="dl-menu" role="menu" inert>
+          <button type="button" id="dl-print-pdf" class="dl-primary" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8L19 7.5v14H6Z"/><path d="M13.5 2.5v5.5H19"/><path d="m9.2 15.2 1.9 1.9 3.7-3.9"/></svg><span>标准矢量 PDF（推荐投递）</span></button>
+          <div class="dl-hint">打印窗口选「另存为 PDF」，关掉页眉和页脚</div>
+          <button type="button" id="btn-pdf" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8L19 7.5v14H6Z"/><path d="M13.5 2.5v5.5H19"/></svg><span>一键兼容 PDF</span></button>
+          <div class="dl-sep" aria-hidden="true"></div>
+          <button type="button" id="dl-ats" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg><span>ATS 纯文本预览</span></button>
           <button type="button" id="dl-html" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/></svg><span>HTML</span></button>
           <button type="button" id="dl-oss" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 8.4-7 10.2-4-1.8-7-5.6-7-10.2V5.6Z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/></svg><span>开源版 HTML</span></button>
           <button type="button" id="dl-json" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.5c-2 0-2.5 1-2.5 2.8v3.2c0 1-.6 1.5-1.5 1.5.9 0 1.5.5 1.5 1.5v3.2c0 1.8.5 2.8 2.5 2.8"/><path d="M15.5 4.5c2 0 2.5 1 2.5 2.8v3.2c0 1 .6 1.5 1.5 1.5-.9 0-1.5.5-1.5 1.5v3.2c0 1.8-.5 2.8-2.5 2.8"/></svg><span>JSON</span></button>
-          <button type="button" id="dl-ats" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg><span>ATS 纯文本预览</span></button>
-          <button type="button" id="btn-pdf" role="menuitem"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8L19 7.5v14H6Z"/><path d="M13.5 2.5v5.5H19"/></svg><span>PDF</span></button>
         </div>
       </div>
       <button type="button" class="ibtn" id="btn-lang" aria-pressed="false" aria-label="中英切换" data-tip="中英切换"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="g-a"><path fill="none" d="M2.5 11.5 L5.75 3.5 L9 11.5" /><path fill="none" d="M3.75 9 L7.75 9" /></g><path fill="none" opacity=".55" d="M14.25 4.5 L9.75 19.5" /><g class="g-wen"><path fill="none" d="M17 11 L17.8 12.2" /><path fill="none" d="M13.5 13.75 L21.5 13.75" /><path fill="none" d="M19.6 13.75 C18.9 16.8 17 19.2 13.75 20.5" /><path fill="none" d="M15.4 15 C16.7 17.4 18.7 19.2 21.5 20.5" /></g></svg></button>
@@ -2228,7 +2251,7 @@
    "label": "采访版"
   }
  ],
- "privacy": "Resume content runs locally in this file and is never uploaded. The only network request is optional download feedback: if the owner chooses to send it, rating/tags/note (no resume content, name, or contact details) POST to the same-origin /resume/feedback; offline or file:// feedback queues in localStorage and retries later. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere. Fill-in links use the #data= URL fragment, which browsers never send to the server, so resume content in a link never appears in server logs; legacy ?data= links are still read but never generated. The downloaded PDF carries a vector text layer (selectable and extractable for ATS) over the exact layout. The JD/old-resume text pasted into the Agent panel stays in this browser only — the JD box is not persisted at all.",
+ "privacy": "Resume content runs locally in this file and is never uploaded. The only network request is optional download feedback: if the owner chooses to send it, rating/tags/note (no resume content, name, or contact details) POST to the same-origin /resume/feedback; offline or file:// feedback queues in localStorage and retries later. Resume content is stored as structured JSON (pure-text runs + whitelisted bold/italic/color/divider marks), never as HTML. Interview drafts and edits stay in the browser localStorage of this page. The optional photo is compressed in-browser and stored as a data URL in that same localStorage (and in files the owner exports); it is never uploaded anywhere. Fill-in links use the #data= URL fragment, which browsers never send to the server, so resume content in a link never appears in server logs; legacy ?data= links are still read but never generated. For submission the primary export is the Standard vector PDF: native browser print-to-PDF (@media print shows only the A4 sheet), so the text is true vector, selectable and extractable for ATS, with real link annotations for emails/URLs. The One-click compatible PDF is a fallback dual-layer file (layout JPEG + an invisible 3 Tr text layer at the exact same coordinates, selectable/extractable, link annotations included, metadata Title only — no keyword stuffing). The JD/old-resume text pasted into the Agent panel stays in this browser only — the JD box is not persisted at all.",
  "license": "MIT",
  "interviewGuidance": {
   "en": "The questions below are only a generic skeleton (Basics / Education / Experience / Projects / Skills). Do NOT read them out as a fixed questionnaire. First confirm with the owner: target role, industry, and who will read this resume. Then tailor the interview to that job — ask about the metrics, tools, scope, and experiences that matter for it, skip what does not, and adjust follow-up questions as answers come in. Sections can be added, removed, or renamed to fit the target.",
@@ -3079,6 +3102,10 @@ var I18N_EN = {
   "点这里写：工具 / 技能 / 语言，一行一类":
     "Click to write: tools / skills / languages, one category per line",
   "ATS 纯文本预览": "ATS plain-text preview",
+  "标准矢量 PDF（推荐投递）": "Standard vector PDF (recommended)",
+  "一键兼容 PDF": "One-click compatible PDF",
+  "打印窗口选「另存为 PDF」，关掉页眉和页脚":
+    "In the print dialog, choose Save as PDF and turn off headers & footers",
   "有目标 JD？贴 JD 定制": "Have a target JD? Tailor to it",
   "有目标岗位？贴 JD，让 Agent 按 JD 追问": "Have a target role? Paste the JD and let your agent ask against it",
   "把 JD（和可选的旧简历）贴进来，一键复制专属采访指令：Agent 会自己对比差距、每次只问 1 个关键问题（最多 5 轮）挖量化成果，再用 #data= 回填链接生成简历。# 后面的内容不会发给服务器，简历不进服务器日志。JD 和旧简历只存在这个输入框里，不保存、不上传。":
@@ -6096,7 +6123,9 @@ function renderFeedback(){
   body.replaceChildren();
   var title = document.createElement("h2");
   title.id = "feedback-title";
-  title.textContent = t("简历下载好了", "Your resume is downloaded");
+  title.textContent = feedbackState.format === "print-pdf"
+    ? t("简历导出好了", "Your resume is exported")
+    : t("简历下载好了", "Your resume is downloaded");
   body.appendChild(title);
   var sub = document.createElement("p");
   sub.className = "sub";
@@ -6253,8 +6282,8 @@ function renderHelp(){
       "Scanned or image PDFs have no text layer to read — copy the resume text and paste it into the import box instead. Save old .doc as .docx first. Files are parsed locally, never uploaded. If the structure looks wrong, click the text on the page to fix it, or regenerate via Interview / Agent."),
     [["import", t("打开导入", "Open import")]]);
   item(t("填完保存了吗？换设备怎么办？", "Is it saved? What about another device?"),
-    t("编辑会自动存在本浏览器（localStorage），关掉页面再打开还在；但服务器不存简历数据（只有你主动发送的下载反馈会上传，且不含简历内容），换浏览器、换设备或清浏览器数据就没了。换设备前：点下载菜单导出 JSON（备份/迁移）或 HTML（离线打开继续编辑），到新设备再导入 JSON。投递用 PDF。",
-      "Edits auto-save in this browser (localStorage) and survive reopening the page — but nothing is stored on a server, so another browser/device or cleared browser data means it's gone. Before switching devices, export JSON (backup/transfer) or HTML (opens offline, stays editable) from the download menu, then import the JSON on the new device. Submit the PDF."),
+    t("编辑会自动存在本浏览器（localStorage），关掉页面再打开还在；但服务器不存简历数据（只有你主动发送的下载反馈会上传，且不含简历内容），换浏览器、换设备或清浏览器数据就没了。换设备前：点下载菜单导出 JSON（备份/迁移）或 HTML（离线打开继续编辑），到新设备再导入 JSON。投递用「标准矢量 PDF」。",
+      "Edits auto-save in this browser (localStorage) and survive reopening the page — but nothing is stored on a server, so another browser/device or cleared browser data means it's gone. Before switching devices, export JSON (backup/transfer) or HTML (opens offline, stays editable) from the download menu, then import the JSON on the new device. Submit the Standard vector PDF."),
     [["download-json", t("导出 JSON 备份", "Export JSON backup")]]);
   item(t("照片怎么加、怎么挪？", "How do I add or move the photo?"),
     t("点姓名旁的照片位上传（只存本机，不上传），也可以把图片拖进去。照片可拖动调大小和位置：拖左上把手可挪到页面任意位置（松手停在哪就是哪，只钳制在纸面内；左/中/右对齐线仅作参考不吸附，文字自动避让；点开照片有左/中/右快捷图标），拖右下角或点开照片用滑杆调大小（60–140px），拖照片本身调取景，方形/圆形可切。投外企或 ATS 不想带照片时，点照片选「隐藏照片位」，版面会自动回收空间。",
@@ -6279,8 +6308,8 @@ function renderHelp(){
     t("Agent 每次写入后，改动的行会绿底高亮、删除的行会在顶部横幅里划线列出，点「撤销这次写入」一键退回；Cmd+Z / Ctrl+Z 也可以逐步撤销。",
       "After each agent write, changed lines highlight green and deleted lines are listed struck-through in a banner — undo that write in one click, or step back with Cmd+Z / Ctrl+Z."));
   item(t("下载选哪种？", "Which download should I pick?"),
-    t("投递选 PDF（一页 A4，带矢量文本层可选中可提取，ATS 能解析；下载菜单里有「ATS 纯文本预览」可先自检联系方式识别和断行警告）。想离线继续编辑选 HTML。备份或换设备选 JSON。复制 Markdown 适合粘贴到其他工具里改。",
-      "PDF for submitting (one A4 page, what you see is what you get). HTML to keep editing offline. JSON for backup or moving devices. Copy as Markdown to paste into other tools."));
+    t("投递选「标准矢量 PDF（推荐投递）」：走浏览器打印另存，文字是原生矢量、可选中可提取，ATS 按标准文本解析；在打印窗口选「另存为 PDF」并关掉页眉和页脚。打印窗口打不开、或想一键直达文件时，用「一键兼容 PDF」兜底（版面与文字层同坐标对齐，提取结果一致）。下载菜单里有「ATS 纯文本预览」可先自检联系方式识别和断行警告。想离线继续编辑选 HTML。备份或换设备选 JSON。复制 Markdown 适合粘贴到其他工具里改。",
+      "For submitting, pick Standard vector PDF (recommended): it saves through the browser print dialog as native vector text — selectable, extractable, parsed by ATS as standard text. In the print dialog choose Save as PDF and turn off headers & footers. If the print dialog won't open or you want a one-click file, the One-click compatible PDF is the fallback (layout and text layer aligned to the same coordinates, same extraction). ATS plain-text preview in the download menu checks contact detection and wrap warnings first. HTML to keep editing offline. JSON for backup or moving devices. Copy as Markdown to paste into other tools."));
   body.appendChild(dl);
 }
 function openHelp(){
@@ -7107,8 +7136,8 @@ function atsAnalysis(doc){
   try { fill = measure(); } catch (e) {}
   if (fill > 100){
     check("warn", t("占满率 ", "Page fill ") + fill + t("%，超出一页", "%, over one page"),
-      t("PDF 会整体缩小塞进一页，字号变小；先点「适配一页」收紧。",
-        "The PDF shrinks everything to fit; use Fit-one-page first."));
+      t("先点「适配一页」收紧：不然打印会溢到第二页，「一键兼容 PDF」会整体缩小、字号变小。",
+        "Use Fit-one-page first: otherwise printing spills to a second page and the One-click compatible PDF shrinks everything."));
   }
   return { text: text, checks: checks };
 }
@@ -7117,8 +7146,8 @@ function openAtsPreview(){
   var result = atsAnalysis(curDoc());
   el("ats-title").textContent = t("ATS 纯文本预览", "ATS plain-text preview");
   el("ats-sub").textContent = t(
-    "这是招聘系统从 PDF 里提取纯文本时大致看到的样子：顺序、联系方式识别和断行警告都在这里。PDF 带矢量文本层（可选中、可提取），招聘系统读的就是这一层。",
-    "Roughly what an ATS extracts from the PDF: order, contact detection, and wrap warnings. The PDF is vector text (selectable, extractable), not a screenshot.");
+    "这是招聘系统从 PDF 里提取纯文本时大致看到的样子：顺序、联系方式识别和断行警告都在这里。「标准矢量 PDF」是原生矢量文字，「一键兼容 PDF」的文本层与版面同坐标对齐，两条路径提取结果一致。",
+    "Roughly what an ATS extracts from the PDF: order, contact detection, and wrap warnings. The Standard vector PDF is native vector text; the One-click compatible PDF carries a text layer aligned to the layout — both extract the same.");
   var list = el("ats-checks");
   list.replaceChildren();
   result.checks.forEach(function(c){
@@ -7368,12 +7397,46 @@ function fillTodoValue(path, occurrence, value){
   return true;
 }
 
-/* ---------------- vector-text PDF builder ----------------
-   把 paint() 记录的绘制操作（文字段/分割线/照片）写成真正的矢量
-   PDF：文字是 Tj 文本操作 + ToUnicode 映射，可选中、可提取、
-   ATS 能解析；不是截图。字体不嵌入字形程序（单文件装不下整套
-   中文字体），用 Identity-H CID 字体 + 实测字宽（W 数组），
-   阅读器以系统字体替代渲染，提取靠 ToUnicode 不受影响。 */
+/* ---------------- link detection (print + dual-layer) ----------------
+   简历正文里的邮箱 / 网址识别成链接热区：打印路径包成 <a>（浏览器
+   另存 PDF 时生成链接注释），一键兼容 PDF 写 /Annots Link。只认
+   明确形态（协议头、www.、邮箱、常见域名+可选路径），不猜；
+   尾随标点不算进链接。返回 [{start,end,text,href}]（UTF-16 下标）。 */
+function findLinks(text){
+  var out = [];
+  if (!text) return out;
+  var re = /(https?:\/\/[^\s<>"'\uFF08\uFF09\u3010\u3011]+|www\.[^\s<>"'\uFF08\uFF09\u3010\u3011]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+|(?:[A-Za-z0-9-]+\.)+(?:com|cn|io|dev|me|net|org|co|ai|app|site|xyz|tech|blog|page|link)(?:\/[^\s<>"'\uFF08\uFF09\u3010\u3011]*)?)/g;
+  var m;
+  while ((m = re.exec(text)) !== null){
+    var raw = m[0], start = m.index;
+    /* 裸域名/邮箱不能是更长词的一部分（前面紧跟字母数字、@、.、/、- 时跳过，
+       邮箱整体已由更靠前的匹配吃掉，这里防域名尾巴二次命中） */
+    var prev = start > 0 ? text[start - 1] : "";
+    if (/[A-Za-z0-9@.\/-]/.test(prev) && !/^https?:/i.test(raw)) continue;
+    var trimmed = raw.replace(/[.,;:!?\u3002\uFF0C\uFF1B\uFF1A\u3001\uFF01\uFF1F\u300D\u300F\u3011\uFF09]+$/, "");
+    if (trimmed.endsWith(")") && trimmed.indexOf("(") < 0)
+      trimmed = trimmed.replace(/\)+$/, "");
+    if (!trimmed) continue;
+    var href;
+    if (/^https?:\/\//i.test(trimmed)) href = trimmed;
+    else if (trimmed.indexOf("@") > 0 && trimmed.indexOf("/") < 0) href = "mailto:" + trimmed;
+    else href = "https://" + trimmed;
+    out.push({ start: start, end: start + trimmed.length, text: trimmed, href: href });
+    re.lastIndex = start + trimmed.length;
+  }
+  return out;
+}
+
+/* ---------------- dual-layer PDF builder (fallback) ----------------
+   「一键兼容 PDF」兜底路径：把 paint() 记录的绘制操作写成双层
+   PDF——版面层是与预览一致的整页 JPEG，文本层是同坐标的 Tj
+   文本操作 + ToUnicode 映射，以 3 Tr（不可见渲染模式，OCR 双层
+   PDF 的标准做法）叠在版面层上，可选中、可提取、ATS 能解析；
+   不是白字、不是图片盖黑字。文本层与版面层来自同一次 paint，
+   内容零差异（示例水印只进版面层、不进文本层，免污染提取）。
+   元数据只有 Title（姓名）+ Producer，不塞 Keywords。
+   主路径是原生打印的「标准矢量 PDF」，本路径只作兜底
+   （打印窗口打不开、或要一键直达文件时用）。 */
 function pdfRgb(hex){
   var m = String(hex || "#111111").match(/^#([0-9a-f]{6})$/i);
   if (!m) return "0 0 0";
@@ -7383,6 +7446,39 @@ function pdfRgb(hex){
 }
 function pdfNum(v){ return Math.round(v * 100) / 100; }
 function buildVectorPdf(ops, totalH, photoJpeg, fontKey, docName, backgroundJpeg){
+  /* 合并相邻同基线同字体的文字段成一个 Tj：排版 token 切分会把
+     一行切成多段，提取器拼段时可能吞空格（如 "SKILLS & LANGUAGES"）；
+     合并后文本层就是整行原文，坐标不变。 */
+  ops = (function(list){
+    var out = [];
+    list.forEach(function(op){
+      var prev = out[out.length - 1];
+      if (prev && prev.type === "text" && op.type === "text"
+          && !prev.skipTextLayer && !op.skipTextLayer
+          && !prev.rotate && !op.rotate
+          && Math.abs(prev.y - op.y) < 0.5
+          && prev.sizePx === op.sizePx && prev.bold === op.bold
+          && prev.italic === op.italic && prev.color === op.color
+          && (prev.alpha || 1) === (op.alpha || 1)
+          && (prev.letterSpacingPx || 0) === (op.letterSpacingPx || 0)){
+        var prevW = 0;
+        Array.from(prev.text).forEach(function(ch){
+          prevW += ((prev.charWidths && prev.charWidths[ch]) || 600) / 1000 * prev.sizePx;
+        });
+        if (Math.abs(op.x - (prev.x + prevW)) < 3){ /* 容差含字距与字偶距的测量差 */
+          prev.text += op.text;
+          Object.keys(op.charWidths || {}).forEach(function(ch){
+            if (!(ch in prev.charWidths)) prev.charWidths[ch] = op.charWidths[ch];
+          });
+          return;
+        }
+      }
+      out.push(op.type === "text"
+        ? Object.assign({}, op, { charWidths: Object.assign({}, op.charWidths) })
+        : op);
+    });
+    return out;
+  })(ops);
   var pageW = 595.28, pageH = 841.89; /* A4 pt */
   var k = Math.min(pageW / A4_W, pageH / Math.max(totalH, 1));
   var ox = (pageW - A4_W * k) / 2;
@@ -7522,6 +7618,47 @@ function buildVectorPdf(ops, totalH, photoJpeg, fontKey, docName, backgroundJpeg
       "h"
     ].join("\n");
   }
+  /* 链接热区：同一基线的文字段先合并成整行再识别（邮箱/网址在
+     排版时被切成多个 token 段），字符 x 坐标按实测字宽累计，
+     热区与版面文字严格对齐。 */
+  var linkAnnots = [];
+  (function(){
+    var textOps = ops.filter(function(op){
+      return op.type === "text" && op.text && !op.skipTextLayer;
+    }).sort(function(a, b){ return (a.y - b.y) || (a.x - b.x); });
+    var lines = [];
+    textOps.forEach(function(op){
+      var line = lines[lines.length - 1];
+      if (!line || Math.abs(op.y - line.y) > 1){
+        line = { y: op.y, chars: [] }; /* chars: {ch,x,w,sizePx} */
+        lines.push(line);
+      }
+      var prev = line.chars[line.chars.length - 1];
+      if (prev && op.x - (prev.x + prev.w) > op.sizePx * 0.5)
+        line.chars.push({ ch: " ", x: prev.x + prev.w, w: op.sizePx * 0.3, sizePx: op.sizePx });
+      var cx = op.x;
+      Array.from(op.text).forEach(function(ch){
+        var w = ((op.charWidths && op.charWidths[ch]) || 600) / 1000 * op.sizePx;
+        line.chars.push({ ch: ch, x: cx, w: w, sizePx: op.sizePx });
+        cx += w;
+      });
+    });
+    lines.forEach(function(line){
+      var text = line.chars.map(function(c){ return c.ch; }).join("");
+      findLinks(text).forEach(function(link){
+        /* findLinks 下标按 UTF-16，chars 按码点：换算到码点下标 */
+        var cpStart = Array.from(text.slice(0, link.start)).length;
+        var cpEnd = cpStart + Array.from(link.text).length;
+        var first = line.chars[cpStart], last = line.chars[cpEnd - 1];
+        if (!first || !last) return;
+        linkAnnots.push({
+          href: link.href,
+          rect: [X(first.x), Y(line.y + first.sizePx * 0.28),
+                 X(last.x + last.w), Y(line.y - first.sizePx * 0.88)]
+        });
+      });
+    });
+  })();
   /* 对象组装 */
   var enc = new TextEncoder();
   var objects = []; /* index 0 unused; body: string | Uint8Array | {dict, stream} */
@@ -7604,12 +7741,23 @@ function buildVectorPdf(ops, totalH, photoJpeg, fontKey, docName, backgroundJpeg
     titleHex += title.charCodeAt(ti).toString(16).padStart(4, "0");
   }
   var infoId = addObj("<< /Title <" + titleHex + "> /Producer (resume-tool) >>");
+  var annotIds = linkAnnots.map(function(a){
+    var uri = encodeURI(a.href).replace(/\\/g, "\\\\")
+      .replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    return addObj("<< /Type /Annot /Subtype /Link /Rect ["
+      + a.rect.join(" ") + "] /Border [0 0 0]"
+      + " /A << /S /URI /URI (" + uri + ") >> >>");
+  });
   objects[catalogId] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
   objects[pagesId] = "<< /Type /Pages /Kids [" + pageId + " 0 R] /Count 1 >>";
   objects[pageId] = "<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 "
     + pageW + " " + pageH + "] /Resources << /Font << " + fontRes.join(" ")
     + " >>" + (gsRes.length ? " /ExtGState << " + gsRes.join(" ") + " >>" : "")
-    + xobjectRes + " >> /Contents " + contentId + " 0 R >>";
+    + xobjectRes + " >> /Contents " + contentId + " 0 R"
+    + (annotIds.length
+        ? " /Annots [" + annotIds.map(function(id){ return id + " 0 R"; }).join(" ") + "]"
+        : "")
+    + " >>";
   var chunks = [], offsets = [], length = 0;
   function push(data){
     var bytes = typeof data === "string" ? enc.encode(data) : data;
@@ -7641,10 +7789,44 @@ function buildVectorPdf(ops, totalH, photoJpeg, fontKey, docName, backgroundJpeg
   return new Blob(chunks, { type: "application/pdf" });
 }
 
-/* ---------------- download PDF (vector text) ----------------
-   按当前版式逐行排版并记录绘制操作，写成双层 PDF：版面层与预览
-   完全一致，矢量文本层可选中、可提取、ATS 可解析（纯矢量中文未
-   嵌入字体会在不少阅读器变豆腐块）。失败回退纯栅格。 */
+/* ---------------- download PDF (one-click compatible) ----------------
+   兜底路径：按当前版式逐行排版并记录绘制操作，写成双层 PDF
+   （版面层整页 JPEG + 3 Tr 文本层）。整页图自适应压缩：先降
+   JPEG 质量、再降分辨率，保证单页文件 <1MB。失败回退纯栅格。
+   主路径是菜单首选的「标准矢量 PDF」（原生打印另存）。 */
+function encodeSheetJpeg(canvas){
+  var MAX_BYTES = 920000; /* 给文本层/注释留余量，整文件 <1MB */
+  var qualities = [0.9, 0.84, 0.78, 0.7, 0.62];
+  function attempt(cv, qi){
+    return new Promise(function(resolve, reject){
+      cv.toBlob(function(blob){
+        if (!blob){ reject(new Error(t("图片编码失败", "Image encoding failed"))); return; }
+        if (blob.size <= MAX_BYTES){
+          blob.arrayBuffer().then(function(buf){
+            resolve({ bytes: new Uint8Array(buf), w: cv.width, h: cv.height });
+          }, reject);
+          return;
+        }
+        if (qi < qualities.length - 1){ resolve(attempt(cv, qi + 1)); return; }
+        if (cv.width > 1100){
+          var small = document.createElement("canvas");
+          small.width = Math.round(cv.width * 0.82);
+          small.height = Math.round(cv.height * 0.82);
+          var sctx = small.getContext("2d");
+          sctx.fillStyle = "#ffffff";
+          sctx.fillRect(0, 0, small.width, small.height);
+          sctx.drawImage(cv, 0, 0, small.width, small.height);
+          resolve(attempt(small, 1));
+          return;
+        }
+        blob.arrayBuffer().then(function(buf){
+          resolve({ bytes: new Uint8Array(buf), w: cv.width, h: cv.height });
+        }, reject);
+      }, "image/jpeg", qualities[qi]);
+    });
+  }
+  return attempt(canvas, 0);
+}
 function buildPdfFromJpeg(jpegBytes, imgW, imgH){
   var pageW = 595.28, pageH = 841.89; /* A4 pt */
   var scale = Math.min(pageW / imgW, pageH / imgH);
@@ -7787,12 +7969,17 @@ function renderSheetPdfInner(photoImg){
     if (dryRun || !text) return;
     var charWidths = {};
     ctx.font = fontFor(sizePx, bold, italic);
+    /* 测字宽时关掉 ctx.letterSpacing：measureText 会把字距算进去，
+       再手动加一次就双计（W 数组与 Tc 各一份才是对的） */
+    var prevLs = null;
+    try { prevLs = ctx.letterSpacing; ctx.letterSpacing = "0px"; } catch (e) {}
     Array.from(text).forEach(function(ch){
       if (!(ch in charWidths)){
         charWidths[ch] = ctx.measureText(ch).width / sizePx * 1000
           + (letterSpacingEm ? letterSpacingEm * 1000 : 0);
       }
     });
+    try { if (prevLs !== null) ctx.letterSpacing = prevLs; } catch (e) {}
     pdfOps.push({ type: "text", text: text, x: x, y: baseline, sizePx: sizePx,
       bold: !!bold, italic: !!italic, color: color,
       letterSpacingPx: letterSpacingEm ? letterSpacingEm * sizePx : 0,
@@ -8117,31 +8304,15 @@ function renderSheetPdfInner(photoImg){
   }
   paint(false);
 
-  function rasterFallback(){
-    return new Promise(function(resolve, reject){
-      canvas.toBlob(function(blob){
-        if (!blob){ reject(new Error(t("图片编码失败", "Image encoding failed"))); return; }
-        blob.arrayBuffer().then(function(buf){
-          resolve(buildPdfFromJpeg(new Uint8Array(buf), canvas.width, canvas.height));
-        }, reject);
-      }, "image/jpeg", 0.92);
-    });
-  }
-  /* 双层 PDF：版面层栅格 + 矢量文本层（可选中/可提取/ATS 可解析）；
+  /* 双层 PDF：版面层栅格 + 3 Tr 文本层（可选中/可提取/ATS 可解析）；
      任何一步失败回退纯栅格，保证下载不中断 */
-  return new Promise(function(resolve, reject){
-    canvas.toBlob(function(blob){
-      if (!blob){ reject(new Error(t("图片编码失败", "Image encoding failed"))); return; }
-      blob.arrayBuffer().then(function(buf){
-        var bg = { bytes: new Uint8Array(buf), w: canvas.width, h: canvas.height };
-        try {
-          resolve(buildVectorPdf(pdfOps, totalH, null, s.font,
-            plainText(doc.name), bg));
-        } catch (e) {
-          resolve(buildPdfFromJpeg(bg.bytes, bg.w, bg.h));
-        }
-      }, reject);
-    }, "image/jpeg", 0.92);
+  return encodeSheetJpeg(canvas).then(function(bg){
+    try {
+      return buildVectorPdf(pdfOps, totalH, null, s.font,
+        plainText(doc.name), bg);
+    } catch (e) {
+      return buildPdfFromJpeg(bg.bytes, bg.w, bg.h);
+    }
   });
 }
 /* 照片按取景几何裁成方形 JPEG 供矢量 PDF 嵌入 */
@@ -8182,6 +8353,91 @@ function closeDlMenu(){
   var btn = el("btn-download");
   if (btn) btn.setAttribute("aria-expanded", "false");
 }
+/* ---------------- standard vector PDF (native print, primary) ----------------
+   主路径：@media print 只留纸面 + window.print()，用户在打印窗口
+   另存为 PDF——文字是浏览器原生矢量（真文本、可选中、ATS 标准
+   解析），文件小、链接是真注释。beforeprint 时把正文里的邮箱/
+   网址临时包成 <a>（外观不变），并把 document.title 换成简历
+   文件名（另存默认名）；afterprint 还原，并弹下载反馈卡。
+   「一键兼容 PDF」双层版只作兜底。 */
+var printState = { pending: false, started: false, prevTitle: null };
+function linkifyForPrint(){
+  var content = el("content");
+  if (!content || content.querySelector("a.print-link")) return;
+  var walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  var nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function(node){
+    var parent = node.parentElement;
+    if (!parent || parent.closest(".r-photo")) return;
+    var links = findLinks(node.nodeValue);
+    if (!links.length) return;
+    var frag = document.createDocumentFragment();
+    var pos = 0;
+    links.forEach(function(link){
+      if (link.start > pos)
+        frag.appendChild(document.createTextNode(node.nodeValue.slice(pos, link.start)));
+      var a = document.createElement("a");
+      a.className = "print-link";
+      a.href = link.href;
+      a.textContent = link.text;
+      frag.appendChild(a);
+      pos = link.end;
+    });
+    if (pos < node.nodeValue.length)
+      frag.appendChild(document.createTextNode(node.nodeValue.slice(pos)));
+    parent.replaceChild(frag, node);
+  });
+}
+function unlinkifyAfterPrint(){
+  var content = el("content");
+  if (!content) return;
+  content.querySelectorAll("a.print-link").forEach(function(a){
+    a.replaceWith(document.createTextNode(a.textContent));
+  });
+  content.normalize();
+}
+window.addEventListener("beforeprint", function(){
+  printState.started = true;
+  linkifyForPrint();
+  if (printState.prevTitle === null){
+    printState.prevTitle = document.title;
+    document.title = pdfFilename().replace(/\.pdf$/i, "");
+  }
+});
+window.addEventListener("afterprint", function(){
+  unlinkifyAfterPrint();
+  if (printState.prevTitle !== null){
+    document.title = printState.prevTitle;
+    printState.prevTitle = null;
+  }
+  if (printState.pending){
+    printState.pending = false;
+    showFeedback("print-pdf");
+  }
+});
+function printPdf(){
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  hideToolbar();
+  closeDlMenu();
+  closePhotoPopover();
+  printState.pending = true;
+  printState.started = false;
+  showToast(t("在打印窗口选「另存为 PDF」，关掉页眉和页脚",
+    "In the print dialog, choose Save as PDF and turn off headers & footers"));
+  setTimeout(function(){
+    try { window.print(); } catch (e) {}
+    /* 沙箱/内嵌浏览器可能拦 window.print() 且不触发 beforeprint：
+       没打开就给明确兜底指引，不假装已导出 */
+    setTimeout(function(){
+      if (printState.pending && !printState.started){
+        printState.pending = false;
+        showToast(t("打印窗口没打开：可用浏览器菜单打印另存，或改用「一键兼容 PDF」",
+          "Print dialog did not open: print from the browser menu, or use the One-click compatible PDF"));
+      }
+    }, 1500);
+  }, 350);
+}
 function downloadPdf(){
   var btn = el("btn-download");
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -8200,7 +8456,7 @@ function downloadPdf(){
     showFeedback("pdf");
   }).catch(function(err){
     showToast(t("PDF 生成失败", "PDF generation failed") + (err && err.message ? ": " + err.message : "")
-      + t("，可改用下载 HTML 后在浏览器打开再打印", "; download HTML and print from the browser instead"));
+      + t("，可改用「标准矢量 PDF」打印导出", "; use the Standard vector PDF (print) instead"));
   }).then(function(){
     btn.disabled = false;
     btn.classList.remove("spinning");
@@ -8234,8 +8490,8 @@ var TOUR_STEPS = [
     bodyEn: "The sliders tune size, spacing, margins, color, and font. Click the photo slot to upload (local only); drag the grip to move it anywhere on the page (text wraps around) or resize, drag the photo itself to frame it, or hide it. This button fits everything onto one page (85–90% full)." },
   { targets: ["#btn-download"],
     titleZh: "下载", titleEn: "Download",
-    bodyZh: "满意后从这里导出：投递用 PDF，离线继续编辑用 HTML。简历数据只存本浏览器，换设备前先导出 JSON 备份，再到新设备导入。",
-    bodyEn: "Export here when it looks right: PDF to submit, HTML to keep editing offline. Resume data lives only in this browser — export JSON before switching devices, then import it there." }
+    bodyZh: "满意后从这里导出：投递用首选的「标准矢量 PDF」（打印窗口另存为 PDF、关页眉页脚），离线继续编辑用 HTML。简历数据只存本浏览器，换设备前先导出 JSON 备份，再到新设备导入。",
+    bodyEn: "Export here when it looks right: the Standard vector PDF (first item; Save as PDF in the print dialog, headers & footers off) to submit, HTML to keep editing offline. Resume data lives only in this browser — export JSON before switching devices, then import it there." }
 ];
 var tourState = { open: false, index: 0, lastFocus: null, swapTimer: null, hideTimer: null };
 function tourTargets(step){
@@ -8698,6 +8954,7 @@ function initDom(){
     }
   });
   on("btn-pdf", "click", downloadPdf);
+  on("dl-print-pdf", "click", printPdf);
   var resetTimer = null;
   on("btn-reset", "click", function(){
     var btn = this;
